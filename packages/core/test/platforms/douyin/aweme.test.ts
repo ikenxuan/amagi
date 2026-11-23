@@ -311,6 +311,7 @@ describe('douyin.fetcher.aweme App 接口', () => {
             ok: true,
             signObject: {
               url: body.url,
+              app_version: body.app_version,
               method: body.method,
               headers: { ...body.headers, 'X-Khan': 'page-' + signed.length }
             }

@@ -11,6 +11,7 @@ const signerBaseUrl = 'http://signer.local'
 const signerEndpoint = `${signerBaseUrl}/v1/app/sign`
 
 interface SigningRequest {
+  app_version?: string
   url: string
   method: string
   identity: { device_id: string; install_id: string; profile: Record<string, string> }
@@ -51,7 +52,12 @@ describe('Douyin App share command endpoints', () => {
           config,
           data: {
             ok: true,
-            signObject: { url: signing.url, method: signing.method, headers: { ...signing.headers, 'X-Khan': 'signed' } }
+            signObject: {
+              url: signing.url,
+              app_version: signing.app_version,
+              method: signing.method,
+              headers: { ...signing.headers, 'X-Khan': 'signed' }
+            }
           }
         }
       }
@@ -127,7 +133,7 @@ describe('Douyin App share command endpoints', () => {
     const adapter: AxiosAdapter = async (config) => {
       const request = config.url === signerEndpoint ? (JSON.parse(String(config.data)) as SigningRequest) : undefined
       const data = request
-        ? { ok: true, signObject: { url: request.url, method: request.method, headers: request.headers } }
+        ? { ok: true, signObject: { url: request.url, app_version: request.app_version, method: request.method, headers: request.headers } }
         : '{"status_code":123,"status_msg":"invalid command"}'
       return { status: 200, statusText: 'OK', headers: {}, config, data }
     }

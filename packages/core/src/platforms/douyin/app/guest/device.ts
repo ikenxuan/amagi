@@ -11,8 +11,40 @@ export interface AppDevice {
   profile: Record<string, string>
 }
 
+export const DEFAULT_APP_VERSION = '40.7.0'
+
+export interface AppVersionMetadata {
+  appVersion: string
+  versionCode: number
+  manifestVersionCode: number
+  updateVersionCode: string
+}
+
+export const appVersionMetadata = (appVersion = DEFAULT_APP_VERSION): AppVersionMetadata => {
+  const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(appVersion)
+  if (!match) throw new TypeError('appVersion 必须使用 major.minor.patch 格式')
+  const major = Number(match[1])
+  const minor = Number(match[2])
+  const patch = Number(match[3])
+  const versionCode = major * 10000 + minor * 100 + patch
+  if (!Number.isSafeInteger(versionCode)) throw new TypeError('appVersion 超出可支持范围')
+  return {
+    appVersion,
+    versionCode,
+    manifestVersionCode: versionCode + 1,
+    updateVersionCode: appVersion.replace(/\./g, '') + '9900'
+  }
+}
+
+export const appUserAgent = (device: AppDevice, appVersion = DEFAULT_APP_VERSION): string => {
+  const { versionCode } = appVersionMetadata(appVersion)
+  const profile = device.profile
+  return `com.ss.android.ugc.aweme/${versionCode} (Linux; Android ${profile.os_version}; ${profile.language}; ${profile.device_type}; Build/${profile.build_id})`
+}
+
 /** 在 amagi 端只生成一次，注册、JNI、UA 和业务请求复用同一份数据。 */
-export const createAppDevice = (): AppDevice => {
+export const createAppDevice = (appVersion = DEFAULT_APP_VERSION): AppDevice => {
+  appVersionMetadata(appVersion)
   const now = Date.now()
   const suffix = randomBytes(4).toString('hex')
   const model = `AM${randomInt(100000, 999999)}`
@@ -58,19 +90,22 @@ export const createAppDevice = (): AppDevice => {
     apk_first_install_time: String(installed),
     first_launch_timestamp: String(Math.floor(installed / 1000))
   }
-  return {
+  const appDevice: AppDevice = {
     device_id: '',
     install_id: '',
     openudid: randomBytes(8).toString('hex'),
     cdid: randomUUID(),
     clientudid: randomUUID(),
     x_tt_dt: '',
-    user_agent: `com.ss.android.ugc.aweme/400700 (Linux; Android 14; zh; ${model}; Build/${build})`,
+    user_agent: '',
     profile
   }
+  appDevice.user_agent = appUserAgent(appDevice, appVersion)
+  return appDevice
 }
 
-export const completeAppUrl = (input: string, device: AppDevice): string => {
+export const completeAppUrl = (input: string, device: AppDevice, appVersion = DEFAULT_APP_VERSION): string => {
+  const version = appVersionMetadata(appVersion)
   const url = new URL(input)
   const p = device.profile
   const common: Record<string, string> = {
@@ -82,8 +117,8 @@ export const completeAppUrl = (input: string, device: AppDevice): string => {
     channel: p.channel,
     aid: '1128',
     app_name: 'aweme',
-    version_code: '400700',
-    version_name: '40.7.0',
+    version_code: String(version.versionCode),
+    version_name: version.appVersion,
     device_platform: 'android',
     os: 'android',
     device_type: p.device_type,
@@ -91,10 +126,10 @@ export const completeAppUrl = (input: string, device: AppDevice): string => {
     language: p.language,
     os_api: p.os_api,
     os_version: p.os_version,
-    manifest_version_code: '400701',
+    manifest_version_code: String(version.manifestVersionCode),
     resolution: p.resolution,
     dpi: p.dpi,
-    update_version_code: '40709900',
+    update_version_code: version.updateVersionCode,
     _rticket: String(Date.now()),
     package: 'com.ss.android.ugc.aweme',
     first_launch_timestamp: p.first_launch_timestamp,
@@ -113,7 +148,8 @@ export const completeAppUrl = (input: string, device: AppDevice): string => {
   return url.toString()
 }
 
-export const registrationBody = (device: AppDevice) => {
+export const registrationBody = (device: AppDevice, appVersion = DEFAULT_APP_VERSION) => {
+  const version = appVersionMetadata(appVersion)
   const p = device.profile
   const [width, height] = p.resolution.split('*')
   return {
@@ -123,9 +159,9 @@ export const registrationBody = (device: AppDevice) => {
       display_name: '抖音',
       aid: 1128,
       package: 'com.ss.android.ugc.aweme',
-      app_version: '40.7.0',
-      version_code: 400700,
-      manifest_version_code: 400701,
+      app_version: version.appVersion,
+      version_code: version.versionCode,
+      manifest_version_code: version.manifestVersionCode,
       channel: p.channel,
       sdk_version: '3.7.3-rc.118-douyin',
       sdk_flavor: 'china',

@@ -5,7 +5,7 @@ import { EndpointError } from '../../../../contracts/error'
 import { AmagiHeaders, type RawResponse, type RequestSpec } from '../../../../contracts/request'
 import { awemeJudge } from '../judge'
 import type { AppCookieJar } from './cookies'
-import { completeAppUrl, registrationBody, type AppDevice } from './device'
+import { DEFAULT_APP_VERSION, completeAppUrl, registrationBody, type AppDevice } from './device'
 import { signerEndpointUrl } from './signer-url'
 
 const objectOf = (value: unknown): Record<string, unknown> => (value && typeof value === 'object' ? (value as Record<string, unknown>) : {})
@@ -27,9 +27,10 @@ export const signOwnedRequest = async (
   ctx: EndpointCtx,
   signerBaseUrl: string,
   device: AppDevice,
-  jar: AppCookieJar
+  jar: AppCookieJar,
+  appVersion = DEFAULT_APP_VERSION
 ): Promise<RequestSpec> => {
-  const url = completeAppUrl(spec.url, device)
+  const url = completeAppUrl(spec.url, device, appVersion)
   const requestHeaders = new AmagiHeaders(spec.headers)
   requestHeaders.delete('Cookie')
   const headers = requestHeaders.merge(appHeaders(device, jar, url)).toJSON()
@@ -40,7 +41,14 @@ export const signOwnedRequest = async (
       complete: true,
       responseType: 'json',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url, method: spec.method, body: typeof spec.body === 'string' ? spec.body : '', headers, identity: device })
+      body: JSON.stringify({
+        app_version: appVersion,
+        url,
+        method: spec.method,
+        body: typeof spec.body === 'string' ? spec.body : '',
+        headers,
+        identity: device
+      })
     },
     'prepare'
   )
@@ -53,6 +61,7 @@ export const signOwnedRequest = async (
     result.ok !== true ||
     signed.url !== url ||
     signed.method !== spec.method ||
+    signed.app_version !== appVersion ||
     !signed.headers ||
     typeof signed.headers !== 'object' ||
     Array.isArray(signed.headers) ||
@@ -61,7 +70,7 @@ export const signOwnedRequest = async (
     throw new EndpointError({
       kind: 'unavailable',
       code: 'APP_SIGNER_INVALID_RESPONSE',
-      message: '签名服务需支持客户身份协议，且不得改写 amagi 的 URL 或方法'
+      message: '签名服务需支持所选 App 版本，且不得改写 amagi 的 URL 或方法'
     })
   }
   const signedHeaders = new AmagiHeaders(signed.headers as Record<string, string>)
@@ -71,8 +80,14 @@ export const signOwnedRequest = async (
   }
   return { ...spec, url, headers: signedHeaders.toJSON(), complete: true }
 }
-export const registerDevice = async (ctx: EndpointCtx, signerBaseUrl: string, device: AppDevice, jar: AppCookieJar): Promise<void> => {
-  const compressed = gzipSync(Buffer.from(JSON.stringify(registrationBody(device))))
+export const registerDevice = async (
+  ctx: EndpointCtx,
+  signerBaseUrl: string,
+  device: AppDevice,
+  jar: AppCookieJar,
+  appVersion = DEFAULT_APP_VERSION
+): Promise<void> => {
+  const compressed = gzipSync(Buffer.from(JSON.stringify(registrationBody(device, appVersion))))
   const encrypted = await ctx.send(
     {
       method: 'POST',
@@ -119,7 +134,8 @@ export const acquireCookies = async (
   ctx: EndpointCtx,
   signerBaseUrl: string,
   device: AppDevice,
-  jar: AppCookieJar
+  jar: AppCookieJar,
+  appVersion = DEFAULT_APP_VERSION
 ): Promise<RawResponse> => {
   const registerUrl = 'https://ttwid.bytedance.com/ttwid/union/register/'
   const response = await ctx.send(
@@ -158,7 +174,7 @@ export const acquireCookies = async (
   jar.accept(callback.toString(), returned.setCookie)
   if (!jar.header('https://aweme.snssdk.com/').includes('ttwid='))
     throw new EndpointError({ kind: 'parse', code: 'EMPTY_RESPONSE', message: '游客 Cookie 回调未下发 ttwid' })
-  const activate = completeAppUrl('https://ichannel.snssdk.com/service/2/app_alert_check/', device)
+  const activate = completeAppUrl('https://ichannel.snssdk.com/service/2/app_alert_check/', device, appVersion)
   const activated = await ctx.send(
     { method: 'GET', url: activate, complete: true, responseType: 'json', headers: appHeaders(device, jar, activate) },
     'prepare'
@@ -169,7 +185,8 @@ export const acquireCookies = async (
     ctx,
     signerBaseUrl,
     device,
-    jar
+    jar,
+    appVersion
   )
   const seeded = await ctx.send(feed, 'prepare')
   jar.accept(feed.url, seeded.setCookie)

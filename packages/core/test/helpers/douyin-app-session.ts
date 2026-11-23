@@ -3,6 +3,7 @@ import { createAppDevice } from 'amagi/platforms/douyin/app/guest/device'
 import type { AppGuestSnapshot } from 'amagi/platforms/douyin/app/guest/state'
 
 interface SigningRequest {
+  app_version?: string
   url: string
   method: string
   headers: Record<string, string>
@@ -25,6 +26,7 @@ export const signedAppResponse = (requestData: unknown, extraHeaders: Record<str
     ok: true,
     signObject: {
       url: request.url,
+      ...(request.app_version === undefined ? {} : { app_version: request.app_version }),
       method: request.method,
       headers: { ...request.headers, ...extraHeaders }
     }

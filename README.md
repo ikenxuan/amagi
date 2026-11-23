@@ -42,7 +42,7 @@ import amagi, { tools } from '@ikenxuan/amagi'
 const client = amagi({
   douyin: {
     web: { cookie: '' },
-    app: { signerBaseUrl: 'http://127.0.0.1:8787' }
+    app: { signerBaseUrl: 'http://127.0.0.1:8787', appVersion: '41.2.0' }
   },
   bilibili: { cookie: '' }
 })
@@ -52,6 +52,8 @@ const bv = tools.bilibili.avToBv(170001)
 ```
 
 抖音通过 `client.douyin.web/app` 选择端，其他平台直接调用业务方法。签名地址默认空，需要签名的 App 接口会返回明确的错误信封。表情资源 `app.emojiResource({ version_name? })` 可免签调用，版本决定下发的资源范围。登录会话在 `auth`，自定义请求在 `request`。
+
+`douyin.app.appVersion` 统一控制 Android UA、注册资料、URL 公共参数和签名请求中的 `app_version`；省略时保留 `40.7.0`。所选版本需要签名服务支持，返回结果必须回显同一版本。多版本同时使用时，可分别设置 `sessionFile` 保存各自会话；免签表情资源仍通过 `version_name` 选择版本。
 
 ## 安装
 

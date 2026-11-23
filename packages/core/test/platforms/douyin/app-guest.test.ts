@@ -31,7 +31,10 @@ const guestAdapter = (state: { captcha?: boolean } = {}) => {
     else if (url.pathname.includes('callback')) headers['set-cookie'] = ['ttwid=visitor; Domain=.snssdk.com; Path=/; Secure']
     else if (url.hostname === 'signer.local') {
       const request = JSON.parse(String(config.data))
-      data = { ok: true, signObject: { url: request.url, method: request.method, headers: request.headers } }
+      data = {
+        ok: true,
+        signObject: { url: request.url, app_version: request.app_version, method: request.method, headers: request.headers }
+      }
     } else if (url.pathname.includes('/feed/')) {
       data = { status_code: 0, aweme_list: [] }
       if (state.captcha) headers['bdturing-verify'] = '1'
@@ -112,7 +115,12 @@ describe('App 游客会话由 amagi 管理', () => {
           durationMs: 0,
           body: {
             ok: invalid.ok,
-            signObject: { url: request.url, method: request.method, headers: { ...request.headers, ...invalid.headers } }
+            signObject: {
+              url: request.url,
+              app_version: request.app_version,
+              method: request.method,
+              headers: { ...request.headers, ...invalid.headers }
+            }
           }
         }
       }
@@ -132,7 +140,10 @@ describe('App 游客会话由 amagi 管理', () => {
           url: spec.url,
           headers: new AmagiHeaders(),
           durationMs: 0,
-          body: { ok: true, signObject: { url: request.url, method: request.method, headers: request.headers } }
+          body: {
+            ok: true,
+            signObject: { url: request.url, app_version: request.app_version, method: request.method, headers: request.headers }
+          }
         }
       }
     } as EndpointCtx
@@ -172,7 +183,10 @@ describe('App 游客会话由 amagi 管理', () => {
       else if (url.hostname === 'signer.local') {
         const request = JSON.parse(String(spec.body))
         expect(request.identity.device_id).toBe('123')
-        body = { ok: true, signObject: { url: request.url, method: request.method, headers: request.headers } }
+        body = {
+          ok: true,
+          signObject: { url: request.url, app_version: request.app_version, method: request.method, headers: request.headers }
+        }
       } else if (url.pathname.includes('/feed/')) setCookie = ['odin_tt=returned-by-platform; Domain=.snssdk.com; Path=/; Secure']
       return { url: spec.url, status: 200, body, headers: new AmagiHeaders(), setCookie, durationMs: 1 } as RawResponse
     }
