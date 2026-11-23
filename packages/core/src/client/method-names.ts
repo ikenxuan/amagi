@@ -37,7 +37,6 @@ export const METHOD_NAMES = {
   'douyin.appMixAweme': 'appFetchMixAweme',
   'douyin.appLiveRoomInfo': 'appFetchLiveRoomInfo',
   'douyin.appEmojiResourceMeta': 'appFetchEmojiResourceMeta',
-  'douyin.appDynamicEmojiList': 'appFetchDynamicEmojiList',
   'douyin.appDanmakuList': 'appFetchDanmakuList',
   'douyin.appShortUrl': 'appFetchShortUrl',
   'douyin.appShareSettings': 'appFetchShareSettings',

@@ -3833,7 +3833,7 @@
           "douyin"
         ],
         "summary": "App 用户主页点赞作品列表",
-        "description": "实验接口：公开喜欢列表的游客请求触发文字验证码，返回 CAPTCHA_REQUIRED，尚无有效成功样本。",
+        "description": "App 主页喜欢列表。按 App 请求使用 req_count 分页并合并结果；需要签名服务和受上游接受的 App 会话，模拟设备可能触发 CAPTCHA_REQUIRED。",
         "parameters": [
           {
             "name": "sec_uid",
@@ -3945,7 +3945,7 @@
           "douyin"
         ],
         "summary": "App 用户主页推荐作品列表",
-        "description": "实验接口：当前游客身份实测返回用户未登录，正常返回 LOGIN_REQUIRED 错误信封。",
+        "description": "App 熟人推荐流。按 App 游标分页并回传 invalid_item_count；需要签名服务和受上游接受的 App 会话，模拟设备可能返回 LOGIN_REQUIRED。",
         "parameters": [
           {
             "name": "sec_uid",
@@ -4483,7 +4483,7 @@
           "douyin"
         ],
         "summary": "App 搜索结果列表",
-        "description": "实验接口：当前签名设备的搜索请求仍触发滑块（verify_check），尚无有效成功样本；这不代表官方 App 的游客搜索受同样限制。",
+        "description": "综合搜索使用 App v2 stream 接口。请求需要调用方管理的 App 会话和签名服务；新注册设备可能触发 verify_check，SDK 不生成 TicketGuard 证明。",
         "parameters": [
           {
             "name": "query",
@@ -4744,96 +4744,6 @@
                     },
                     "data": {
                       "$ref": "#/components/schemas/douyin_appEmojiResourceMeta"
-                    },
-                    "error": {
-                      "$ref": "#/components/schemas/AmagiError"
-                    },
-                    "message": {
-                      "type": "string",
-                      "description": "面向人的简短说明"
-                    },
-                    "meta": {
-                      "$ref": "#/components/schemas/AmagiMeta"
-                    },
-                    "requestPath": {
-                      "type": "string",
-                      "description": "本次请求的原始路径（含 query），仅 HTTP 侧有",
-                      "examples": [
-                        "/api/bilibili/fetch_one_video?bvid=BV1xx"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "仅当 `startServer({ token })` 传了 token 时出现：缺少或错误的 `Authorization: Bearer <token>`。不传 token 时无鉴权（v6 行为不变）",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "success",
-                    "error"
-                  ],
-                  "properties": {
-                    "success": {
-                      "const": false
-                    },
-                    "error": {
-                      "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "properties": {
-                        "code": {
-                          "const": "UNAUTHORIZED"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/douyin/app_fetch_emoji_pro_list": {
-      "get": {
-        "operationId": "douyin_appDynamicEmojiList",
-        "tags": [
-          "douyin"
-        ],
-        "summary": "App 动态表情资源配置",
-        "description": "实验接口：当前游客身份实测返回用户未登录；不会把 Web 账号 Cookie 发送给 App 服务。",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "恒为 200：成功与失败都以 JSON 信封返回，靠 `success` 判别",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "description": "成功时 `data` 有值且没有 `error`；失败时 `error` 有值且没有 `data`。顶层没有 `code` —— v7 起错误码在 `error.code` 里。",
-                  "required": [
-                    "success",
-                    "message",
-                    "meta",
-                    "requestPath"
-                  ],
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "description": "判别键：`true` = 成功（看 `data`），`false` = 失败（看 `error`）"
-                    },
-                    "data": {
-                      "description": "端点声明的返回类型。逐端点的具体形状见 SDK 的 TypeScript 类型"
                     },
                     "error": {
                       "$ref": "#/components/schemas/AmagiError"

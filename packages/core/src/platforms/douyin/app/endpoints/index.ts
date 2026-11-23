@@ -3,7 +3,6 @@ import { commandTrans } from './commandTrans'
 import { commentReplies } from './commentReplies'
 import { comments } from './comments'
 import { danmakuList } from './danmakuList'
-import { dynamicEmojiList } from './dynamicEmojiList'
 import { emojiResource } from './emojiResource'
 import { guestEmojiResource } from './emojiResourceGuest'
 import { feed } from './feed'
@@ -51,7 +50,6 @@ export const awemeRegistry = {
   appSearch: search,
   appLiveRoomInfo: liveRoomInfo,
   appEmojiResourceMeta: emojiResource,
-  appDynamicEmojiList: dynamicEmojiList,
   appShortUrl: shortUrl,
   appShareSettings: shareSettings,
   appFeed: feed,
@@ -66,7 +64,6 @@ export {
   commentReplies,
   comments,
   danmakuList,
-  dynamicEmojiList,
   emojiResource,
   feed,
   guestEmojiResource,
@@ -95,7 +92,6 @@ export {
   commentReplies as appCommentReplies,
   comments as appComments,
   danmakuList as appDanmakuList,
-  dynamicEmojiList as appDynamicEmojiList,
   emojiResource as appEmojiResourceMeta,
   feed as appFeed,
   imageAlbumWork as appImageAlbumWork,

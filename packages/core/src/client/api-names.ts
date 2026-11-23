@@ -23,7 +23,6 @@ export const API_NAMES = {
   'douyin.appMixAweme': 'mixWorks',
   'douyin.appLiveRoomInfo': 'liveRoom',
   'douyin.appEmojiResourceMeta': 'emojiResource',
-  'douyin.appDynamicEmojiList': 'dynamicEmojis',
   'douyin.appDanmakuList': 'danmakuSegment',
   'douyin.appShortUrl': 'shortUrl',
   'douyin.appShareSettings': 'shareSettings',

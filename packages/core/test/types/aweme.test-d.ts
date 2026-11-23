@@ -28,12 +28,11 @@ describe('App 类型独立于 Web 响应且隐藏内部参数', () => {
     expectTypeOf<DataOf<typeof awemeRegistry.appFeed>>().toEqualTypeOf<Response.DouyinAppFeedResponse>()
   })
 
-  it('无成功样本的 5 个接口保留宽类型', () => {
+  it('无成功样本的 4 个接口保留宽类型', () => {
     expectTypeOf<DataOf<typeof awemeRegistry.appUserFavoriteList>>().toBeAny()
     expectTypeOf<DataOf<typeof awemeRegistry.appUserRecommendList>>().toBeAny()
     expectTypeOf<DataOf<typeof awemeRegistry.appSearch>>().toBeAny()
     expectTypeOf<DataOf<typeof awemeRegistry.appLiveRoomInfo>>().toBeAny()
-    expectTypeOf<DataOf<typeof awemeRegistry.appDynamicEmojiList>>().toBeAny()
   })
 
   it('分享接口分别声明分享规则和口令解析对象', () => {
@@ -53,6 +52,8 @@ describe('App 类型独立于 Web 响应且隐藏内部参数', () => {
     client.douyin.app.guestEmojiResource({ version_name: '17.4.0' })
     client.douyin.app.shareSettings()
     client.douyin.app.commandTrans({ command: 'ˇAbCdEf12345Š', clipboard_timestamp: 1763000000000 })
+    // @ts-expect-error 登录态 App 动态表情接口已从游客端点中移除
+    client.douyin.app.dynamicEmojis()
     // @ts-expect-error APK 版本使用字符串
     client.douyin.app.emojiResource({ version_name: 17 })
     // @ts-expect-error cursor 由内部翻页处理

@@ -38,11 +38,195 @@ describe('douyin.fetcher.aweme App 接口', () => {
     })
     expect(result.success).toBe(true)
     expect(signing.headers).toMatchObject({ 'Content-Type': 'application/x-www-form-urlencoded' })
+    expect(new URL(signing.url).pathname).toBe('/aweme/v2/search/general/stream/')
     const form = new URLSearchParams(signing.body)
-    expect(form.get('keyword')).toBe('风景')
-    expect(form.get('token')).toBe('search')
-    expect(form.get('search_scene')).toBe('douyin_search')
-    expect(form.get('vlm_config')).toBe('1')
+    expect(Object.fromEntries(form)).toEqual({
+      keyword: '风景',
+      count: '10',
+      cursor: '0',
+      is_pull_refresh: '0',
+      search_source: 'normal_search',
+      query_correct_type: '1',
+      hot_search: '0',
+      token: 'search',
+      search_scene: 'douyin_search',
+      vlm_config: '1'
+    })
+  })
+
+  it.each([
+    ['喜欢列表', 'userLikes', '/aweme/v1/aweme/favorite/', 1],
+    ['推荐列表', 'userRecommendations', '/aweme/v1/familiar/recommend/feed/', true]
+  ] as const)('%s 请求 21 条时翻页并合并列表', async (_label, method, expectedPath, hasMore) => {
+    const pageRequests: Array<{
+      path: string
+      secUid: string | null
+      count: string | null
+      reqCount: string | null
+      cursor: string | null
+      pageScene: string | null
+      isOther: string | null
+      source: string | null
+      pageFrom: string | null
+      invalidItemCount: string | null
+      publishStrategy: string | null
+      avatarShrink: string | null
+      coverShrink: string | null
+      hideInvalid: string | null
+    }> = []
+    let page = 0
+    const adapter: AxiosAdapter = async (config) => {
+      if (config.url === signerEndpoint) {
+        return {
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          config,
+          data: signedAppResponse(config.data, { 'X-Khan': 'signed' })
+        }
+      }
+
+      const url = new URL(config.url ?? '')
+      page += 1
+      pageRequests.push({
+        path: url.pathname,
+        secUid: url.searchParams.get('sec_user_id'),
+        count: url.searchParams.get('count'),
+        reqCount: url.searchParams.get('req_count'),
+        cursor: url.searchParams.get('max_cursor'),
+        pageScene: url.searchParams.get('page_scene'),
+        isOther: url.searchParams.get('is_other'),
+        source: url.searchParams.get('source'),
+        pageFrom: url.searchParams.get('page_from') ?? url.searchParams.get('from'),
+        invalidItemCount: url.searchParams.get('invalid_item_count'),
+        publishStrategy: url.searchParams.get('publish_video_strategy_type'),
+        avatarShrink: url.searchParams.get('user_avatar_shrink'),
+        coverShrink: url.searchParams.get('video_cover_shrink'),
+        hideInvalid: url.searchParams.get('is_hiding_invalid_item')
+      })
+      const start = page === 1 ? 0 : 20
+      return {
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+        data: {
+          status_code: 0,
+          aweme_list: Array.from({ length: page === 1 ? 20 : 1 }, (_, index) => ({ aweme_id: String(start + index + 1) })),
+          max_cursor: page === 1 ? 483920 : 0,
+          invalid_item_count: page === 1 ? 7 : 0,
+          has_more: page === 1 ? hasMore : 0
+        }
+      }
+    }
+
+    const params = { sec_uid: 'public-sec-uid', number: 21 }
+    const result = await createClient({
+      douyin: { app: { signerBaseUrl, session: createDouyinAppSessionSnapshot() } },
+      request: { adapter }
+    }).douyin.app[method](params)
+
+    expect(result.success).toBe(true)
+    if (result.success) expect(result.data.aweme_list.map((item: { aweme_id: string }) => item.aweme_id)).toHaveLength(21)
+    if (method === 'userLikes') {
+      expect(pageRequests).toEqual([
+        {
+          path: expectedPath,
+          secUid: 'public-sec-uid',
+          count: null,
+          reqCount: '20',
+          cursor: '0',
+          pageScene: '1',
+          isOther: '1',
+          source: '0',
+          pageFrom: '2',
+          invalidItemCount: null,
+          publishStrategy: '2',
+          avatarShrink: '144_144',
+          coverShrink: '427_569',
+          hideInvalid: '0'
+        },
+        {
+          path: expectedPath,
+          secUid: 'public-sec-uid',
+          count: null,
+          reqCount: '1',
+          cursor: '483920',
+          pageScene: '1',
+          isOther: '1',
+          source: '0',
+          pageFrom: '2',
+          invalidItemCount: null,
+          publishStrategy: '2',
+          avatarShrink: '144_144',
+          coverShrink: '427_569',
+          hideInvalid: '0'
+        }
+      ])
+    } else {
+      expect(pageRequests).toEqual([
+        {
+          path: expectedPath,
+          secUid: 'public-sec-uid',
+          count: '20',
+          reqCount: null,
+          cursor: '0',
+          pageScene: null,
+          isOther: null,
+          source: null,
+          pageFrom: '1',
+          invalidItemCount: null,
+          publishStrategy: null,
+          avatarShrink: null,
+          coverShrink: null,
+          hideInvalid: null
+        },
+        {
+          path: expectedPath,
+          secUid: 'public-sec-uid',
+          count: '1',
+          reqCount: null,
+          cursor: '483920',
+          pageScene: null,
+          isOther: null,
+          source: null,
+          pageFrom: '1',
+          invalidItemCount: '7',
+          publishStrategy: null,
+          avatarShrink: null,
+          coverShrink: null,
+          hideInvalid: null
+        }
+      ])
+    }
+  })
+
+  it.each([
+    ['喜欢列表', 'userLikes'],
+    ['推荐列表', 'userRecommendations']
+  ] as const)('%s 不把缺失或 null 的 aweme_list 当作成功空列表', async (_label, method) => {
+    const responses = [{ status_code: 0 }, { status_code: 0, aweme_list: null }, { status_code: 0, aweme_list: [] }]
+    const results = await Promise.all(
+      responses.map(async (data) => {
+        const adapter: AxiosAdapter = async (config) => ({
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          config,
+          data: config.url === signerEndpoint ? signedAppResponse(config.data, { 'X-Khan': 'signed' }) : data
+        })
+        return createClient({
+          douyin: { app: { signerBaseUrl, session: createDouyinAppSessionSnapshot() } },
+          request: { adapter }
+        }).douyin.app[method]({ sec_uid: 'public-sec-uid', number: 1 })
+      })
+    )
+
+    expect(results.map((result) => result.success)).toEqual([false, false, true])
+    expect(results.slice(0, 2).map((result) => (result.success ? undefined : result.error.code))).toEqual([
+      'EMPTY_RESPONSE',
+      'EMPTY_RESPONSE'
+    ])
   })
 
   it('合集从第零集向后获取，每页使用上游返回的集数游标', async () => {
