@@ -67,7 +67,7 @@
     "registry": "https://registry.npmjs.org"
   },
   "scripts": {
-    "build": "tsdown",
+    "build": "pnpm --filter @ikenxuan/amagi-response-types run build && tsdown",
     "dev": "cross-env LOG_LEVEL=debug tsx watch src/dev.ts",
     "dev:js": "node src/dev.js",
     "fix": "oxfmt",
@@ -81,13 +81,14 @@
     "pub": "pnpm publish --access public",
     "pub-beta": "pnpm publish --tag beta",
     "sort": "sort-package-json",
-    "typecheck": "tsc --noEmit && tsc -p verify-page --noEmit",
+    "typecheck": "pnpm --filter @ikenxuan/amagi-response-types run build && tsc --noEmit && tsc -p verify-page --noEmit",
     "test": "vitest run --root ../.."
   },
   "dependencies": {
     "axios": "^1.20.0",
     "express": "^5.2.1",
     "protobufjs": "8.8.0",
+    "tough-cookie": "^6.1.0",
     "zod": "4.6.5"
   },
   "devDependencies": {
@@ -104,5 +105,6 @@
     "tsdown": "^0.23.0",
     "vite": "8.3.1"
   },
-  "timestamp": "2026-11-17T03:21:51.713Z"
+  "preferUnplugged": true,
+  "timestamp": "2026-12-01T19:14:36.497Z"
 }

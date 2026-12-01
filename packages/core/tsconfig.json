@@ -15,8 +15,8 @@
     // 用 paths 把解析引到工作区里的 dist（仍是 .d.ts，符合「不许指到 .ts 源码」那条硬约束），
     // 判据就过了；产物照旧由 tsdown 内联，dist 里没有裸包名。
     //
-    // 代价：core 的 typecheck 依赖那个包的 dist 已构建 —— 由它的 `prepare` 脚本在
-    // `pnpm install` 时保证（干净检出实测过）。改了生成树要重跑 `pnpm gen:types` **并重建那个包**。
+    // core 自身的 `build` / `typecheck` 脚本会先构建响应类型包，根目录与 docs/web 的 core 构建入口
+    // 都调用这些脚本。根目录 `test:types` 也会在测试前重建，以读取生成树的当前版本。
     "paths": {
       "@ikenxuan/amagi-response-types": ["../response-types/dist/index.d.ts"]
     },
