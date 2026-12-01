@@ -21,6 +21,29 @@
       "recordedAt": "2026-11-18T15:32:28Z",
       "verdict": "ok",
       "sampleHash": "f6ea22e0fee4"
+    },
+    {
+      "paramsHash": "9d44be378079",
+      "label": "2026-12-01 App 实测：作品详情图上悬浮贴字",
+      "params": {
+        "aweme_id": "7713954070214399158"
+      },
+      "recordedAt": "2026-12-01T12:53:37Z",
+      "verdict": "ok",
+      "sampleHash": "9d44be378079",
+      "shapeKey": "sk1-d0d5b15f6df13d9d",
+      "note": "作品 7713954070214399158；aweme_detail.interaction_stickers 返回 6 个图上标签，U23亚洲杯亚军与 U17亚洲杯亚军的 image_index 均为 1。"
+    },
+    {
+      "paramsHash": "4e228e7b677d",
+      "label": "两张图各带一个自定义悬浮标签",
+      "params": {
+        "aweme_id": "7712002071218368953"
+      },
+      "recordedAt": "2026-12-01T13:11:28Z",
+      "verdict": "ok",
+      "sampleHash": "4e228e7b677d",
+      "shapeKey": "sk1-d4f7f7d2e2d6e83b"
     }
   ]
 }

@@ -22782,6 +22782,25 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "impr_id"
       ]
     },
+    "douyin_appFeed.AppFeed_V0.Action": {
+      "type": "object",
+      "properties": {
+        "detail_page_info": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.DetailPageInfo"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "schema_type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "detail_page_info",
+        "schema",
+        "schema_type"
+      ]
+    },
     "douyin_appFeed.AppFeed_V0.Activity": {
       "type": "object",
       "properties": {
@@ -22795,6 +22814,68 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "required": [
         "id",
         "type"
+      ]
+    },
+    "douyin_appFeed.AppFeed_V0.AnchorInfo": {
+      "type": "object",
+      "properties": {
+        "display_info": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.DisplayInfo"
+        },
+        "extra": {
+          "type": "string"
+        },
+        "icon": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.Icon"
+        },
+        "id": {
+          "type": "string"
+        },
+        "log_extra": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "title_tag": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "display_info",
+        "extra",
+        "icon",
+        "id",
+        "log_extra",
+        "title",
+        "title_tag",
+        "type"
+      ]
+    },
+    "douyin_appFeed.AppFeed_V0.AnchorSceneInfoList": {
+      "type": "object",
+      "properties": {
+        "dark_icon_url": {
+          "type": "string"
+        },
+        "is_show": {
+          "type": "boolean"
+        },
+        "light_icon_url": {
+          "type": "string"
+        },
+        "scene_type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "dark_icon_url",
+        "is_show",
+        "light_icon_url",
+        "scene_type"
       ]
     },
     "douyin_appFeed.AppFeed_V0.Author": {
@@ -23124,6 +23205,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "width"
       ]
     },
+    "douyin_appFeed.AppFeed_V0.AwemeAcl": {
+      "type": "object",
+      "properties": {
+        "download_mask_panel": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.DownloadMaskPanel"
+        }
+      },
+      "required": [
+        "download_mask_panel"
+      ]
+    },
     "douyin_appFeed.AppFeed_V0.AwemeControl": {
       "type": "object",
       "properties": {
@@ -23156,6 +23248,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "ai_follow_images": {
           "type": "null"
         },
+        "anchor_info": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.AnchorInfo"
+        },
         "anchors": {
           "type": "null"
         },
@@ -23170,6 +23265,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
             "string",
             "number"
           ]
+        },
+        "aweme_acl": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.AwemeAcl"
         },
         "aweme_control": {
           "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.AwemeControl"
@@ -23234,6 +23332,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "commerce_top_labels": {
           "type": "null"
+        },
+        "common_anchor": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.CommonAnchor"
         },
         "common_bar_info": {
           "type": "string"
@@ -23317,7 +23418,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "images": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.Image"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "img_bitrate": {
           "type": "null"
@@ -23326,7 +23437,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.ImpressionData"
         },
         "interaction_stickers": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.InteractionSticker"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "interest_points": {
           "type": "null"
@@ -23614,7 +23735,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "commerce_top_labels",
         "create_scale_type",
         "create_time",
-        "danmaku_control",
         "desc",
         "desc_language",
         "dislike_dimension_list",
@@ -23701,13 +23821,11 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "statistics",
         "status",
         "story_ttl",
-        "suggest_words",
         "text_extra",
         "trends_infos",
         "tts_id_list",
         "uniqid_position",
         "user_digged",
-        "user_profile_init_info",
         "user_recommend_status",
         "video",
         "video_control",
@@ -23739,6 +23857,49 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "required": [
         "listen_diversion",
         "trace_info"
+      ]
+    },
+    "douyin_appFeed.AppFeed_V0.BasicInfo": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.Action"
+        },
+        "desc": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.Desc"
+        },
+        "extra": {
+          "type": "string"
+        },
+        "icon": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.Icon2"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.Title"
+        },
+        "tracer_info": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "action",
+        "desc",
+        "extra",
+        "icon",
+        "id",
+        "name",
+        "title",
+        "tracer_info",
+        "type"
       ]
     },
     "douyin_appFeed.AppFeed_V0.BigThumb": {
@@ -23962,6 +24123,35 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "toast_guide"
       ]
     },
+    "douyin_appFeed.AppFeed_V0.CommonAnchor": {
+      "type": "object",
+      "properties": {
+        "anchor_scene_info_list": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.AnchorSceneInfoList"
+          }
+        },
+        "basic_info": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.BasicInfo"
+        }
+      },
+      "required": [
+        "anchor_scene_info_list",
+        "basic_info"
+      ]
+    },
+    "douyin_appFeed.AppFeed_V0.CustomTag": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
     "douyin_appFeed.AppFeed_V0.DanmakuControl": {
       "type": "object",
       "properties": {
@@ -24008,6 +24198,71 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "smart_mode_decision"
       ]
     },
+    "douyin_appFeed.AppFeed_V0.Desc": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "pre_separator": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.PreSeparator"
+        },
+        "text_style": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.TextStyle"
+        }
+      },
+      "required": [
+        "content",
+        "pre_separator",
+        "text_style"
+      ]
+    },
+    "douyin_appFeed.AppFeed_V0.DetailPageInfo": {
+      "type": "object",
+      "properties": {
+        "detail_page_desc": {
+          "type": "string"
+        },
+        "detail_page_title": {
+          "type": "string"
+        },
+        "lynx_info": {
+          "type": "string"
+        },
+        "nav_title": {
+          "type": "string"
+        },
+        "panel_height": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "detail_page_desc",
+        "detail_page_title",
+        "lynx_info",
+        "nav_title",
+        "panel_height"
+      ]
+    },
+    "douyin_appFeed.AppFeed_V0.DisplayInfo": {
+      "type": "object",
+      "properties": {
+        "after_play_ms": {
+          "type": "number"
+        },
+        "after_play_times": {
+          "type": "number"
+        },
+        "time_slices": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "after_play_ms",
+        "after_play_times",
+        "time_slices"
+      ]
+    },
     "douyin_appFeed.AppFeed_V0.DownloadAddr": {
       "type": "object",
       "properties": {
@@ -24031,7 +24286,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         }
       },
       "required": [
-        "data_size",
         "height",
         "uri",
         "url_list",
@@ -24050,6 +24304,21 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       },
       "required": [
         "level"
+      ]
+    },
+    "douyin_appFeed.AppFeed_V0.DownloadMaskPanel": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "number"
+        },
+        "show_type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "code",
+        "show_type"
       ]
     },
     "douyin_appFeed.AppFeed_V0.DuetInfo": {
@@ -24145,6 +24414,21 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "input_config_text"
       ]
     },
+    "douyin_appFeed.AppFeed_V0.HashtagInfo": {
+      "type": "object",
+      "properties": {
+        "hashtag_id": {
+          "type": "string"
+        },
+        "hashtag_name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "hashtag_id",
+        "hashtag_name"
+      ]
+    },
     "douyin_appFeed.AppFeed_V0.HotList": {
       "type": "object",
       "properties": {
@@ -24212,6 +24496,96 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "view_count"
       ]
     },
+    "douyin_appFeed.AppFeed_V0.Icon": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_key": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "height",
+        "uri",
+        "url_key",
+        "url_list",
+        "width"
+      ]
+    },
+    "douyin_appFeed.AppFeed_V0.Icon2": {
+      "type": "object",
+      "properties": {
+        "icon_url": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.Icon"
+        }
+      },
+      "required": [
+        "icon_url"
+      ]
+    },
+    "douyin_appFeed.AppFeed_V0.Image": {
+      "type": "object",
+      "properties": {
+        "download_url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "height": {
+          "type": "number"
+        },
+        "image_type": {
+          "type": "number"
+        },
+        "interaction_stickers": {
+          "type": "null"
+        },
+        "live_photo_type": {
+          "type": "number"
+        },
+        "mask_url_list": {
+          "type": "null"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "download_url_list",
+        "height",
+        "image_type",
+        "interaction_stickers",
+        "live_photo_type",
+        "mask_url_list",
+        "uri",
+        "url_list",
+        "width"
+      ]
+    },
     "douyin_appFeed.AppFeed_V0.ImageUrl": {
       "type": "object",
       "properties": {
@@ -24234,16 +24608,46 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "type": "object",
       "properties": {
         "group_id_list_a": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "group_id_list_b": {
           "type": "null"
         },
         "group_id_list_c": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "group_id_list_d": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "similar_id_list_a": {
           "type": "null"
@@ -24259,6 +24663,47 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "group_id_list_d",
         "similar_id_list_a",
         "similar_id_list_b"
+      ]
+    },
+    "douyin_appFeed.AppFeed_V0.InteractionSticker": {
+      "type": "object",
+      "properties": {
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "hashtag_info": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.HashtagInfo"
+        },
+        "image_index": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "tag_interaction": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.TagInteraction"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "track_info": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "attr",
+        "clip_scope",
+        "image_index",
+        "index",
+        "text_interaction",
+        "track_info",
+        "type"
       ]
     },
     "douyin_appFeed.AppFeed_V0.InteractiveConfig": {
@@ -24626,9 +25071,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "author",
         "author_deleted",
         "author_position",
-        "avatar_large",
-        "avatar_medium",
-        "avatar_thumb",
         "binded_challenge_id",
         "collect_stat",
         "cover_hd",
@@ -24651,7 +25093,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "mute_share",
         "offline_desc",
         "owner_handle",
-        "owner_id",
         "owner_nickname",
         "play_url",
         "position",
@@ -24661,7 +25102,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "preview_start_time",
         "redirect",
         "schema_url",
-        "sec_uid",
         "shoot_duration",
         "source_platform",
         "start_time",
@@ -24755,6 +25195,43 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       },
       "required": [
         "data_size",
+        "height",
+        "uri",
+        "url_key",
+        "url_list",
+        "width"
+      ]
+    },
+    "douyin_appFeed.AppFeed_V0.PlayAddr265": {
+      "type": "object",
+      "properties": {
+        "data_size": {
+          "type": "number"
+        },
+        "file_hash": {
+          "type": "string"
+        },
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_key": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "data_size",
         "file_hash",
         "height",
         "uri",
@@ -24766,6 +25243,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
     "douyin_appFeed.AppFeed_V0.PlayUrl": {
       "type": "object",
       "properties": {
+        "data_size": {
+          "type": "number"
+        },
         "height": {
           "type": "number"
         },
@@ -24791,6 +25271,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "url_key",
         "url_list",
         "width"
+      ]
+    },
+    "douyin_appFeed.AppFeed_V0.PreSeparator": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "type"
       ]
     },
     "douyin_appFeed.AppFeed_V0.RelatedMusicAnchor": {
@@ -25352,6 +25843,29 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "suggest_words"
       ]
     },
+    "douyin_appFeed.AppFeed_V0.TagInteraction": {
+      "type": "object",
+      "properties": {
+        "custom_tag": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.CustomTag"
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "custom_tag",
+        "orientation",
+        "title",
+        "type"
+      ]
+    },
     "douyin_appFeed.AppFeed_V0.TextExtra": {
       "type": "object",
       "properties": {
@@ -25373,6 +25887,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "is_commerce": {
           "type": "boolean"
         },
+        "search_query_id": {
+          "type": "string"
+        },
+        "search_text": {
+          "type": "string"
+        },
+        "sec_uid": {
+          "type": "string"
+        },
         "start": {
           "type": "number"
         },
@@ -25381,17 +25904,47 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "type": {
           "type": "number"
+        },
+        "user_id": {
+          "type": "string"
         }
       },
       "required": [
         "caption_end",
         "caption_start",
         "end",
-        "hashtag_id",
-        "hashtag_name",
-        "is_commerce",
         "start",
         "type"
+      ]
+    },
+    "douyin_appFeed.AppFeed_V0.TextStyle": {
+      "type": "object",
+      "properties": {
+        "font_size": {
+          "type": "number"
+        },
+        "max_len": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "font_size",
+        "max_len"
+      ]
+    },
+    "douyin_appFeed.AppFeed_V0.Title": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "text_style": {
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.TextStyle"
+        }
+      },
+      "required": [
+        "content",
+        "text_style"
       ]
     },
     "douyin_appFeed.AppFeed_V0.UserProfileInitInfo": {
@@ -25422,10 +25975,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           ]
         },
         "bit_rate": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.BitRate"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.BitRate"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "bit_rate_audio": {
           "type": "null"
@@ -25479,13 +26039,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.PlayAddr2"
         },
         "play_addr_265": {
-          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.PlayAddr2"
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.PlayAddr265"
         },
         "play_addr_h264": {
-          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.PlayAddr2"
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.PlayAddr265"
         },
         "play_addr_lowbr": {
-          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.PlayAddr2"
+          "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.PlayAddr265"
         },
         "ratio": {
           "type": "string"
@@ -25501,21 +26061,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "big_thumbs",
         "bit_rate",
         "bit_rate_audio",
-        "cdn_url_expired",
         "cover",
-        "download_addr",
         "duration",
         "dynamic_cover",
         "has_watermark",
         "height",
         "is_h265",
         "meta",
-        "need_set_token",
         "origin_cover",
         "play_addr",
-        "play_addr_265",
-        "play_addr_h264",
-        "play_addr_lowbr",
         "ratio",
         "width"
       ]
@@ -25732,7 +26286,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       },
       "required": [
         "exclude_reason",
-        "extra_info",
         "music_inflow_button_icon",
         "music_inflow_button_text",
         "should_ai_follow",
@@ -25786,6 +26339,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "aweme_hotsoon_auth": {
+          "type": "number"
+        },
+        "aweme_hotsoon_auth_relation": {
           "type": "number"
         },
         "awemehts_greet_info": {
@@ -26460,6 +27016,266 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "youtube_expire_time"
       ]
     },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.Author2": {
+      "type": "object",
+      "properties": {
+        "ad_cover_url": {
+          "type": "null"
+        },
+        "avatar_168x168": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.VideoIcon"
+        },
+        "avatar_300x300": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.VideoIcon"
+        },
+        "avatar_larger": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.VideoIcon"
+        },
+        "avatar_medium": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.VideoIcon"
+        },
+        "avatar_thumb": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.VideoIcon"
+        },
+        "avatar_uri": {
+          "type": "string"
+        },
+        "aweme_control": {
+          "type": "object"
+        },
+        "ban_user_functions": {
+          "type": "null"
+        },
+        "bind_phone": {
+          "type": "string"
+        },
+        "birthday": {
+          "type": "string"
+        },
+        "can_set_geofencing": {
+          "type": "null"
+        },
+        "card_entries": {
+          "type": "null"
+        },
+        "card_entries_not_display": {
+          "type": "null"
+        },
+        "card_sort_priority": {
+          "type": "null"
+        },
+        "cf_list": {
+          "type": "null"
+        },
+        "cha_list": {
+          "type": "null"
+        },
+        "constellation": {
+          "type": "number"
+        },
+        "contrail_list": {
+          "type": "null"
+        },
+        "cover_url": {
+          "type": "array",
+          "items": {}
+        },
+        "create_time": {
+          "type": "number"
+        },
+        "data_label_list": {
+          "type": "null"
+        },
+        "display_info": {
+          "type": "null"
+        },
+        "endorsement_info_list": {
+          "type": "null"
+        },
+        "follow_status": {
+          "type": "number"
+        },
+        "follower_list_secondary_information_struct": {
+          "type": "null"
+        },
+        "followers_detail": {
+          "type": "null"
+        },
+        "gender": {
+          "type": "number"
+        },
+        "has_email": {
+          "type": "boolean"
+        },
+        "homepage_bottom_toast": {
+          "type": "null"
+        },
+        "im_role_ids": {
+          "type": "null"
+        },
+        "interest_tags": {
+          "type": "null"
+        },
+        "is_block": {
+          "type": "boolean"
+        },
+        "is_phone_binded": {
+          "type": "boolean"
+        },
+        "item_list": {
+          "type": "null"
+        },
+        "language": {
+          "type": "string"
+        },
+        "link_item_list": {
+          "type": "null"
+        },
+        "need_points": {
+          "type": "null"
+        },
+        "new_story_cover": {
+          "type": "null"
+        },
+        "nickname": {
+          "type": "string"
+        },
+        "offline_info_list": {
+          "type": "null"
+        },
+        "personal_tag_list": {
+          "type": "null"
+        },
+        "platform_sync_info": {
+          "type": "null"
+        },
+        "region": {
+          "type": "string"
+        },
+        "relative_users": {
+          "type": "null"
+        },
+        "search_impr": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.SearchImpr"
+        },
+        "sec_uid": {
+          "type": "string"
+        },
+        "short_id": {
+          "type": "string"
+        },
+        "show_image_bubble": {
+          "type": "boolean"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "signature_extra": {
+          "type": "null"
+        },
+        "special_people_labels": {
+          "type": "null"
+        },
+        "status": {
+          "type": "number"
+        },
+        "text_extra": {
+          "type": "null"
+        },
+        "type_label": {
+          "type": "null"
+        },
+        "uid": {
+          "type": "string"
+        },
+        "unique_id": {
+          "type": "string"
+        },
+        "unique_id_modify_time": {
+          "type": "number"
+        },
+        "user_permissions": {
+          "type": "null"
+        },
+        "user_tags": {
+          "type": "null"
+        },
+        "video_icon": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.VideoIcon"
+        },
+        "white_cover_url": {
+          "type": "null"
+        },
+        "with_dou_entry": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ad_cover_url",
+        "avatar_168x168",
+        "avatar_300x300",
+        "avatar_larger",
+        "avatar_medium",
+        "avatar_thumb",
+        "avatar_uri",
+        "aweme_control",
+        "ban_user_functions",
+        "bind_phone",
+        "birthday",
+        "can_set_geofencing",
+        "card_entries",
+        "card_entries_not_display",
+        "card_sort_priority",
+        "cf_list",
+        "cha_list",
+        "constellation",
+        "contrail_list",
+        "cover_url",
+        "create_time",
+        "data_label_list",
+        "display_info",
+        "endorsement_info_list",
+        "follow_status",
+        "follower_list_secondary_information_struct",
+        "followers_detail",
+        "gender",
+        "has_email",
+        "homepage_bottom_toast",
+        "im_role_ids",
+        "interest_tags",
+        "is_block",
+        "is_phone_binded",
+        "item_list",
+        "language",
+        "link_item_list",
+        "need_points",
+        "new_story_cover",
+        "nickname",
+        "offline_info_list",
+        "personal_tag_list",
+        "platform_sync_info",
+        "region",
+        "relative_users",
+        "search_impr",
+        "sec_uid",
+        "short_id",
+        "show_image_bubble",
+        "signature",
+        "signature_extra",
+        "special_people_labels",
+        "status",
+        "text_extra",
+        "type_label",
+        "uid",
+        "unique_id",
+        "unique_id_modify_time",
+        "user_permissions",
+        "user_tags",
+        "video_icon",
+        "white_cover_url",
+        "with_dou_entry"
+      ]
+    },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.Avatar168x168": {
       "type": "object",
       "properties": {
@@ -26590,7 +27406,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "cha_list": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.ChaList"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "challenge_position": {
           "type": "null"
@@ -26600,6 +27426,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "city": {
           "type": "string"
+        },
+        "clip_paging": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.ClipPaging"
         },
         "cmt_swt": {
           "type": "boolean"
@@ -26627,6 +27456,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "commerce_info": {
           "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.CommerceInfo"
+        },
+        "common_bar_info": {
+          "type": "string"
         },
         "component_control": {
           "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.ComponentControl"
@@ -26689,6 +27521,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "duration": {
           "type": "number"
         },
+        "eco_system_survey_info": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.EcoSystemSurveyInfo"
+        },
         "ecom_comment_atmosphere_type": {
           "type": "number"
         },
@@ -26727,6 +27562,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "feed_comment_panel_ai_tab": {
           "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.FeedCommentPanelAiTab"
+        },
+        "feed_component_decision_reasons": {
+          "type": "string"
         },
         "flash_mob_trends": {
           "type": "number"
@@ -26783,6 +27621,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "image_infos": {
           "type": "null"
         },
+        "image_ins_creation_info": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.ImageInsCreationInfo"
+        },
         "image_item_quality_level": {
           "type": "number"
         },
@@ -26796,8 +27637,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           }
         },
         "img_bitrate": {
-          "type": "array",
-          "items": {}
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "impression_data": {
           "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.ImpressionData"
@@ -26806,7 +27654,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "interaction_stickers": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.InteractionSticker"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "interactive_info": {
           "type": "object"
@@ -26879,6 +27737,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "is_share_post": {
           "type": "boolean"
+        },
+        "is_slides": {
+          "type": "boolean"
+        },
+        "is_slides_beat": {
+          "type": "number"
         },
         "is_story": {
           "type": "number"
@@ -27014,6 +27878,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "region": {
           "type": "string"
         },
+        "related_music_anchor": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.RelatedMusicAnchor"
+        },
         "relation_labels": {
           "type": "null"
         },
@@ -27033,7 +27900,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.SeriesPaidInfo"
         },
         "share_info": {
-          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.ShareInfo2"
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.ShareInfo3"
         },
         "share_post_info": {
           "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.SharePostInfo"
@@ -27068,9 +27935,14 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "story_ttl": {
           "type": "number"
         },
+        "suggest_words": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.SuggestWords"
+        },
         "text_extra": {
           "type": "array",
-          "items": {}
+          "items": {
+            "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.TextExtra"
+          }
         },
         "trends_event_track": {
           "type": "string"
@@ -27088,7 +27960,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "video": {
-          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Video"
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Video2"
         },
         "video_control": {
           "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.VideoControl"
@@ -27143,7 +28015,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "author",
         "author_mask_tag",
         "author_user_id",
-        "aweme_acl",
         "aweme_control",
         "aweme_id",
         "aweme_listen_struct",
@@ -27151,7 +28022,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "aweme_type_tags",
         "bodydance_score",
         "boost_status",
-        "can_be_oc_cover",
         "can_cache_to_local",
         "caption",
         "caption_template_id",
@@ -27219,7 +28089,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "image_comment",
         "image_crop_ctrl",
         "image_infos",
-        "image_item_quality_level",
         "image_list",
         "images",
         "img_bitrate",
@@ -27301,7 +28170,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "series_basic_info",
         "series_paid_info",
         "share_info",
-        "share_post_info",
         "share_rec_extra",
         "share_url",
         "shoot_way",
@@ -27376,6 +28244,168 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "trace_info"
       ]
     },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.BitRate": {
+      "type": "object",
+      "properties": {
+        "FPS": {
+          "type": "number"
+        },
+        "HDR_bit": {
+          "type": "string"
+        },
+        "HDR_type": {
+          "type": "string"
+        },
+        "bit_rate": {
+          "type": "number"
+        },
+        "format": {
+          "type": "string"
+        },
+        "gear_name": {
+          "type": "string"
+        },
+        "is_bytevc1": {
+          "type": "number"
+        },
+        "is_h265": {
+          "type": "number"
+        },
+        "play_addr": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.PlayAddr"
+        },
+        "quality_type": {
+          "type": "number"
+        },
+        "video_extra": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "FPS",
+        "HDR_bit",
+        "HDR_type",
+        "bit_rate",
+        "format",
+        "gear_name",
+        "is_bytevc1",
+        "is_h265",
+        "play_addr",
+        "quality_type",
+        "video_extra"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.ChaList": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Author2"
+        },
+        "banner_list": {
+          "type": "null"
+        },
+        "cha_attrs": {
+          "type": "null"
+        },
+        "cha_name": {
+          "type": "string"
+        },
+        "cid": {
+          "type": "string"
+        },
+        "collect_stat": {
+          "type": "number"
+        },
+        "connect_music": {
+          "type": "array",
+          "items": {}
+        },
+        "desc": {
+          "type": "string"
+        },
+        "extra_attr": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.ExtraAttr"
+        },
+        "hashtag_profile": {
+          "type": "string"
+        },
+        "is_challenge": {
+          "type": "number"
+        },
+        "is_commerce": {
+          "type": "boolean"
+        },
+        "is_pgcshow": {
+          "type": "boolean"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "search_impr": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.SearchImpr"
+        },
+        "share_info": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.ShareInfo2"
+        },
+        "show_items": {
+          "type": "null"
+        },
+        "sub_type": {
+          "type": "number"
+        },
+        "type": {
+          "type": "number"
+        },
+        "user_count": {
+          "type": "number"
+        },
+        "view_count": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "author",
+        "banner_list",
+        "cha_attrs",
+        "cha_name",
+        "cid",
+        "collect_stat",
+        "connect_music",
+        "desc",
+        "extra_attr",
+        "hashtag_profile",
+        "is_challenge",
+        "is_commerce",
+        "is_pgcshow",
+        "schema",
+        "search_impr",
+        "share_info",
+        "show_items",
+        "sub_type",
+        "type",
+        "user_count",
+        "view_count"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.ClipPaging": {
+      "type": "object",
+      "properties": {
+        "direct": {
+          "type": "number"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "direct",
+        "has_more",
+        "source"
+      ]
+    },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.CommentPermissionInfo": {
       "type": "object",
       "properties": {
@@ -27427,6 +28457,32 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       },
       "required": [
         "data_source_url"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.CoverBgColor": {
+      "type": "object",
+      "properties": {
+        "for_dark": {
+          "type": "string"
+        },
+        "for_white": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "for_dark",
+        "for_white"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.CustomTag": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
       ]
     },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.DislikeDimensionListV2": {
@@ -27503,12 +28559,26 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.DuetInfo": {
       "type": "object",
       "properties": {
+        "fail_info": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.FailInfo"
+        },
         "level": {
           "type": "number"
         }
       },
       "required": [
         "level"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.EcoSystemSurveyInfo": {
+      "type": "object",
+      "properties": {
+        "insert_tag_list": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "insert_tag_list"
       ]
     },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.EntLogExtra": {
@@ -27636,6 +28706,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "now"
       ]
     },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.ExtraAttr": {
+      "type": "object",
+      "properties": {
+        "is_live": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "is_live"
+      ]
+    },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.FSGrouthProperty": {
       "type": "object",
       "properties": {
@@ -27677,6 +28758,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.FallCardStruct": {
       "type": "object",
       "properties": {
+        "cover_bg_color": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.CoverBgColor"
+        },
         "recommend_reason_v2": {
           "type": "string"
         }
@@ -27761,8 +28845,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         }
       },
       "required": [
-        "clip_from_platform",
-        "clip_video_all",
         "origin_clip_id"
       ]
     },
@@ -27806,6 +28888,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.Image": {
       "type": "object",
       "properties": {
+        "clip_type": {
+          "type": "number"
+        },
         "download_url_list": {
           "type": "array",
           "items": {
@@ -27815,11 +28900,29 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "height": {
           "type": "number"
         },
+        "index": {
+          "type": "number"
+        },
+        "interaction_stickers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.InteractionSticker"
+          }
+        },
+        "is_aigc_media": {
+          "type": "boolean"
+        },
         "is_new_text_mode": {
           "type": "number"
         },
+        "live_photo_type": {
+          "type": "number"
+        },
+        "preview": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Preview"
+        },
         "resolution_log_param": {
-          "type": "object"
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.ResolutionLogParam"
         },
         "uri": {
           "type": "string"
@@ -27830,6 +28933,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
             "type": "string"
           }
         },
+        "video": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Video"
+        },
         "width": {
           "type": "number"
         }
@@ -27837,7 +28943,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "required": [
         "download_url_list",
         "height",
-        "is_new_text_mode",
         "resolution_log_param",
         "uri",
         "url_list",
@@ -27885,6 +28990,71 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "comment_highlight_text"
       ]
     },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.ImageInsCreationInfo": {
+      "type": "object",
+      "properties": {
+        "button": {
+          "type": "string"
+        },
+        "dark_icon": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Avatar168x168"
+        },
+        "dark_panel_icon": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Avatar168x168"
+        },
+        "icon": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Avatar168x168"
+        },
+        "log_info": {
+          "type": "string"
+        },
+        "panel_icon": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Avatar168x168"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "sub_title": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "button",
+        "dark_icon",
+        "dark_panel_icon",
+        "icon",
+        "log_info",
+        "panel_icon",
+        "schema",
+        "sub_title",
+        "title",
+        "type"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.ImageUrl": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "uri",
+        "url_list"
+      ]
+    },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.ImpressionData": {
       "type": "object",
       "properties": {
@@ -27918,6 +29088,49 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "group_id_list_d",
         "similar_id_list_a",
         "similar_id_list_b"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.InteractionSticker": {
+      "type": "object",
+      "properties": {
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "image_index": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "sticker_config": {
+          "type": "string"
+        },
+        "tag_interaction": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.TagInteraction"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "track_info": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "attr",
+        "clip_scope",
+        "image_index",
+        "index",
+        "sticker_config",
+        "tag_interaction",
+        "text_interaction",
+        "track_info",
+        "type"
       ]
     },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.ItemWarnNotification": {
@@ -27996,6 +29209,76 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       },
       "required": [
         "limit_free"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.MatchedPgcSound": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Avatar168x168"
+        },
+        "mixed_author": {
+          "type": "string"
+        },
+        "mixed_title": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "author",
+        "cover_medium",
+        "mixed_author",
+        "mixed_title",
+        "title"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.MatchedSong": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Avatar168x168"
+        },
+        "dsp_name": {
+          "type": "string"
+        },
+        "full_clip_id": {
+          "type": "string"
+        },
+        "group_id": {
+          "type": "string"
+        },
+        "h5_url": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "author",
+        "cover_medium",
+        "dsp_name",
+        "full_clip_id",
+        "group_id",
+        "h5_url",
+        "id",
+        "source_id",
+        "title"
       ]
     },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.Music": {
@@ -28111,6 +29394,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "lyric_short_position": {
           "type": "null"
         },
+        "matched_pgc_sound": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.MatchedPgcSound"
+        },
+        "matched_song": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.MatchedSong"
+        },
         "mid": {
           "type": "string"
         },
@@ -28186,6 +29475,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "show_origin_clip": {
           "type": "boolean"
         },
+        "song": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Song"
+        },
         "source_platform": {
           "type": "number"
         },
@@ -28194,6 +29486,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "status": {
           "type": "number"
+        },
+        "strong_beat_url": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Avatar168x168"
         },
         "tag_list": {
           "type": "null"
@@ -28257,7 +29552,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "mute_share",
         "offline_desc",
         "owner_handle",
-        "owner_id",
         "owner_nickname",
         "pgc_music_type",
         "play_url",
@@ -28270,7 +29564,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "redirect",
         "schema_url",
         "search_impr",
-        "sec_uid",
         "shoot_duration",
         "show_origin_clip",
         "source_platform",
@@ -28292,6 +29585,52 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       },
       "required": [
         "ecom_type"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.PlayAddr": {
+      "type": "object",
+      "properties": {
+        "data_size": {
+          "type": "number"
+        },
+        "file_cs": {
+          "type": "string"
+        },
+        "file_hash": {
+          "type": "string"
+        },
+        "height": {
+          "type": "number"
+        },
+        "res_enum": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_key": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "data_size",
+        "file_cs",
+        "file_hash",
+        "height",
+        "res_enum",
+        "uri",
+        "url_key",
+        "url_list",
+        "width"
       ]
     },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.PlayUrl": {
@@ -28343,6 +29682,25 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_patch_poi_prompt_mark"
       ]
     },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.Preview": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "meta_key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "data",
+        "meta_key",
+        "type"
+      ]
+    },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.ProductGenreInfo": {
       "type": "object",
       "properties": {
@@ -28375,6 +29733,62 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "required": [
         "alienation_type"
       ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.RelatedMusicAnchor": {
+      "type": "object",
+      "properties": {
+        "extra": {
+          "type": "string"
+        },
+        "image_url": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.ImageUrl"
+        },
+        "priority": {
+          "type": "number"
+        },
+        "schema_url": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "extra",
+        "image_url",
+        "priority",
+        "schema_url",
+        "type"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.ResolutionLogParam": {
+      "type": "object",
+      "properties": {
+        "image_publish_height": {
+          "type": "number"
+        },
+        "image_publish_width": {
+          "type": "number"
+        },
+        "image_source_height": {
+          "type": "number"
+        },
+        "image_source_width": {
+          "type": "number"
+        },
+        "video_publish_height": {
+          "type": "number"
+        },
+        "video_publish_width": {
+          "type": "number"
+        },
+        "video_source_height": {
+          "type": "number"
+        },
+        "video_source_width": {
+          "type": "number"
+        }
+      }
     },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.ReviewResult": {
       "type": "object",
@@ -28491,6 +29905,57 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "share_desc_info": {
           "type": "string"
         },
+        "share_quote": {
+          "type": "string"
+        },
+        "share_signature_desc": {
+          "type": "string"
+        },
+        "share_signature_url": {
+          "type": "string"
+        },
+        "share_title": {
+          "type": "string"
+        },
+        "share_title_myself": {
+          "type": "string"
+        },
+        "share_title_other": {
+          "type": "string"
+        },
+        "share_url": {
+          "type": "string"
+        },
+        "share_weibo_desc": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "bool_persist",
+        "share_desc",
+        "share_desc_info",
+        "share_quote",
+        "share_signature_desc",
+        "share_signature_url",
+        "share_title",
+        "share_title_myself",
+        "share_title_other",
+        "share_url",
+        "share_weibo_desc"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.ShareInfo3": {
+      "type": "object",
+      "properties": {
+        "bool_persist": {
+          "type": "number"
+        },
+        "share_desc": {
+          "type": "string"
+        },
+        "share_desc_info": {
+          "type": "string"
+        },
         "share_link_desc": {
           "type": "string"
         },
@@ -28543,6 +30008,25 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       },
       "required": [
         "share_type"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.Song": {
+      "type": "object",
+      "properties": {
+        "artists": {
+          "type": "null"
+        },
+        "id": {
+          "type": "string"
+        },
+        "id_str": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "artists",
+        "id",
+        "id_str"
       ]
     },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.SpecialInfo": {
@@ -28726,6 +30210,115 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "with_goods"
       ]
     },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.SuggestWord": {
+      "type": "object",
+      "properties": {
+        "extra_info": {
+          "type": "string"
+        },
+        "hint_text": {
+          "type": "string"
+        },
+        "icon_url": {
+          "type": "string"
+        },
+        "scene": {
+          "type": "string"
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Word"
+          }
+        }
+      },
+      "required": [
+        "extra_info",
+        "hint_text",
+        "icon_url",
+        "scene",
+        "words"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.SuggestWords": {
+      "type": "object",
+      "properties": {
+        "suggest_words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.SuggestWord"
+          }
+        }
+      },
+      "required": [
+        "suggest_words"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.TagInteraction": {
+      "type": "object",
+      "properties": {
+        "custom_tag": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.CustomTag"
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "custom_tag",
+        "orientation",
+        "title",
+        "type"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.TextExtra": {
+      "type": "object",
+      "properties": {
+        "caption_end": {
+          "type": "number"
+        },
+        "caption_start": {
+          "type": "number"
+        },
+        "end": {
+          "type": "number"
+        },
+        "hashtag_id": {
+          "type": "string"
+        },
+        "hashtag_name": {
+          "type": "string"
+        },
+        "is_commerce": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "number"
+        },
+        "sub_type": {
+          "type": "number"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "caption_end",
+        "caption_start",
+        "end",
+        "hashtag_id",
+        "hashtag_name",
+        "is_commerce",
+        "start",
+        "type"
+      ]
+    },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.UnifiedMusicGroup": {
       "type": "object",
       "properties": {
@@ -28740,12 +30333,121 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         }
       },
       "required": [
-        "major_ug_id",
-        "minor_ug_id",
         "ug_id"
       ]
     },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.Video": {
+      "type": "object",
+      "properties": {
+        "big_thumbs": {
+          "type": "array",
+          "items": {}
+        },
+        "bit_rate": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.BitRate"
+          }
+        },
+        "bit_rate_audio": {
+          "type": "null"
+        },
+        "cdn_url_expired": {
+          "type": "number"
+        },
+        "cover": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Avatar168x168"
+        },
+        "download_addr": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Avatar168x168"
+        },
+        "download_suffix_logo_addr": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.Avatar168x168"
+        },
+        "duration": {
+          "type": "number"
+        },
+        "has_download_suffix_logo_addr": {
+          "type": "boolean"
+        },
+        "has_watermark": {
+          "type": "boolean"
+        },
+        "height": {
+          "type": "number"
+        },
+        "is_bytevc1": {
+          "type": "number"
+        },
+        "is_callback": {
+          "type": "boolean"
+        },
+        "is_h265": {
+          "type": "number"
+        },
+        "is_source_HDR": {
+          "type": "number"
+        },
+        "meta": {
+          "type": "string"
+        },
+        "need_set_token": {
+          "type": "boolean"
+        },
+        "origin_cover": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.VideoIcon"
+        },
+        "play_addr": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.PlayAddr"
+        },
+        "play_addr_265": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.PlayAddr"
+        },
+        "play_addr_h264": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.PlayAddr"
+        },
+        "play_addr_lowbr": {
+          "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.PlayAddr"
+        },
+        "ratio": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "null"
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "big_thumbs",
+        "bit_rate",
+        "bit_rate_audio",
+        "cdn_url_expired",
+        "cover",
+        "download_addr",
+        "download_suffix_logo_addr",
+        "duration",
+        "has_download_suffix_logo_addr",
+        "has_watermark",
+        "height",
+        "is_bytevc1",
+        "is_callback",
+        "is_h265",
+        "is_source_HDR",
+        "meta",
+        "need_set_token",
+        "origin_cover",
+        "play_addr",
+        "play_addr_265",
+        "play_addr_h264",
+        "play_addr_lowbr",
+        "ratio",
+        "tags",
+        "width"
+      ]
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.Video2": {
       "type": "object",
       "properties": {
         "audio": {
@@ -28997,8 +30699,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "is_show_img_entrance",
         "panel_entrance_intent",
         "panel_entrance_text",
-        "tag_space",
-        "visual_search_longpress"
+        "tag_space"
       ]
     },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.VtagSearch": {
@@ -29016,12 +30717,25 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "vtag_enable": {
           "type": "boolean"
         }
+      }
+    },
+    "douyin_appImageAlbumWork.AppImageAlbumWork_V0.Word": {
+      "type": "object",
+      "properties": {
+        "info": {
+          "type": "string"
+        },
+        "word": {
+          "type": "string"
+        },
+        "word_id": {
+          "type": "string"
+        }
       },
       "required": [
-        "default_vtag_data",
-        "default_vtag_enable",
-        "vtag_delay_ts",
-        "vtag_enable"
+        "info",
+        "word",
+        "word_id"
       ]
     },
     "douyin_appImageAlbumWork.AppImageAlbumWork_V0.XiguaBaseInfo": {
@@ -38384,24 +40098,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "sticker_detail_button_text"
       ]
     },
-    "douyin_appParseWork.AppParseWork_V0.AnimatedCover": {
-      "type": "object",
-      "properties": {
-        "uri": {
-          "type": "string"
-        },
-        "url_list": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
-      },
-      "required": [
-        "uri",
-        "url_list"
-      ]
-    },
     "douyin_appParseWork.AppParseWork_V0.Author": {
       "type": "object",
       "properties": {
@@ -39538,6 +41234,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "city": {
           "type": "string"
         },
+        "clip_paging": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.ClipPaging"
+        },
         "cmt_swt": {
           "type": "boolean"
         },
@@ -39631,6 +41330,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "duration": {
           "type": "number"
+        },
+        "eco_system_survey_info": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.EcoSystemSurveyInfo"
         },
         "ecom_comment_atmosphere_type": {
           "type": "number"
@@ -39729,6 +41431,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "image_infos": {
           "type": "null"
         },
+        "image_ins_creation_info": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.ImageInsCreationInfo"
+        },
         "image_item_quality_level": {
           "type": "number"
         },
@@ -39766,7 +41471,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "interaction_stickers": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.InteractionSticker"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "interactive_info": {
           "type": "object"
@@ -39842,6 +41557,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "is_share_post": {
           "type": "boolean"
+        },
+        "is_slides": {
+          "type": "boolean"
+        },
+        "is_slides_beat": {
+          "type": "number"
         },
         "is_story": {
           "type": "number"
@@ -39977,6 +41698,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "region": {
           "type": "string"
         },
+        "related_music_anchor": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.RelatedMusicAnchor"
+        },
         "relation_labels": {
           "type": "null"
         },
@@ -40056,7 +41780,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "video": {
-          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Video"
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Video2"
         },
         "video_control": {
           "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.VideoControl"
@@ -40118,7 +41842,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "aweme_type_tags",
         "bodydance_score",
         "boost_status",
-        "can_be_oc_cover",
         "can_cache_to_local",
         "caption",
         "caption_template_id",
@@ -40451,6 +42174,57 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_extra"
       ]
     },
+    "douyin_appParseWork.AppParseWork_V0.BitRate2": {
+      "type": "object",
+      "properties": {
+        "FPS": {
+          "type": "number"
+        },
+        "HDR_bit": {
+          "type": "string"
+        },
+        "HDR_type": {
+          "type": "string"
+        },
+        "bit_rate": {
+          "type": "number"
+        },
+        "format": {
+          "type": "string"
+        },
+        "gear_name": {
+          "type": "string"
+        },
+        "is_bytevc1": {
+          "type": "number"
+        },
+        "is_h265": {
+          "type": "number"
+        },
+        "play_addr": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.PlayAddr2"
+        },
+        "quality_type": {
+          "type": "number"
+        },
+        "video_extra": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "FPS",
+        "HDR_bit",
+        "HDR_type",
+        "bit_rate",
+        "format",
+        "gear_name",
+        "is_bytevc1",
+        "is_h265",
+        "play_addr",
+        "quality_type",
+        "video_extra"
+      ]
+    },
     "douyin_appParseWork.AppParseWork_V0.ChaList": {
       "type": "object",
       "properties": {
@@ -40543,6 +42317,25 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "view_count"
       ]
     },
+    "douyin_appParseWork.AppParseWork_V0.ClipPaging": {
+      "type": "object",
+      "properties": {
+        "direct": {
+          "type": "number"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "direct",
+        "has_more",
+        "source"
+      ]
+    },
     "douyin_appParseWork.AppParseWork_V0.CommentPermissionInfo": {
       "type": "object",
       "properties": {
@@ -40609,6 +42402,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "required": [
         "for_dark",
         "for_white"
+      ]
+    },
+    "douyin_appParseWork.AppParseWork_V0.CustomTag": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
       ]
     },
     "douyin_appParseWork.AppParseWork_V0.DanmakuControl": {
@@ -40769,15 +42573,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "show_type"
       ]
     },
-    "douyin_appParseWork.AppParseWork_V0.DuetInfo": {
+    "douyin_appParseWork.AppParseWork_V0.EcoSystemSurveyInfo": {
       "type": "object",
       "properties": {
-        "level": {
-          "type": "number"
+        "insert_tag_list": {
+          "type": "string"
         }
       },
       "required": [
-        "level"
+        "insert_tag_list"
       ]
     },
     "douyin_appParseWork.AppParseWork_V0.EntLogExtra": {
@@ -41045,10 +42849,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "origin_clip_id": {
           "type": "string"
         }
-      },
-      "required": [
-        "clip_video_all"
-      ]
+      }
     },
     "douyin_appParseWork.AppParseWork_V0.FollowShootProperty": {
       "type": "object",
@@ -41090,6 +42891,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
     "douyin_appParseWork.AppParseWork_V0.Image": {
       "type": "object",
       "properties": {
+        "clip_type": {
+          "type": "number"
+        },
         "download_url_list": {
           "type": "array",
           "items": {
@@ -41099,11 +42903,29 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "height": {
           "type": "number"
         },
+        "index": {
+          "type": "number"
+        },
+        "interaction_stickers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.InteractionSticker"
+          }
+        },
+        "is_aigc_media": {
+          "type": "boolean"
+        },
         "is_new_text_mode": {
           "type": "number"
         },
+        "live_photo_type": {
+          "type": "number"
+        },
+        "preview": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Preview"
+        },
         "resolution_log_param": {
-          "type": "object"
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.ResolutionLogParam"
         },
         "uri": {
           "type": "string"
@@ -41114,6 +42936,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
             "type": "string"
           }
         },
+        "video": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Video"
+        },
         "width": {
           "type": "number"
         }
@@ -41121,7 +42946,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "required": [
         "download_url_list",
         "height",
-        "is_new_text_mode",
         "resolution_log_param",
         "uri",
         "url_list",
@@ -41169,6 +42993,71 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "comment_highlight_text"
       ]
     },
+    "douyin_appParseWork.AppParseWork_V0.ImageInsCreationInfo": {
+      "type": "object",
+      "properties": {
+        "button": {
+          "type": "string"
+        },
+        "dark_icon": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Avatar168x168"
+        },
+        "dark_panel_icon": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Avatar168x168"
+        },
+        "icon": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Avatar168x168"
+        },
+        "log_info": {
+          "type": "string"
+        },
+        "panel_icon": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Avatar168x168"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "sub_title": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "button",
+        "dark_icon",
+        "dark_panel_icon",
+        "icon",
+        "log_info",
+        "panel_icon",
+        "schema",
+        "sub_title",
+        "title",
+        "type"
+      ]
+    },
+    "douyin_appParseWork.AppParseWork_V0.ImageUrl": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "uri",
+        "url_list"
+      ]
+    },
     "douyin_appParseWork.AppParseWork_V0.ImpressionData": {
       "type": "object",
       "properties": {
@@ -41202,6 +43091,49 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "group_id_list_d",
         "similar_id_list_a",
         "similar_id_list_b"
+      ]
+    },
+    "douyin_appParseWork.AppParseWork_V0.InteractionSticker": {
+      "type": "object",
+      "properties": {
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "image_index": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "sticker_config": {
+          "type": "string"
+        },
+        "tag_interaction": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.TagInteraction"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "track_info": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "attr",
+        "clip_scope",
+        "image_index",
+        "index",
+        "sticker_config",
+        "tag_interaction",
+        "text_interaction",
+        "track_info",
+        "type"
       ]
     },
     "douyin_appParseWork.AppParseWork_V0.ItemWarnNotification": {
@@ -41280,6 +43212,76 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       },
       "required": [
         "limit_free"
+      ]
+    },
+    "douyin_appParseWork.AppParseWork_V0.MatchedPgcSound": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Avatar168x168"
+        },
+        "mixed_author": {
+          "type": "string"
+        },
+        "mixed_title": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "author",
+        "cover_medium",
+        "mixed_author",
+        "mixed_title",
+        "title"
+      ]
+    },
+    "douyin_appParseWork.AppParseWork_V0.MatchedSong": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Avatar168x168"
+        },
+        "dsp_name": {
+          "type": "string"
+        },
+        "full_clip_id": {
+          "type": "string"
+        },
+        "group_id": {
+          "type": "string"
+        },
+        "h5_url": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "author",
+        "cover_medium",
+        "dsp_name",
+        "full_clip_id",
+        "group_id",
+        "h5_url",
+        "id",
+        "source_id",
+        "title"
       ]
     },
     "douyin_appParseWork.AppParseWork_V0.Music": {
@@ -41395,6 +43397,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "lyric_short_position": {
           "type": "null"
         },
+        "matched_pgc_sound": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.MatchedPgcSound"
+        },
+        "matched_song": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.MatchedSong"
+        },
         "mid": {
           "type": "string"
         },
@@ -41470,6 +43478,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "show_origin_clip": {
           "type": "boolean"
         },
+        "song": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Song"
+        },
         "source_platform": {
           "type": "number"
         },
@@ -41478,6 +43489,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "status": {
           "type": "number"
+        },
+        "strong_beat_url": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Avatar168x168"
         },
         "tag_list": {
           "type": "null"
@@ -41541,7 +43555,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "mute_share",
         "offline_desc",
         "owner_handle",
-        "owner_id",
         "owner_nickname",
         "pgc_music_type",
         "play_url",
@@ -41554,7 +43567,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "redirect",
         "schema_url",
         "search_impr",
-        "sec_uid",
         "shoot_duration",
         "show_origin_clip",
         "source_platform",
@@ -41579,6 +43591,52 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       ]
     },
     "douyin_appParseWork.AppParseWork_V0.PlayAddr": {
+      "type": "object",
+      "properties": {
+        "data_size": {
+          "type": "number"
+        },
+        "file_cs": {
+          "type": "string"
+        },
+        "file_hash": {
+          "type": "string"
+        },
+        "height": {
+          "type": "number"
+        },
+        "res_enum": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_key": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "data_size",
+        "file_cs",
+        "file_hash",
+        "height",
+        "res_enum",
+        "uri",
+        "url_key",
+        "url_list",
+        "width"
+      ]
+    },
+    "douyin_appParseWork.AppParseWork_V0.PlayAddr2": {
       "type": "object",
       "properties": {
         "data_size": {
@@ -41620,7 +43678,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "width"
       ]
     },
-    "douyin_appParseWork.AppParseWork_V0.PlayAddr2": {
+    "douyin_appParseWork.AppParseWork_V0.PlayAddr3": {
       "type": "object",
       "properties": {
         "data_size": {
@@ -41708,6 +43766,25 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_patch_poi_prompt_mark"
       ]
     },
+    "douyin_appParseWork.AppParseWork_V0.Preview": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "meta_key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "data",
+        "meta_key",
+        "type"
+      ]
+    },
     "douyin_appParseWork.AppParseWork_V0.ProductGenreInfo": {
       "type": "object",
       "properties": {
@@ -41740,6 +43817,62 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "required": [
         "alienation_type"
       ]
+    },
+    "douyin_appParseWork.AppParseWork_V0.RelatedMusicAnchor": {
+      "type": "object",
+      "properties": {
+        "extra": {
+          "type": "string"
+        },
+        "image_url": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.ImageUrl"
+        },
+        "priority": {
+          "type": "number"
+        },
+        "schema_url": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "extra",
+        "image_url",
+        "priority",
+        "schema_url",
+        "type"
+      ]
+    },
+    "douyin_appParseWork.AppParseWork_V0.ResolutionLogParam": {
+      "type": "object",
+      "properties": {
+        "image_publish_height": {
+          "type": "number"
+        },
+        "image_publish_width": {
+          "type": "number"
+        },
+        "image_source_height": {
+          "type": "number"
+        },
+        "image_source_width": {
+          "type": "number"
+        },
+        "video_publish_height": {
+          "type": "number"
+        },
+        "video_publish_width": {
+          "type": "number"
+        },
+        "video_source_height": {
+          "type": "number"
+        },
+        "video_source_width": {
+          "type": "number"
+        }
+      }
     },
     "douyin_appParseWork.AppParseWork_V0.ReviewResult": {
       "type": "object",
@@ -41959,6 +44092,25 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       },
       "required": [
         "share_type"
+      ]
+    },
+    "douyin_appParseWork.AppParseWork_V0.Song": {
+      "type": "object",
+      "properties": {
+        "artists": {
+          "type": "null"
+        },
+        "id": {
+          "type": "string"
+        },
+        "id_str": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "artists",
+        "id",
+        "id_str"
       ]
     },
     "douyin_appParseWork.AppParseWork_V0.SpecialInfo": {
@@ -42186,6 +44338,29 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "suggest_words"
       ]
     },
+    "douyin_appParseWork.AppParseWork_V0.TagInteraction": {
+      "type": "object",
+      "properties": {
+        "custom_tag": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.CustomTag"
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "custom_tag",
+        "orientation",
+        "title",
+        "type"
+      ]
+    },
     "douyin_appParseWork.AppParseWork_V0.TextExtra": {
       "type": "object",
       "properties": {
@@ -42225,7 +44400,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "hashtag_name",
         "is_commerce",
         "start",
-        "sub_type",
         "type"
       ]
     },
@@ -42243,16 +44417,125 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         }
       },
       "required": [
-        "major_ug_id",
-        "minor_ug_id",
         "ug_id"
       ]
     },
     "douyin_appParseWork.AppParseWork_V0.Video": {
       "type": "object",
       "properties": {
+        "big_thumbs": {
+          "type": "array",
+          "items": {}
+        },
+        "bit_rate": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.BitRate"
+          }
+        },
+        "bit_rate_audio": {
+          "type": "null"
+        },
+        "cdn_url_expired": {
+          "type": "number"
+        },
+        "cover": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Avatar168x168"
+        },
+        "download_addr": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Avatar168x168"
+        },
+        "download_suffix_logo_addr": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Avatar168x168"
+        },
+        "duration": {
+          "type": "number"
+        },
+        "has_download_suffix_logo_addr": {
+          "type": "boolean"
+        },
+        "has_watermark": {
+          "type": "boolean"
+        },
+        "height": {
+          "type": "number"
+        },
+        "is_bytevc1": {
+          "type": "number"
+        },
+        "is_callback": {
+          "type": "boolean"
+        },
+        "is_h265": {
+          "type": "number"
+        },
+        "is_source_HDR": {
+          "type": "number"
+        },
+        "meta": {
+          "type": "string"
+        },
+        "need_set_token": {
+          "type": "boolean"
+        },
+        "origin_cover": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.VideoIcon"
+        },
+        "play_addr": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.PlayAddr"
+        },
+        "play_addr_265": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.PlayAddr"
+        },
+        "play_addr_h264": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.PlayAddr"
+        },
+        "play_addr_lowbr": {
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.PlayAddr"
+        },
+        "ratio": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "null"
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "big_thumbs",
+        "bit_rate",
+        "bit_rate_audio",
+        "cdn_url_expired",
+        "cover",
+        "download_addr",
+        "download_suffix_logo_addr",
+        "duration",
+        "has_download_suffix_logo_addr",
+        "has_watermark",
+        "height",
+        "is_bytevc1",
+        "is_callback",
+        "is_h265",
+        "is_source_HDR",
+        "meta",
+        "need_set_token",
+        "origin_cover",
+        "play_addr",
+        "play_addr_265",
+        "play_addr_h264",
+        "play_addr_lowbr",
+        "ratio",
+        "tags",
+        "width"
+      ]
+    },
+    "douyin_appParseWork.AppParseWork_V0.Video2": {
+      "type": "object",
+      "properties": {
         "animated_cover": {
-          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.AnimatedCover"
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.ImageUrl"
         },
         "audio": {
           "type": "object"
@@ -42273,7 +44556,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "bit_rate": {
           "type": "array",
           "items": {
-            "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.BitRate"
+            "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.BitRate2"
           }
         },
         "bit_rate_audio": {
@@ -42340,16 +44623,16 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.Avatar168x168"
         },
         "play_addr": {
-          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.PlayAddr2"
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.PlayAddr3"
         },
         "play_addr_265": {
-          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.PlayAddr"
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.PlayAddr2"
         },
         "play_addr_h264": {
-          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.PlayAddr"
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.PlayAddr2"
         },
         "play_addr_lowbr": {
-          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.PlayAddr"
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.PlayAddr2"
         },
         "ratio": {
           "type": "string"
@@ -42431,7 +44714,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "boolean"
         },
         "duet_info": {
-          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.DuetInfo"
+          "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.DownloadInfo"
         },
         "prevent_download_type": {
           "type": "number"
@@ -42569,8 +44852,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "is_show_img_entrance",
         "panel_entrance_intent",
         "panel_entrance_text",
-        "tag_space",
-        "visual_search_longpress"
+        "tag_space"
       ]
     },
     "douyin_appParseWork.AppParseWork_V0.VtagSearch": {
@@ -42591,9 +44873,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       },
       "required": [
         "default_vtag_data",
-        "default_vtag_enable",
-        "vtag_delay_ts",
-        "vtag_enable"
+        "default_vtag_enable"
       ]
     },
     "douyin_appParseWork.AppParseWork_V0.Word": {
@@ -42696,6 +44976,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "type": "object",
       "properties": {
         "exclude_reason": {
+          "type": "string"
+        },
+        "extra_info": {
           "type": "string"
         },
         "music_inflow_button_icon": {
@@ -43822,6 +46105,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "boost_status": {
           "type": "number"
         },
+        "can_be_oc_cover": {
+          "type": "boolean"
+        },
         "can_cache_to_local": {
           "type": "boolean"
         },
@@ -43946,6 +46232,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "duration": {
           "type": "number"
         },
+        "eco_system_survey_info": {
+          "$ref": "#/components/schemas/douyin_appSlidesWork.AppSlidesWork_V0.EcoSystemSurveyInfo"
+        },
         "ecom_comment_atmosphere_type": {
           "type": "number"
         },
@@ -44046,6 +46335,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "image_ins_creation_info": {
           "$ref": "#/components/schemas/douyin_appSlidesWork.AppSlidesWork_V0.ImageInsCreationInfo"
         },
+        "image_item_quality_level": {
+          "type": "number"
+        },
         "image_list": {
           "type": "null"
         },
@@ -44056,7 +46348,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           }
         },
         "img_bitrate": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "impression_data": {
           "$ref": "#/components/schemas/douyin_appSlidesWork.AppSlidesWork_V0.ImpressionData"
@@ -44065,7 +46365,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "interaction_stickers": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_appSlidesWork.AppSlidesWork_V0.InteractionSticker"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "interactive_info": {
           "type": "object"
@@ -44432,7 +46742,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "challenge_position",
         "chapter_list",
         "city",
-        "clip_paging",
         "cmt_swt",
         "collect_stat",
         "collection_corner_mark",
@@ -44442,6 +46751,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "comment_words_recommend",
         "commerce_config_data",
         "commerce_info",
+        "common_bar_info",
         "component_control",
         "component_info_v2",
         "cover_labels",
@@ -44523,8 +46833,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "is_preview",
         "is_relieve",
         "is_share_post",
-        "is_slides",
-        "is_slides_beat",
         "is_story",
         "is_subtitled",
         "is_top",
@@ -44587,9 +46895,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "statistics",
         "status",
         "story_ttl",
+        "suggest_words",
         "text_extra",
         "trends_event_track",
-        "trends_top_music",
         "unified_music_group",
         "uniqid_position",
         "user_digged",
@@ -44603,7 +46911,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_text",
         "visual_search_info",
         "vr_type",
-        "vtag_search",
         "with_promotional_music",
         "without_watermark",
         "xigua_base_info",
@@ -44897,6 +47204,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "for_white"
       ]
     },
+    "douyin_appSlidesWork.AppSlidesWork_V0.CustomTag": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
     "douyin_appSlidesWork.AppSlidesWork_V0.DislikeDimensionListV2": {
       "type": "object",
       "properties": {
@@ -44996,15 +47314,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "show_type"
       ]
     },
-    "douyin_appSlidesWork.AppSlidesWork_V0.DuetInfo": {
+    "douyin_appSlidesWork.AppSlidesWork_V0.EcoSystemSurveyInfo": {
       "type": "object",
       "properties": {
-        "level": {
-          "type": "number"
+        "insert_tag_list": {
+          "type": "string"
         }
       },
       "required": [
-        "level"
+        "insert_tag_list"
       ]
     },
     "douyin_appSlidesWork.AppSlidesWork_V0.EntLogExtra": {
@@ -45261,6 +47579,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
     "douyin_appSlidesWork.AppSlidesWork_V0.FollowShootClipInfo": {
       "type": "object",
       "properties": {
+        "clip_from_platform": {
+          "type": "string"
+        },
         "clip_from_user": {
           "type": "string"
         },
@@ -45353,6 +47674,18 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "index": {
           "type": "number"
         },
+        "interaction_stickers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_appSlidesWork.AppSlidesWork_V0.InteractionSticker"
+          }
+        },
+        "is_aigc_media": {
+          "type": "boolean"
+        },
+        "is_new_text_mode": {
+          "type": "number"
+        },
         "live_photo_type": {
           "type": "number"
         },
@@ -45360,7 +47693,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_appSlidesWork.AppSlidesWork_V0.Preview"
         },
         "resolution_log_param": {
-          "type": "object"
+          "$ref": "#/components/schemas/douyin_appSlidesWork.AppSlidesWork_V0.ResolutionLogParam"
         },
         "uri": {
           "type": "string"
@@ -45379,10 +47712,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         }
       },
       "required": [
-        "clip_type",
         "download_url_list",
         "height",
-        "index",
         "preview",
         "resolution_log_param",
         "uri",
@@ -45529,6 +47860,49 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "group_id_list_d",
         "similar_id_list_a",
         "similar_id_list_b"
+      ]
+    },
+    "douyin_appSlidesWork.AppSlidesWork_V0.InteractionSticker": {
+      "type": "object",
+      "properties": {
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "image_index": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "sticker_config": {
+          "type": "string"
+        },
+        "tag_interaction": {
+          "$ref": "#/components/schemas/douyin_appSlidesWork.AppSlidesWork_V0.TagInteraction"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "track_info": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "attr",
+        "clip_scope",
+        "image_index",
+        "index",
+        "sticker_config",
+        "tag_interaction",
+        "text_interaction",
+        "track_info",
+        "type"
       ]
     },
     "douyin_appSlidesWork.AppSlidesWork_V0.ItemWarnNotification": {
@@ -45941,8 +48315,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "is_restricted",
         "is_video_self_see",
         "lyric_short_position",
-        "matched_pgc_sound",
-        "matched_song",
         "mid",
         "music_chart_ranks",
         "music_collect_count",
@@ -45952,7 +48324,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "mute_share",
         "offline_desc",
         "owner_handle",
-        "owner_id",
         "owner_nickname",
         "pgc_music_type",
         "play_url",
@@ -45965,10 +48336,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "redirect",
         "schema_url",
         "search_impr",
-        "sec_uid",
         "shoot_duration",
         "show_origin_clip",
-        "song",
         "source_platform",
         "start_time",
         "status",
@@ -46005,6 +48374,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "height": {
           "type": "number"
         },
+        "res_enum": {
+          "type": "number"
+        },
         "uri": {
           "type": "string"
         },
@@ -46026,6 +48398,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "file_cs",
         "file_hash",
         "height",
+        "res_enum",
         "uri",
         "url_key",
         "url_list",
@@ -46191,6 +48564,35 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "schema_url",
         "type"
       ]
+    },
+    "douyin_appSlidesWork.AppSlidesWork_V0.ResolutionLogParam": {
+      "type": "object",
+      "properties": {
+        "image_publish_height": {
+          "type": "number"
+        },
+        "image_publish_width": {
+          "type": "number"
+        },
+        "image_source_height": {
+          "type": "number"
+        },
+        "image_source_width": {
+          "type": "number"
+        },
+        "video_publish_height": {
+          "type": "number"
+        },
+        "video_publish_width": {
+          "type": "number"
+        },
+        "video_source_height": {
+          "type": "number"
+        },
+        "video_source_width": {
+          "type": "number"
+        }
+      }
     },
     "douyin_appSlidesWork.AppSlidesWork_V0.ReviewResult": {
       "type": "object",
@@ -46645,6 +49047,29 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "suggest_words"
       ]
     },
+    "douyin_appSlidesWork.AppSlidesWork_V0.TagInteraction": {
+      "type": "object",
+      "properties": {
+        "custom_tag": {
+          "$ref": "#/components/schemas/douyin_appSlidesWork.AppSlidesWork_V0.CustomTag"
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "custom_tag",
+        "orientation",
+        "title",
+        "type"
+      ]
+    },
     "douyin_appSlidesWork.AppSlidesWork_V0.TextExtra": {
       "type": "object",
       "properties": {
@@ -46666,6 +49091,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "is_commerce": {
           "type": "boolean"
         },
+        "search_query_id": {
+          "type": "string"
+        },
+        "search_text": {
+          "type": "string"
+        },
         "start": {
           "type": "number"
         },
@@ -46677,12 +49108,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         }
       },
       "required": [
-        "caption_end",
-        "caption_start",
         "end",
-        "hashtag_id",
-        "hashtag_name",
-        "is_commerce",
         "start",
         "type"
       ]
@@ -46701,6 +49127,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
     "douyin_appSlidesWork.AppSlidesWork_V0.UnifiedMusicGroup": {
       "type": "object",
       "properties": {
+        "major_ug_id": {
+          "type": "string"
+        },
+        "minor_ug_id": {
+          "type": "string"
+        },
         "ug_id": {
           "type": "string"
         }
@@ -46933,7 +49365,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "boolean"
         },
         "duet_info": {
-          "$ref": "#/components/schemas/douyin_appSlidesWork.AppSlidesWork_V0.DuetInfo"
+          "$ref": "#/components/schemas/douyin_appSlidesWork.AppSlidesWork_V0.DownloadInfo"
         },
         "prevent_download_type": {
           "type": "number"
@@ -47060,6 +49492,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "tag_space": {
           "type": "string"
+        },
+        "visual_search_longpress": {
+          "type": "number"
         }
       },
       "required": [
@@ -47079,6 +49514,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "string"
         },
         "default_vtag_enable": {
+          "type": "boolean"
+        },
+        "vtag_delay_ts": {
+          "type": "number"
+        },
+        "vtag_enable": {
           "type": "boolean"
         }
       },

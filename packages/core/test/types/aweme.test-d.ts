@@ -7,6 +7,24 @@ import type { DouyinAppShareSettingsData } from 'amagi/platforms/douyin/app/endp
 import type * as Response from 'amagi/types/generated'
 import { describe, expectTypeOf, it } from 'vitest'
 
+type IsAny<T> = 0 extends 1 & T ? true : false
+type AppFeedAweme = Response.DouyinAppFeedResponseSuccess['aweme_list'][number]
+type AppFeedSticker = NonNullable<AppFeedAweme['interaction_stickers']>[number]
+type AppFeedTagInteraction = NonNullable<AppFeedSticker['tag_interaction']>
+type AppParseWorkStickers = Response.DouyinAppParseWorkResponseSuccess['aweme_detail']['interaction_stickers']
+type AppParseWorkSticker = NonNullable<AppParseWorkStickers>[number]
+type AppParseWorkImageSticker = NonNullable<
+  NonNullable<Response.DouyinAppParseWorkResponseSuccess['aweme_detail']['images']>[number]['interaction_stickers']
+>[number]
+type AppImageAlbumWorkStickers = Response.DouyinAppImageAlbumWorkResponseSuccess['aweme_detail']['interaction_stickers']
+type AppImageAlbumWorkSticker = NonNullable<AppImageAlbumWorkStickers>[number]
+type AppImageAlbumWorkImageSticker = NonNullable<
+  NonNullable<Response.DouyinAppImageAlbumWorkResponseSuccess['aweme_detail']['images']>[number]['interaction_stickers']
+>[number]
+type AppSlidesWorkSticker = NonNullable<Response.DouyinAppSlidesWorkResponseSuccess['aweme_detail']['interaction_stickers']>[number]
+type AppSlidesWorkImage = Response.DouyinAppSlidesWorkResponseSuccess['aweme_detail']['images'][number]
+type AppSlidesWorkImageSticker = NonNullable<AppSlidesWorkImage['interaction_stickers']>[number]
+
 describe('App 类型独立于 Web 响应且隐藏内部参数', () => {
   it('成功样本连接生成的 App 响应类型', () => {
     expectTypeOf<DataOf<typeof awemeRegistry.appParseWork>>().toEqualTypeOf<Response.DouyinAppParseWorkResponse>()
@@ -26,6 +44,47 @@ describe('App 类型独立于 Web 响应且隐藏内部参数', () => {
     expectTypeOf<DataOf<typeof awemeRegistry.appEmojiResourceMeta>>().toEqualTypeOf<Response.DouyinAppEmojiResourceMetaResponse>()
     expectTypeOf<DataOf<typeof awemeRegistry.appShortUrl>>().toEqualTypeOf<Response.DouyinAppShortUrlResponse>()
     expectTypeOf<DataOf<typeof awemeRegistry.appFeed>>().toEqualTypeOf<Response.DouyinAppFeedResponse>()
+  })
+
+  it('App 响应类型与录制样本生成的推荐流结构保持一致', () => {
+    expectTypeOf<IsAny<AppFeedAweme['aweme_id']>>().toEqualTypeOf<false>()
+    expectTypeOf<AppFeedAweme['aweme_id']>().toEqualTypeOf<string>()
+    expectTypeOf<AppFeedAweme['desc']>().toEqualTypeOf<string>()
+    expectTypeOf<Response.DouyinAppFeedResponse['status_code']>().toEqualTypeOf<number>()
+  })
+
+  it('推荐流作品声明悬浮标签文字和位置数据', () => {
+    expectTypeOf<[AppFeedAweme['interaction_stickers']]>().toEqualTypeOf<[AppFeedSticker[] | null]>()
+    expectTypeOf<[IsAny<AppFeedTagInteraction['title']>]>().toEqualTypeOf<[false]>()
+    expectTypeOf<[AppFeedTagInteraction['title']]>().toEqualTypeOf<[string]>()
+    expectTypeOf<[AppFeedTagInteraction['custom_tag']['name']]>().toEqualTypeOf<[string]>()
+    expectTypeOf<[AppFeedSticker['image_index']]>().toEqualTypeOf<[number]>()
+    expectTypeOf<[AppFeedSticker['track_info']]>().toEqualTypeOf<[string]>()
+  })
+
+  it('单作品与图集详情声明悬浮标签字段', () => {
+    expectTypeOf<[AppParseWorkStickers]>().toEqualTypeOf<[NonNullable<AppParseWorkStickers> | null]>()
+    expectTypeOf<[AppParseWorkSticker['tag_interaction']['title']]>().toEqualTypeOf<[string]>()
+    expectTypeOf<[AppParseWorkSticker['tag_interaction']['custom_tag']['name']]>().toEqualTypeOf<[string]>()
+    expectTypeOf<[AppParseWorkImageSticker['tag_interaction']['title']]>().toEqualTypeOf<[string]>()
+    expectTypeOf<[AppImageAlbumWorkStickers]>().toEqualTypeOf<[NonNullable<AppImageAlbumWorkStickers> | null]>()
+    expectTypeOf<[AppImageAlbumWorkSticker['tag_interaction']['title']]>().toEqualTypeOf<[string]>()
+    expectTypeOf<[AppImageAlbumWorkSticker['tag_interaction']['custom_tag']['name']]>().toEqualTypeOf<[string]>()
+    expectTypeOf<[AppImageAlbumWorkImageSticker['tag_interaction']['title']]>().toEqualTypeOf<[string]>()
+  })
+
+  it('App 合辑详情声明悬浮标签字段', () => {
+    expectTypeOf<AppSlidesWorkSticker['tag_interaction']['title']>().toEqualTypeOf<string>()
+    expectTypeOf<AppSlidesWorkSticker['tag_interaction']['custom_tag']['name']>().toEqualTypeOf<string>()
+    expectTypeOf<AppSlidesWorkSticker['image_index']>().toEqualTypeOf<number>()
+    expectTypeOf<AppSlidesWorkSticker['track_info']>().toEqualTypeOf<string>()
+  })
+
+  it('App 合辑详情声明图片级悬浮标签字段', () => {
+    expectTypeOf<AppSlidesWorkImageSticker['tag_interaction']['title']>().toEqualTypeOf<string>()
+    expectTypeOf<AppSlidesWorkImageSticker['tag_interaction']['custom_tag']['name']>().toEqualTypeOf<string>()
+    expectTypeOf<AppSlidesWorkImageSticker['image_index']>().toEqualTypeOf<number>()
+    expectTypeOf<AppSlidesWorkImageSticker['track_info']>().toEqualTypeOf<string>()
   })
 
   it('无成功样本的 4 个接口保留宽类型', () => {

@@ -4,7 +4,9 @@
 // 文件名里的 `_V<n>` 是**同一判别式取值下的形状序号，不是 API 版本号**：
 // 只有当同一判别式取值下仍然存在无法合并的形状差异时才 +1。
 //
-// 证据：1 份响应（amagi 7.0.0-beta.11）。参数与说明在 corpus/douyin/appFeed.requests.json 里
+// 证据：3 份响应（amagi 7.0.0-beta.11）。参数与说明在 corpus/douyin/appFeed.requests.json 里
+//   number  2026-12-01 App 实测：推荐流图文悬浮标签
+//   number  2026-12-01 游客端实测：推荐流 number=20
 //   无参数  2026-11-18 游客设备真实请求；无账号登录态
 
 export type AppFeed_V0 = {
@@ -32,10 +34,12 @@ export type AppFeed_V0 = {
 type AwemeList = {
   ad_candidates: null
   ai_follow_images: null
+  anchor_info?: AnchorInfo
   anchors: null
   authentication_token: string
   author: Author
   author_user_id: string | number
+  aweme_acl?: AwemeAcl
   aweme_control: AwemeControl
   aweme_id: string
   aweme_listen_struct: AwemeListenStruct
@@ -54,10 +58,11 @@ type AwemeList = {
   comment_permission_info: CommentPermissionInfo
   commerce_config_data: null
   commerce_top_labels: null
+  common_anchor?: CommonAnchor
   common_bar_info?: string
   create_scale_type: null
   create_time: number
-  danmaku_control: DanmakuControl
+  danmaku_control?: DanmakuControl
   desc: string
   desc_language: string
   dislike_dimension_list: null
@@ -81,10 +86,10 @@ type AwemeList = {
   im_shared_uid_list: null
   image_crop_ctrl: number
   image_infos: null
-  images: null
+  images: Image[] | null
   img_bitrate: null
   impression_data: ImpressionData
-  interaction_stickers: null
+  interaction_stickers: InteractionSticker[] | null
   interest_points: null
   is_ads: boolean
   is_duet_sing: boolean
@@ -150,13 +155,13 @@ type AwemeList = {
   statistics: Statistics
   status: Status2
   story_ttl: number
-  suggest_words: SuggestWords
+  suggest_words?: SuggestWords
   text_extra: TextExtra[]
   trends_infos: null
   tts_id_list: null
   uniqid_position: null
   user_digged: number
-  user_profile_init_info: UserProfileInitInfo
+  user_profile_init_info?: UserProfileInitInfo
   user_recommend_status: number
   video: Video
   video_control: VideoControl
@@ -170,6 +175,34 @@ type AwemeList = {
   with_promotional_music: boolean
   xigua_task: XiguaTask
   yumme_recreason: null
+  [property: string]: any
+}
+
+type AnchorInfo = {
+  display_info: DisplayInfo
+  extra: string
+  icon: Icon
+  id: string
+  log_extra: string
+  title: string
+  title_tag: string
+  type: number
+  [property: string]: any
+}
+
+type DisplayInfo = {
+  after_play_ms: number
+  after_play_times: number
+  time_slices: null
+  [property: string]: any
+}
+
+type Icon = {
+  height: number
+  uri: string
+  url_key: string
+  url_list: string[]
+  width: number
   [property: string]: any
 }
 
@@ -270,6 +303,17 @@ type VideoIcon = {
   [property: string]: any
 }
 
+type AwemeAcl = {
+  download_mask_panel: DownloadMaskPanel
+  [property: string]: any
+}
+
+type DownloadMaskPanel = {
+  code: number
+  show_type: number
+  [property: string]: any
+}
+
 type AwemeControl = {
   can_comment: boolean
   can_forward: boolean
@@ -353,6 +397,78 @@ type CommentPermissionInfo = {
   [property: string]: any
 }
 
+type CommonAnchor = {
+  anchor_scene_info_list: AnchorSceneInfoList[]
+  basic_info: BasicInfo
+  [property: string]: any
+}
+
+type AnchorSceneInfoList = {
+  dark_icon_url: string
+  is_show: boolean
+  light_icon_url: string
+  scene_type: number
+  [property: string]: any
+}
+
+type BasicInfo = {
+  action: Action
+  desc: Desc
+  extra: string
+  icon: Icon2
+  id: string
+  name: string
+  title: Title
+  tracer_info: string
+  type: number
+  [property: string]: any
+}
+
+type Action = {
+  detail_page_info: DetailPageInfo
+  schema: string
+  schema_type: number
+  [property: string]: any
+}
+
+type DetailPageInfo = {
+  detail_page_desc: string
+  detail_page_title: string
+  lynx_info: string
+  nav_title: string
+  panel_height: number
+  [property: string]: any
+}
+
+type Desc = {
+  content: string
+  pre_separator: PreSeparator
+  text_style: TextStyle
+  [property: string]: any
+}
+
+type PreSeparator = {
+  type: number
+  [property: string]: any
+}
+
+type TextStyle = {
+  font_size: number
+  max_len: number
+  [property: string]: any
+}
+
+type Icon2 = {
+  icon_url: Icon
+  [property: string]: any
+}
+
+type Title = {
+  content: string
+  text_style: TextStyle
+  [property: string]: any
+}
+
 type DanmakuControl = {
   activities: Activity[]
   danmaku_cnt: number
@@ -414,13 +530,58 @@ type HotList = {
   [property: string]: any
 }
 
+type Image = {
+  download_url_list: string[]
+  height: number
+  image_type: number
+  interaction_stickers: null
+  live_photo_type: number
+  mask_url_list: null
+  uri: string
+  url_list: string[]
+  width: number
+  [property: string]: any
+}
+
 type ImpressionData = {
-  group_id_list_a: null
+  group_id_list_a: string[] | null
   group_id_list_b: null
-  group_id_list_c: null
-  group_id_list_d: null
+  group_id_list_c: string[] | null
+  group_id_list_d: string[] | null
   similar_id_list_a: null
   similar_id_list_b: null
+  [property: string]: any
+}
+
+type InteractionSticker = {
+  attr: string
+  clip_scope: number
+  hashtag_info?: HashtagInfo
+  image_index: number
+  index: number
+  tag_interaction?: TagInteraction
+  text_interaction: null
+  track_info: string
+  type: number
+  [property: string]: any
+}
+
+type HashtagInfo = {
+  hashtag_id: string
+  hashtag_name: string
+  [property: string]: any
+}
+
+type TagInteraction = {
+  custom_tag: CustomTag
+  orientation: number
+  title: string
+  type: number
+  [property: string]: any
+}
+
+type CustomTag = {
+  name: string
   [property: string]: any
 }
 
@@ -445,9 +606,9 @@ type Music = {
   author: string
   author_deleted: boolean
   author_position: null
-  avatar_large: Avatar168x168
-  avatar_medium: Avatar168x168
-  avatar_thumb: Avatar168x168
+  avatar_large?: Avatar168x168
+  avatar_medium?: Avatar168x168
+  avatar_thumb?: Avatar168x168
   binded_challenge_id: number
   collect_stat: number
   cover_hd: VideoIcon
@@ -472,7 +633,7 @@ type Music = {
   mute_share: boolean
   offline_desc: string
   owner_handle: string
-  owner_id: string
+  owner_id?: string
   owner_nickname: string
   play_url: PlayUrl
   position: null
@@ -482,7 +643,7 @@ type Music = {
   preview_start_time: number
   redirect: boolean
   schema_url: string
-  sec_uid: string
+  sec_uid?: string
   shoot_duration: number
   source_platform: number
   start_time: number
@@ -515,6 +676,7 @@ type MatchedSong = {
 }
 
 type PlayUrl = {
+  data_size?: number
   height: number
   uri: string
   url_key: string
@@ -698,12 +860,16 @@ type TextExtra = {
   caption_end: number
   caption_start: number
   end: number
-  hashtag_id: string
-  hashtag_name: string
-  is_commerce: boolean
+  hashtag_id?: string
+  hashtag_name?: string
+  is_commerce?: boolean
+  search_query_id?: string
+  search_text?: string
+  sec_uid?: string
   start: number
   sub_type?: number
   type: number
+  user_id?: string
   [property: string]: any
 }
 
@@ -714,11 +880,11 @@ type UserProfileInitInfo = {
 
 type Video = {
   big_thumbs: BigThumb[] | null
-  bit_rate: BitRate[]
+  bit_rate: BitRate[] | null
   bit_rate_audio: null
-  cdn_url_expired: number
+  cdn_url_expired?: number
   cover: Avatar168x168
-  download_addr: DownloadAddr
+  download_addr?: DownloadAddr
   download_suffix_logo_addr?: DownloadAddr
   duration: number
   dynamic_cover: VideoIcon
@@ -729,12 +895,12 @@ type Video = {
   is_long_video?: number
   meta: string
   misc_download_addrs?: string
-  need_set_token: boolean
+  need_set_token?: boolean
   origin_cover: Avatar168x168
   play_addr: PlayAddr2
-  play_addr_265: PlayAddr2
-  play_addr_h264: PlayAddr2
-  play_addr_lowbr: PlayAddr2
+  play_addr_265?: PlayAddr265
+  play_addr_h264?: PlayAddr265
+  play_addr_lowbr?: PlayAddr265
   ratio: string
   video_model?: string
   width: number
@@ -784,7 +950,7 @@ type PlayAddr = {
 }
 
 type DownloadAddr = {
-  data_size: number
+  data_size?: number
   height: number
   uri: string
   url_list: string[]
@@ -793,6 +959,17 @@ type DownloadAddr = {
 }
 
 type PlayAddr2 = {
+  data_size: number
+  file_hash?: string
+  height: number
+  uri: string
+  url_key: string
+  url_list: string[]
+  width: number
+  [property: string]: any
+}
+
+type PlayAddr265 = {
   data_size: number
   file_hash: string
   height: number

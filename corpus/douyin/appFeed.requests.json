@@ -9,6 +9,30 @@
       "recordedAt": "2026-11-18T15:32:29Z",
       "verdict": "ok",
       "sampleHash": "44136fa355b3"
+    },
+    {
+      "paramsHash": "71b0280b81fc",
+      "label": "2026-12-01 游客端实测：推荐流 number=20",
+      "params": {
+        "number": 20
+      },
+      "recordedAt": "2026-12-01T13:02:42Z",
+      "verdict": "ok",
+      "sampleHash": "71b0280b81fc",
+      "shapeKey": "sk1-51c43e321d8669a5",
+      "note": "保存本次 number=20 的 App feed 响应；返回 6 条作品，images 均为空。"
+    },
+    {
+      "paramsHash": "76ee534bd590",
+      "label": "2026-12-01 App 实测：推荐流图文悬浮标签",
+      "params": {
+        "number": 12
+      },
+      "recordedAt": "2026-12-01T13:12:06Z",
+      "verdict": "ok",
+      "sampleHash": "76ee534bd590",
+      "shapeKey": "sk1-4f8d8363a175c9b6",
+      "note": "number=12 的真实 feed 响应含带 tag_interaction 的作品级 interaction_stickers，包含标签文字、image_index 和 track_info。"
     }
   ]
 }

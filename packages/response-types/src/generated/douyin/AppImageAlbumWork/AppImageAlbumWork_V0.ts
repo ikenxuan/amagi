@@ -4,8 +4,10 @@
 // 文件名里的 `_V<n>` 是**同一判别式取值下的形状序号，不是 API 版本号**：
 // 只有当同一判别式取值下仍然存在无法合并的形状差异时才 +1。
 //
-// 证据：1 份响应（amagi 7.0.0-beta.11）。参数与说明在 corpus/douyin/appImageAlbumWork.requests.json 里
+// 证据：3 份响应（amagi 7.0.0-beta.11）。参数与说明在 corpus/douyin/appImageAlbumWork.requests.json 里
 //   aweme_id  2026-11-18 游客设备真实请求；无账号登录态
+//   aweme_id  2026-12-01 App 实测：独立图集详情图上悬浮贴字
+//   aweme_id  两张图各带一个自定义悬浮标签
 
 export type AppImageAlbumWork_V0 = {
   aweme_detail: AwemeDetail
@@ -24,7 +26,7 @@ type AwemeDetail = {
   author: Author
   author_mask_tag: number
   author_user_id: number
-  aweme_acl: AwemeAcl
+  aweme_acl?: AwemeAcl
   aweme_control: AwemeControl
   aweme_id: string
   aweme_listen_struct: AwemeListenStruct
@@ -32,16 +34,17 @@ type AwemeDetail = {
   aweme_type_tags: string
   bodydance_score: number
   boost_status: number
-  can_be_oc_cover: boolean
+  can_be_oc_cover?: boolean
   can_cache_to_local: boolean
   caption: string
   caption_template_id: number
   cf_assets_type: number
   cf_recheck_ts: number
-  cha_list: null
+  cha_list: ChaList[] | null
   challenge_position: null
   chapter_list: null
   city: string
+  clip_paging?: ClipPaging
   cmt_swt: boolean
   collect_stat: number
   collection_corner_mark: number
@@ -51,6 +54,7 @@ type AwemeDetail = {
   comment_words_recommend: { [property: string]: any }
   commerce_config_data: null
   commerce_info: CommerceInfo
+  common_bar_info?: string
   component_control: ComponentControl
   component_info_v2: string
   cover_labels: null
@@ -69,6 +73,7 @@ type AwemeDetail = {
   douyin_pc_video_extra_seo: string
   duet_aggregate_in_music_tab: boolean
   duration: number
+  eco_system_survey_info?: EcoSystemSurveyInfo
   ecom_comment_atmosphere_type: number
   enable_comment_sticker_rec: boolean
   enable_decorated_emoji: boolean
@@ -82,6 +87,7 @@ type AwemeDetail = {
   fall_card_struct: FallCardStruct
   feed_comment_config: FeedCommentConfig
   feed_comment_panel_ai_tab: FeedCommentPanelAiTab
+  feed_component_decision_reasons?: string
   flash_mob_trends: number
   follow_shoot_clip_info: FollowShootClipInfo
   follow_shoot_property: FollowShootProperty
@@ -100,13 +106,14 @@ type AwemeDetail = {
   image_comment: ImageComment
   image_crop_ctrl: number
   image_infos: null
-  image_item_quality_level: number
+  image_ins_creation_info?: ImageInsCreationInfo
+  image_item_quality_level?: number
   image_list: null
   images: Image[]
-  img_bitrate: unknown[]
+  img_bitrate: unknown[] | null
   impression_data: ImpressionData
   incentive_item_type: number
-  interaction_stickers: null
+  interaction_stickers: InteractionSticker[] | null
   interactive_info: { [property: string]: any }
   ip_attribution: string
   is_24_story: number
@@ -131,6 +138,8 @@ type AwemeDetail = {
   is_preview: number
   is_relieve: boolean
   is_share_post: boolean
+  is_slides?: boolean
+  is_slides_beat?: number
   is_story: number
   is_subtitled: number
   is_top: number
@@ -175,14 +184,15 @@ type AwemeDetail = {
   publish_plus_alienation: PublishPlusAlienation
   rate: number
   region: string
+  related_music_anchor?: RelatedMusicAnchor
   relation_labels: null
   report_action: boolean
   risk_infos: RiskInfos
   sec_item_id: string
   series_basic_info: { [property: string]: any }
   series_paid_info: SeriesPaidInfo
-  share_info: ShareInfo2
-  share_post_info: SharePostInfo
+  share_info: ShareInfo3
+  share_post_info?: SharePostInfo
   share_rec_extra: string
   share_url: string
   shoot_way: string
@@ -193,13 +203,14 @@ type AwemeDetail = {
   statistics: Statistics
   status: Status
   story_ttl: number
-  text_extra: unknown[]
+  suggest_words?: SuggestWords
+  text_extra: TextExtra[]
   trends_event_track: string
   unified_music_group: UnifiedMusicGroup
   uniqid_position: null
   user_digged: number
   user_recommend_status: number
-  video: Video
+  video: Video2
   video_control: VideoControl
   video_game_data_channel_config: { [property: string]: any }
   video_labels: null
@@ -231,7 +242,7 @@ type AdmireAuth = {
 
 type AigcChatFollowShootProperty = {
   exclude_reason: string
-  extra_info: string
+  extra_info?: string
   music_inflow_button_icon: string
   music_inflow_button_text: string
   should_ai_follow: boolean
@@ -256,6 +267,7 @@ type Author = {
   aweme_control: AwemeControl
   aweme_count: number
   aweme_hotsoon_auth: number
+  aweme_hotsoon_auth_relation?: number
   awemehts_greet_info: string
   ban_user_functions: unknown[]
   bind_phone: string
@@ -493,6 +505,125 @@ type Extra = {
   [property: string]: any
 }
 
+type ChaList = {
+  author: Author2
+  banner_list: null
+  cha_attrs: null
+  cha_name: string
+  cid: string
+  collect_stat: number
+  connect_music: unknown[]
+  desc: string
+  extra_attr: ExtraAttr
+  hashtag_profile: string
+  is_challenge: number
+  is_commerce: boolean
+  is_pgcshow: boolean
+  schema: string
+  search_impr: SearchImpr
+  share_info: ShareInfo2
+  show_items: null
+  sub_type: number
+  type: number
+  user_count: number
+  view_count: number
+  [property: string]: any
+}
+
+type Author2 = {
+  ad_cover_url: null
+  avatar_168x168: VideoIcon
+  avatar_300x300: VideoIcon
+  avatar_larger: VideoIcon
+  avatar_medium: VideoIcon
+  avatar_thumb: VideoIcon
+  avatar_uri: string
+  aweme_control: { [property: string]: any }
+  ban_user_functions: null
+  bind_phone: string
+  birthday: string
+  can_set_geofencing: null
+  card_entries: null
+  card_entries_not_display: null
+  card_sort_priority: null
+  cf_list: null
+  cha_list: null
+  constellation: number
+  contrail_list: null
+  cover_url: unknown[]
+  create_time: number
+  data_label_list: null
+  display_info: null
+  endorsement_info_list: null
+  follow_status: number
+  follower_list_secondary_information_struct: null
+  followers_detail: null
+  gender: number
+  has_email: boolean
+  homepage_bottom_toast: null
+  im_role_ids: null
+  interest_tags: null
+  is_block: boolean
+  is_phone_binded: boolean
+  item_list: null
+  language: string
+  link_item_list: null
+  need_points: null
+  new_story_cover: null
+  nickname: string
+  offline_info_list: null
+  personal_tag_list: null
+  platform_sync_info: null
+  region: string
+  relative_users: null
+  search_impr: SearchImpr
+  sec_uid: string
+  short_id: string
+  show_image_bubble: boolean
+  signature: string
+  signature_extra: null
+  special_people_labels: null
+  status: number
+  text_extra: null
+  type_label: null
+  uid: string
+  unique_id: string
+  unique_id_modify_time: number
+  user_permissions: null
+  user_tags: null
+  video_icon: VideoIcon
+  white_cover_url: null
+  with_dou_entry: boolean
+  [property: string]: any
+}
+
+type ExtraAttr = {
+  is_live: boolean
+  [property: string]: any
+}
+
+type ShareInfo2 = {
+  bool_persist: number
+  share_desc: string
+  share_desc_info: string
+  share_quote: string
+  share_signature_desc: string
+  share_signature_url: string
+  share_title: string
+  share_title_myself: string
+  share_title_other: string
+  share_url: string
+  share_weibo_desc: string
+  [property: string]: any
+}
+
+type ClipPaging = {
+  direct: number
+  has_more: boolean
+  source: string
+  [property: string]: any
+}
+
 type CommentPermissionInfo = {
   can_comment: boolean
   comment_permission_status: number
@@ -533,6 +664,11 @@ type DistributeCircle = {
   campus_block_interaction: boolean
   distribute_type: number
   is_campus: boolean
+  [property: string]: any
+}
+
+type EcoSystemSurveyInfo = {
+  insert_tag_list: string
   [property: string]: any
 }
 
@@ -578,7 +714,14 @@ type FSGrouthProperty = {
 }
 
 type FallCardStruct = {
+  cover_bg_color?: CoverBgColor
   recommend_reason_v2: string
+  [property: string]: any
+}
+
+type CoverBgColor = {
+  for_dark: string
+  for_white: string
   [property: string]: any
 }
 
@@ -608,8 +751,8 @@ type FeedCommentPanelAiTab = {
 }
 
 type FollowShootClipInfo = {
-  clip_from_platform: string
-  clip_video_all: string
+  clip_from_platform?: string
+  clip_video_all?: string
   origin_clip_id: string
   [property: string]: any
 }
@@ -642,12 +785,135 @@ type ImageComment = {
   [property: string]: any
 }
 
+type ImageInsCreationInfo = {
+  button: string
+  dark_icon: Avatar168x168
+  dark_panel_icon: Avatar168x168
+  icon: Avatar168x168
+  log_info: string
+  panel_icon: Avatar168x168
+  schema: string
+  sub_title: string
+  title: string
+  type: number
+  [property: string]: any
+}
+
 type Image = {
+  clip_type?: number
   download_url_list: string[]
   height: number
-  is_new_text_mode: number
-  resolution_log_param: { [property: string]: any }
+  index?: number
+  interaction_stickers?: InteractionSticker[]
+  is_aigc_media?: boolean
+  is_new_text_mode?: number
+  live_photo_type?: number
+  preview?: Preview
+  resolution_log_param: ResolutionLogParam
   uri: string
+  url_list: string[]
+  video?: Video
+  width: number
+  [property: string]: any
+}
+
+type InteractionSticker = {
+  attr: string
+  clip_scope: number
+  image_index: number
+  index: number
+  sticker_config: string
+  tag_interaction: TagInteraction
+  text_interaction: null
+  track_info: string
+  type: number
+  [property: string]: any
+}
+
+type TagInteraction = {
+  custom_tag: CustomTag
+  orientation: number
+  title: string
+  type: number
+  [property: string]: any
+}
+
+type CustomTag = {
+  name: string
+  [property: string]: any
+}
+
+type Preview = {
+  data: string
+  meta_key: string
+  type: number
+  [property: string]: any
+}
+
+type ResolutionLogParam = {
+  image_publish_height?: number
+  image_publish_width?: number
+  image_source_height?: number
+  image_source_width?: number
+  video_publish_height?: number
+  video_publish_width?: number
+  video_source_height?: number
+  video_source_width?: number
+  [property: string]: any
+}
+
+type Video = {
+  big_thumbs: unknown[]
+  bit_rate: BitRate[]
+  bit_rate_audio: null
+  cdn_url_expired: number
+  cover: Avatar168x168
+  download_addr: Avatar168x168
+  download_suffix_logo_addr: Avatar168x168
+  duration: number
+  has_download_suffix_logo_addr: boolean
+  has_watermark: boolean
+  height: number
+  is_bytevc1: number
+  is_callback: boolean
+  is_h265: number
+  is_source_HDR: number
+  meta: string
+  need_set_token: boolean
+  origin_cover: VideoIcon
+  play_addr: PlayAddr
+  play_addr_265: PlayAddr
+  play_addr_h264: PlayAddr
+  play_addr_lowbr: PlayAddr
+  ratio: string
+  tags: null
+  width: number
+  [property: string]: any
+}
+
+type BitRate = {
+  FPS: number
+  HDR_bit: string
+  HDR_type: string
+  bit_rate: number
+  format: string
+  gear_name: string
+  is_bytevc1: number
+  is_h265: number
+  play_addr: PlayAddr
+  quality_type: number
+  video_extra: string
+  [property: string]: any
+}
+
+type PlayAddr = {
+  data_size: number
+  file_cs: string
+  file_hash: string
+  height: number
+  res_enum: number
+  uri: string
+  url_key: string
   url_list: string[]
   width: number
   [property: string]: any
@@ -707,6 +973,8 @@ type Music = {
   is_restricted: boolean
   is_video_self_see: boolean
   lyric_short_position: null
+  matched_pgc_sound?: MatchedPgcSound
+  matched_song?: MatchedSong
   mid: string
   music_chart_ranks: null
   music_collect_count: number
@@ -716,7 +984,7 @@ type Music = {
   mute_share: boolean
   offline_desc: string
   owner_handle: string
-  owner_id: string
+  owner_id?: string
   owner_nickname: string
   pgc_music_type: number
   play_url: PlayUrl
@@ -729,17 +997,41 @@ type Music = {
   redirect: boolean
   schema_url: string
   search_impr: SearchImpr
-  sec_uid: string
+  sec_uid?: string
   shoot_duration: number
   show_origin_clip: boolean
+  song?: Song
   source_platform: number
   start_time: number
   status: number
+  strong_beat_url?: Avatar168x168
   tag_list: null
   title: string
   unshelve_countries: null
   user_count: number
   video_duration: number
+  [property: string]: any
+}
+
+type MatchedPgcSound = {
+  author: string
+  cover_medium: Avatar168x168
+  mixed_author: string
+  mixed_title: string
+  title: string
+  [property: string]: any
+}
+
+type MatchedSong = {
+  author: string
+  cover_medium: Avatar168x168
+  dsp_name: string
+  full_clip_id: string
+  group_id: string
+  h5_url: string
+  id: string
+  source_id: string
+  title: string
   [property: string]: any
 }
 
@@ -750,6 +1042,13 @@ type PlayUrl = {
   url_key: string
   url_list: string[]
   width: number
+  [property: string]: any
+}
+
+type Song = {
+  artists: null
+  id: string
+  id_str: string
   [property: string]: any
 }
 
@@ -781,6 +1080,21 @@ type PublishPlusAlienation = {
   [property: string]: any
 }
 
+type RelatedMusicAnchor = {
+  extra: string
+  image_url: ImageUrl
+  priority: number
+  schema_url: string
+  type: string
+  [property: string]: any
+}
+
+type ImageUrl = {
+  uri: string
+  url_list: string[]
+  [property: string]: any
+}
+
 type RiskInfos = {
   content: string
   risk_sink: boolean
@@ -796,7 +1110,7 @@ type SeriesPaidInfo = {
   [property: string]: any
 }
 
-type ShareInfo2 = {
+type ShareInfo3 = {
   bool_persist: number
   share_desc: string
   share_desc_info: string
@@ -878,14 +1192,48 @@ type ReviewResult = {
   [property: string]: any
 }
 
+type SuggestWords = {
+  suggest_words: SuggestWord[]
+  [property: string]: any
+}
+
+type SuggestWord = {
+  extra_info: string
+  hint_text: string
+  icon_url: string
+  scene: string
+  words: Word[]
+  [property: string]: any
+}
+
+type Word = {
+  info: string
+  word: string
+  word_id: string
+  [property: string]: any
+}
+
+type TextExtra = {
+  caption_end: number
+  caption_start: number
+  end: number
+  hashtag_id: string
+  hashtag_name: string
+  is_commerce: boolean
+  start: number
+  sub_type?: number
+  type: number
+  [property: string]: any
+}
+
 type UnifiedMusicGroup = {
-  major_ug_id: string
-  minor_ug_id: string
+  major_ug_id?: string
+  minor_ug_id?: string
   ug_id: string
   [property: string]: any
 }
 
-type Video = {
+type Video2 = {
   audio: { [property: string]: any }
   big_thumbs: null
   bit_rate_audio: null
@@ -947,6 +1295,7 @@ type FailInfo = {
 }
 
 type DuetInfo = {
+  fail_info?: FailInfo
   level: number
   [property: string]: any
 }
@@ -966,15 +1315,15 @@ type VisualSearchInfo = {
   panel_entrance_intent: string
   panel_entrance_text: string
   tag_space: string
-  visual_search_longpress: number
+  visual_search_longpress?: number
   [property: string]: any
 }
 
 type VtagSearch = {
-  default_vtag_data: string
-  default_vtag_enable: boolean
-  vtag_delay_ts: number
-  vtag_enable: boolean
+  default_vtag_data?: string
+  default_vtag_enable?: boolean
+  vtag_delay_ts?: number
+  vtag_enable?: boolean
   [property: string]: any
 }
 
