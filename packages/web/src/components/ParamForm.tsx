@@ -12,7 +12,7 @@ import {
   Select,
   TextField
 } from '@heroui/react'
-import { Ellipsis } from 'lucide-react'
+import { Circle, CircleCheck, Ellipsis, Hash, Tag } from 'lucide-react'
 /**
  * Schema 驱动的参数表单。工作台完整列出所有参数，行首勾选决定是否发送。
  * 未勾选的控件通过 disabled 退出 FormData；输入值、校验与预填保持在同一张表单中。
@@ -21,6 +21,8 @@ import { lazy, type ReactNode, Suspense, useState } from 'react'
 
 import type { EndpointInfo, FieldSchema, JsonValue } from '../lib/api'
 import { POPOVER_BODY } from '../lib/pane'
+import { MENU_ITEM } from '../lib/workbenchStyles'
+import { MenuOption } from './MenuOption'
 
 const ParamTable = lazy(() => import('./ParamTable').then((module) => ({ default: module.ParamTable })))
 const INLINE_FIELD = 'wb-param-input min-w-0 w-full flex-1 gap-0'
@@ -303,14 +305,21 @@ export const ParamField = ({
           {!inline && <span className="text-muted ml-1 font-mono text-xs">{field.type ?? 'enum'}</span>}
         </Label>
         <Select.Trigger className={inline ? INLINE_CONTROL : 'border border-border'}>
-          <Select.Value className="truncate" />
+          <Select.Value className="truncate">
+            {({ isPlaceholder, defaultChildren, selectedText }) => (isPlaceholder ? defaultChildren : selectedText)}
+          </Select.Value>
           <Select.Indicator />
         </Select.Trigger>
         <Select.Popover>
           <ListBox>
             {choices.map((option) => (
-              <ListBox.Item key={optionLabel(option)} id={optionLabel(option)} textValue={optionLabel(option)}>
-                {optionLabel(option)}
+              <ListBox.Item className={MENU_ITEM} key={optionLabel(option)} id={optionLabel(option)} textValue={optionLabel(option)}>
+                <MenuOption
+                  icon={typeof option === 'boolean' ? (option ? CircleCheck : Circle) : typeof option === 'number' ? Hash : Tag}
+                  label={optionLabel(option)}
+                  description={`请求时发送 ${name}=${optionLabel(option)}`}
+                  tone={option === true ? 'success' : typeof option === 'number' ? 'accent' : 'default'}
+                />
                 <ListBox.ItemIndicator />
               </ListBox.Item>
             ))}
@@ -414,15 +423,24 @@ export const ParamField = ({
             <Popover.Content className="w-[min(88vw,24rem)]">
               <Popover.Dialog className={POPOVER_BODY}>
                 <Popover.Heading>已记录的候选值</Popover.Heading>
-                <div className="flex flex-col gap-1 pt-2">
+                <ListBox aria-label={`${name} 的候选值`} selectionMode="none" className="pt-2">
                   {spares.map((value) => (
-                    <Button key={optionLabel(value)} size="sm" variant="ghost" className="justify-start" onPress={() => onPick?.(value)}>
-                      <span className="truncate font-mono" title={optionLabel(value)}>
-                        {optionLabel(value)}
-                      </span>
-                    </Button>
+                    <ListBox.Item
+                      className={MENU_ITEM}
+                      key={optionLabel(value)}
+                      id={optionLabel(value)}
+                      textValue={optionLabel(value)}
+                      onAction={() => onPick?.(value)}
+                    >
+                      <MenuOption
+                        icon={typeof value === 'number' ? Hash : Tag}
+                        label={optionLabel(value)}
+                        description={`填入 ${name} 参数`}
+                        tone="accent"
+                      />
+                    </ListBox.Item>
                   ))}
-                </div>
+                </ListBox>
               </Popover.Dialog>
             </Popover.Content>
           </Popover>

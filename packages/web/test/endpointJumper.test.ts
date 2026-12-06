@@ -228,11 +228,12 @@ describe('候选列表渲出来的是过滤后那几行', () => {
     expect(html).toContain('role="listbox"')
   })
 
-  it('**对比数字是 `tabular-nums`、截断的 flex 子项有 `min-w-0`、省略号是真的那一个**（Web Interface Guidelines）', () => {
+  it('数字对齐，长标题可换行并最多显示两行，flex 子项允许收缩', () => {
     const html = renderOptions(ALL)
     expect(html).toContain('tabular-nums')
     expect(html).toContain('min-w-0')
-    expect(html).toContain('truncate')
+    expect(html).toContain('line-clamp-2')
+    expect(html).toContain('wrap-anywhere')
     expect(html).not.toContain('...')
   })
 })

@@ -1,9 +1,9 @@
-import axios, { AxiosError, type AxiosRequestConfig, type AxiosResponse } from 'axios'
+import axios, { Axios, AxiosError, type AxiosRequestConfig, type AxiosResponse } from 'axios'
 
 import type { AmagiErrorCode, ErrorKind } from '../contracts/error'
 import type { RequestTrace, TraceReason } from '../contracts/meta'
 import { AmagiHeaders, type HeadersInput, type RawResponse, type RequestConfig, type RequestSpec } from '../contracts/request'
-import { bigintSafeParseConfig } from './axiosJson'
+import { bigintSafeParseConfig, transformResponseBigintSafe } from './axiosJson'
 import { decideRetry, DEFAULT_MAX_RETRIES, type RetryPolicy } from './retry'
 import { TraceCollector } from './trace'
 
@@ -155,6 +155,9 @@ export interface HttpClientOptions {
 
 const defaultSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
+// complete 请求已在 buildAxiosConfig 合并并清理全局配置，发送时不得再次注入 axios.defaults。
+const completeAxios = new Axios()
+
 /**
  * 把 axios 的响应头归一化成大小写不敏感容器
  * @param headers - axios 响应头
@@ -241,7 +244,7 @@ export class HttpClient {
       this.publishRequest(started)
 
       try {
-        const res = await axios(config)
+        const res = await (spec.complete ? completeAxios.request(config) : axios(config))
         return this.finish(end({ status: res.status }), res, spec)
       } catch (cause) {
         if (!(cause instanceof AxiosError)) {
@@ -362,6 +365,7 @@ export class HttpClient {
     // 指纹都按 ctx.userAgent 算，出口再改写就自相矛盾。2026-10-07 前这里剥掉 ` Edg/x`，
     // 发出的是 Chrome UA，签进 a_bogus 的却是带 Edg 的原 UA。
     const config: AxiosRequestConfig = {
+      ...(spec.complete ? axios.defaults : {}),
       ...baseRest,
       ...callRest,
       ...bigintSafeParseConfig(callRest, baseRest),
@@ -389,7 +393,7 @@ export class HttpClient {
         delete config[key]
       }
       config.transformRequest = [(body) => body]
-      Object.assign(config, bigintSafeParseConfig())
+      config.transformResponse = [transformResponseBigintSafe]
       config.maxRedirects = 0
       if (spec.body === undefined) delete config.data
     }

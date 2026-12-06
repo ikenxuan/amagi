@@ -3,7 +3,6 @@ import type { DataOf, PublicParamsOf } from 'amagi/contracts/endpoint'
 import type { DouyinAppApi } from 'amagi/index'
 import { awemeRegistry } from 'amagi/platforms/douyin/app/endpoints'
 import type { DouyinAppCommandTransData } from 'amagi/platforms/douyin/app/endpoints/commandTrans'
-import type { DouyinAppShareSettingsData } from 'amagi/platforms/douyin/app/endpoints/shareSettings'
 import type * as Response from 'amagi/types/generated'
 import { describe, expectTypeOf, it } from 'vitest'
 
@@ -95,7 +94,12 @@ describe('App 类型独立于 Web 响应且隐藏内部参数', () => {
   })
 
   it('分享接口分别声明分享规则和口令解析对象', () => {
-    expectTypeOf<DataOf<typeof awemeRegistry.appShareSettings>>().toEqualTypeOf<DouyinAppShareSettingsData>()
+    expectTypeOf<DataOf<typeof awemeRegistry.appShareSettings>>().toEqualTypeOf<Response.DouyinAppShareSettingsResponse>()
+    expectTypeOf<DataOf<typeof awemeRegistry.appShareCarrierParse>>().toEqualTypeOf<Response.DouyinAppShareCarrierParseResponse>()
+    expectTypeOf<Response.DouyinAppShareSettingsResponse['command_patterns']>().toEqualTypeOf<string[]>()
+    expectTypeOf<Response.DouyinAppShareCarrierParseResponse['data']['schema']>().toEqualTypeOf<string>()
+    expectTypeOf<Response.DouyinAppShareCarrierParseResponse['data']['share_scene']>().toEqualTypeOf<string>()
+    expectTypeOf<Response.DouyinAppShareCarrierParseResponse['data']['share_user_info']['user_id']>().toEqualTypeOf<string>()
     expectTypeOf<DataOf<typeof awemeRegistry.appCommandTrans>>().toEqualTypeOf<DouyinAppCommandTransData>()
   })
 
@@ -110,6 +114,10 @@ describe('App 类型独立于 Web 响应且隐藏内部参数', () => {
     client.douyin.app.emojiResource({ version_name: '17.4.0' })
     client.douyin.app.guestEmojiResource({ version_name: '17.4.0' })
     client.douyin.app.shareSettings()
+    client.douyin.app.shareCarrierParse({ code_info: 'ǚfejhi0svxYb9➝' })
+    client.douyin.app.shareCarrierParse({ code_info: 'ǚfejhi0svxYb9➝', carrier_type: 5, source_from: '' })
+    // @ts-expect-error 匿名口令兑换必须传完整匹配片段
+    client.douyin.app.shareCarrierParse({})
     client.douyin.app.commandTrans({ command: 'ˇAbCdEf12345Š', clipboard_timestamp: 1763000000000 })
     // @ts-expect-error 登录态 App 动态表情接口已从游客端点中移除
     client.douyin.app.dynamicEmojis()

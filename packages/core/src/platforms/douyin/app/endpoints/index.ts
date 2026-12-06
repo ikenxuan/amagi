@@ -13,6 +13,7 @@ import { musicAwemeList } from './musicAwemeList'
 import { musicInfo } from './musicInfo'
 import { parseWork } from './parseWork'
 import { search } from './search'
+import { shareCarrierParse } from './shareCarrierParse'
 import { shareSettings } from './shareSettings'
 import { shortUrl } from './shortUrl'
 import { slidesWork } from './slidesWork'
@@ -25,7 +26,7 @@ import { userVideoList } from './userVideoList'
 import { videoWork } from './videoWork'
 
 /**
- * 抖音签名版 App 端点注册表。
+ * 抖音 App 端点注册表，包含签名接口与已实测的匿名接口。
  *
  * 键名保留历史的 `app` 前缀：`EndpointDef.name`、`API_NAMES` 与
  * `client.douyin.app` 的方法名都从这些键派生，公开面不随目录调整而改变。
@@ -51,6 +52,7 @@ export const awemeRegistry = {
   appLiveRoomInfo: liveRoomInfo,
   appEmojiResourceMeta: emojiResource,
   appShortUrl: shortUrl,
+  appShareCarrierParse: shareCarrierParse,
   appShareSettings: shareSettings,
   appFeed: feed,
   appDanmakuList: danmakuList
@@ -74,6 +76,7 @@ export {
   musicInfo,
   parseWork,
   search,
+  shareCarrierParse,
   shareSettings,
   shortUrl,
   slidesWork,
@@ -101,6 +104,7 @@ export {
   musicInfo as appMusicInfo,
   parseWork as appParseWork,
   search as appSearch,
+  shareCarrierParse as appShareCarrierParse,
   shareSettings as appShareSettings,
   shortUrl as appShortUrl,
   slidesWork as appSlidesWork,

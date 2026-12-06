@@ -52,11 +52,31 @@ describe('响应面板的动画与拖拽', () => {
     bounds.available = 240
     bounds.minimum = 140
     controller.resize()
-    expect(render).toHaveBeenLastCalledWith(188, true)
+    expect(render).toHaveBeenLastCalledWith(140, true)
     controller.close()
     bounds.available = 800
     controller.resize()
     expect(render).toHaveBeenLastCalledWith(40, false)
+  })
+
+  it('缩小窗口按比例保留参数区，放大后恢复用户选择的响应占比', () => {
+    const { controller, render, bounds } = setup()
+    controller.open()
+    bounds.available = 480
+    controller.resize()
+    expect(render).toHaveBeenLastCalledWith(297.6, true)
+    bounds.available = 800
+    controller.resize()
+    expect(render).toHaveBeenLastCalledWith(496, true)
+    controller.begin()
+    controller.move(-104)
+    controller.end()
+    bounds.available = 400
+    controller.resize()
+    expect(render).toHaveBeenLastCalledWith(300, true)
+    bounds.available = 800
+    controller.resize()
+    expect(render).toHaveBeenLastCalledWith(600, true)
   })
 
   it('GSAP 展开可被拖拽打断，结束后不会被旧动画拉回', () => {

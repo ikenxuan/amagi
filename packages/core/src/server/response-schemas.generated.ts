@@ -1167,32 +1167,86 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "status_code"
       ]
     },
-    "douyin_appShareSettings": {
+    "douyin_appShareCarrierParse": {
       "type": "object",
       "properties": {
-        "status_code": {
-          "type": [
-            "number",
-            "string"
-          ]
+        "data": {
+          "$ref": "#/components/schemas/douyin_appShareCarrierParse.AppShareCarrierParse_V0.Data"
         },
-        "command_patterns": {
-          "anyOf": [
-            {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            {
-              "type": "null"
-            }
-          ]
+        "extra": {
+          "$ref": "#/components/schemas/douyin_appShareCarrierParse.AppShareCarrierParse_V0.Extra"
+        },
+        "status_code": {
+          "type": "number",
+          "description": "平台状态码；0 表示成功，缺少 schema 的空结果由 SDK 返回 EMPTY_RESPONSE。"
         }
       },
       "required": [
+        "data",
+        "extra",
         "status_code"
-      ]
+      ],
+      "description": "匿名兑换分享口令的原始响应；作品 ID 从 data.schema 读取。"
+    },
+    "douyin_appShareSettings": {
+      "type": "object",
+      "properties": {
+        "command_patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "服务端下发的正则表达式；向 shareCarrierParse 传完整匹配片段，含实际匹配的分隔符。"
+        },
+        "disabled_share_entries": {
+          "type": "null"
+        },
+        "extra": {
+          "$ref": "#/components/schemas/douyin_appShareSettings.AppShareSettings_V0.Extra"
+        },
+        "log_pb": {
+          "$ref": "#/components/schemas/douyin_appShareSettings.AppShareSettings_V0.LogPb"
+        },
+        "martian_text": {
+          "type": "string"
+        },
+        "muted_share_platforms": {
+          "type": "null"
+        },
+        "red_packet_command_patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "share_actions": {
+          "type": "null"
+        },
+        "share_gif_platforms": {
+          "type": "null"
+        },
+        "share_platforms": {
+          "type": "null"
+        },
+        "status_code": {
+          "type": "number",
+          "description": "平台状态码；0 表示成功。"
+        }
+      },
+      "required": [
+        "command_patterns",
+        "disabled_share_entries",
+        "extra",
+        "log_pb",
+        "martian_text",
+        "muted_share_platforms",
+        "red_packet_command_patterns",
+        "share_actions",
+        "share_gif_platforms",
+        "share_platforms",
+        "status_code"
+      ],
+      "description": "匿名获取的 App 分享口令匹配规则。"
     },
     "douyin_appShortUrl": {
       "type": "object",
@@ -44927,6 +44981,118 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       },
       "required": [
         "is_xigua_task"
+      ]
+    },
+    "douyin_appShareCarrierParse.AppShareCarrierParse_V0.Avatar": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "douyin_appShareCarrierParse.AppShareCarrierParse_V0.Data": {
+      "type": "object",
+      "properties": {
+        "activity_info": {
+          "type": "string"
+        },
+        "popup_cover": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string",
+          "description": "抖音跳转 schema；长文章的作品 ID 位于 item_id 查询参数，按字符串读取。"
+        },
+        "share_scene": {
+          "type": "string",
+          "description": "分享场景；长文章返回 long_article。"
+        },
+        "share_user_info": {
+          "$ref": "#/components/schemas/douyin_appShareCarrierParse.AppShareCarrierParse_V0.ShareUserInfo",
+          "description": "上游返回的分享者资料。"
+        }
+      },
+      "required": [
+        "activity_info",
+        "popup_cover",
+        "schema",
+        "share_scene",
+        "share_user_info"
+      ]
+    },
+    "douyin_appShareCarrierParse.AppShareCarrierParse_V0.Extra": {
+      "type": "object",
+      "properties": {
+        "logid": {
+          "type": "string"
+        },
+        "now": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "logid",
+        "now"
+      ]
+    },
+    "douyin_appShareCarrierParse.AppShareCarrierParse_V0.ShareUserInfo": {
+      "type": "object",
+      "properties": {
+        "avatar": {
+          "$ref": "#/components/schemas/douyin_appShareCarrierParse.AppShareCarrierParse_V0.Avatar"
+        },
+        "nick_name": {
+          "type": "string"
+        },
+        "sec_uid": {
+          "type": "string"
+        },
+        "user_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "avatar",
+        "sec_uid",
+        "user_id"
+      ]
+    },
+    "douyin_appShareSettings.AppShareSettings_V0.Extra": {
+      "type": "object",
+      "properties": {
+        "fatal_item_ids": {
+          "type": "array",
+          "items": {}
+        },
+        "logid": {
+          "type": "string"
+        },
+        "now": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "fatal_item_ids",
+        "logid",
+        "now"
+      ]
+    },
+    "douyin_appShareSettings.AppShareSettings_V0.LogPb": {
+      "type": "object",
+      "properties": {
+        "impr_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "impr_id"
       ]
     },
     "douyin_appSlidesWork.AppSlidesWork_V0.AdmireAuth": {

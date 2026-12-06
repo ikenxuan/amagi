@@ -46,8 +46,13 @@ body,
     display: none;
   }
   .wb-review-footer {
-    padding: 6px 12px;
     gap: 4px;
+  }
+  .wb-review-footer,
+  .wb-response-status,
+  .wb-file-footer {
+    height: 44px;
+    min-height: 44px;
   }
   .wb-review-scroll {
     padding: 8px 12px;
@@ -57,18 +62,6 @@ body,
 @container response-dock (max-height: 240px) and (min-width: 360px) {
   .wb-review-scroll {
     padding-block: 0;
-  }
-  .wb-review-footer {
-    flex-direction: row;
-    align-items: center;
-  }
-  .wb-review-footer > button {
-    width: auto;
-    flex-shrink: 0;
-  }
-  .wb-review-secondary {
-    flex: 1;
-    justify-content: flex-end;
   }
 }
 @container response-dock (max-height: 200px) and (max-width: 359px) {

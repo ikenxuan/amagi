@@ -29,14 +29,16 @@
  * （每个参数的种子取值 × 每个可选参数的「传 / 不传」）。
  */
 
-import { Button, Chip, Label, Link, ListBox, Popover, ProgressBar, Select, Surface, Tooltip, Typography } from '@heroui/react'
+import { Button, Chip, Header, Label, Link, ListBox, Popover, ProgressBar, Select, Surface, Tooltip, Typography } from '@heroui/react'
 import { useRequest } from 'ahooks'
-import { ChevronDown } from 'lucide-react'
+import { Braces, ChevronDown, Folders, Info, ListVideo, RotateCcw, Send, Sprout } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 
 import { type EndpointInfo, fetchRequests, type JsonValue, type PlatformInfo, type RequestEntry } from '../lib/api'
 import { PANE, PANE_BODY, PANE_HEAD, PANE_TITLE, POPOVER_BODY } from '../lib/pane'
 import { requestName } from '../lib/requestName'
+import { ACTION_CONTENT, MENU_ITEM } from '../lib/workbenchStyles'
+import { MenuOption } from './MenuOption'
 import { ParamForm } from './ParamForm'
 
 /**
@@ -166,34 +168,39 @@ export const ExamplePicker = ({
   >
     <Label>
       用哪一组参数
-      <span className="text-muted ml-1 text-xs">进 git 的那 {examples.length} 组</span>
+      <span className="text-muted ml-1 text-xs">已保存 {examples.length} 组</span>
     </Label>
     <Select.Trigger>
-      <Select.Value>{({ isPlaceholder, defaultChildren, selectedText }) => (isPlaceholder ? defaultChildren : selectedText)}</Select.Value>
+      <Select.Value className="min-w-0 truncate">
+        {({ isPlaceholder, defaultChildren, selectedText }) => (isPlaceholder ? defaultChildren : selectedText)}
+      </Select.Value>
       <Select.Indicator />
     </Select.Trigger>
-    <Select.Popover>
+    <Select.Popover className="max-w-[min(92vw,32rem)]">
       <ListBox>
-        <ListBox.Item id={ABSENT} textValue="种子默认值">
-          <div className="flex min-w-0 flex-col">
-            <span className="text-sm">种子默认值</span>
-            <span className="text-muted text-xs">每个参数取 corpus/seeds.json 里的第一个值</span>
-          </div>
+        <ListBox.Item className={MENU_ITEM} id={ABSENT} textValue="种子默认值">
+          <MenuOption icon={Sprout} label="种子默认值" description="使用已配置的默认参数组合。" tone="success" />
           <ListBox.ItemIndicator />
         </ListBox.Item>
-        {examples.map((entry) => {
-          const name = requestName(entry, examples)
-          return (
-            <ListBox.Item key={entry.paramsHash} id={entry.paramsHash} textValue={name}>
-              <div className="flex min-w-0 flex-col">
-                <span className="text-sm">{name}</span>
-                {/* 撞名时 `name` 里已经带着哈希；不撞时给一个能对上 `.requests.json` 的证据行 */}
-                <span className="text-muted font-mono text-xs">{entry.paramsHash}</span>
-              </div>
-              <ListBox.ItemIndicator />
-            </ListBox.Item>
-          )
-        })}
+        {examples.length > 0 && (
+          <ListBox.Section>
+            <Header>已保存记录</Header>
+            {examples.map((entry) => {
+              const name = requestName(entry, examples)
+              return (
+                <ListBox.Item className={MENU_ITEM} key={entry.paramsHash} id={entry.paramsHash} textValue={name}>
+                  <MenuOption
+                    icon={Braces}
+                    label={name}
+                    description={`${Object.keys(entry.params).length} 个参数 · ${entry.paramsHash}`}
+                    tone="accent"
+                  />
+                  <ListBox.ItemIndicator />
+                </ListBox.Item>
+              )
+            })}
+          </ListBox.Section>
+        )}
       </ListBox>
     </Select.Popover>
   </Select>
@@ -212,10 +219,11 @@ export const ExamplePicker = ({
  * 抄错了的代价只是「chunk 落地时那颗按钮闪一下」，与 `CookieTriggerFallback` 同一档取舍。
  */
 const CollectionTrigger = ({ count, isDisabled = false }: { count: number; isDisabled?: boolean }) => (
-  <Button className="ml-auto shrink-0" size="sm" variant="tertiary" isDisabled={isDisabled}>
+  <Button className={`ml-auto shrink-0 max-[399px]:px-1.5 ${ACTION_CONTENT}`} size="sm" variant="tertiary" isDisabled={isDisabled}>
+    <Folders size={14} aria-hidden="true" />
     集合
     {count > 0 && (
-      <Chip size="sm" variant="soft">
+      <Chip size="sm" variant="soft" className="max-[500px]:hidden">
         <Chip.Label className="tabular-nums">{count}</Chip.Label>
       </Chip>
     )}
@@ -257,7 +265,7 @@ export const RequestPane = ({
       <div
         className={
           compact
-            ? 'flex h-[43px] min-h-[43px] min-w-0 shrink-0 items-center gap-2 bg-surface px-3.5 max-[959px]:px-2.5 max-[500px]:gap-1'
+            ? 'flex h-11 min-h-11 min-w-0 shrink-0 items-center gap-2 bg-surface px-3.5 max-[959px]:px-2.5 max-[500px]:gap-1.5'
             : PANE_HEAD
         }
       >
@@ -265,9 +273,8 @@ export const RequestPane = ({
           请求
         </h2>
         {compact && (
-          <span className="wb-request-summary min-w-0 flex-1 truncate text-xs max-[500px]:text-[11px]">
+          <span className="wb-request-summary min-w-0 flex-1 truncate text-xs max-[500px]:hidden" title={endpoint.summary}>
             {endpoint.summary}
-            <span className="wb-endpoint-key ml-[9px] font-mono text-[10px] text-muted max-[1100px]:hidden">{endpoint.name}</span>
           </span>
         )}
         {/* **0 个参数时不渲那枚 Chip。** 61 个端点里有 7 个一个参数都没有
@@ -278,13 +285,21 @@ export const RequestPane = ({
           </Chip>
         )}
         {compact && (
-          <div className="wb-request-actions ml-auto flex shrink-0 items-center gap-1.5 max-[500px]:gap-0.5">
-            <Button size="sm" type="submit" form={FORM_ID} isPending={sending} isDisabled={busy}>
+          <div className="wb-request-actions ml-auto flex shrink-0 items-center gap-1.5 max-[500px]:ml-0 max-[500px]:gap-1">
+            <Button
+              className={`max-[399px]:px-1.5 ${ACTION_CONTENT}`}
+              size="sm"
+              type="submit"
+              form={FORM_ID}
+              isPending={sending}
+              isDisabled={busy}
+            >
+              <Send size={14} aria-hidden="true" />
               获取数据
             </Button>
             <Suspense
               fallback={
-                <Button size="sm" variant="tertiary" isDisabled>
+                <Button className={`max-[399px]:px-1.5 ${ACTION_CONTENT}`} size="sm" variant="tertiary" isDisabled>
                   更多 <ChevronDown size={14} aria-hidden="true" />
                 </Button>
               }
@@ -324,21 +339,25 @@ export const RequestPane = ({
       >
         {!compact && (
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <Button type="submit" form={FORM_ID} isPending={sending} isDisabled={busy && !sending}>
+            <Button className={ACTION_CONTENT} type="submit" form={FORM_ID} isPending={sending} isDisabled={busy && !sending}>
+              <Send size={14} aria-hidden="true" />
               {compact ? '获取数据' : '发送'}
             </Button>
-            <Button type="reset" form={FORM_ID} variant="secondary" isDisabled={busy}>
+            <Button className={ACTION_CONTENT} type="reset" form={FORM_ID} variant="secondary" isDisabled={busy}>
+              <RotateCcw size={14} aria-hidden="true" />
               重置
             </Button>
             {!endpoint.computed && endpoint.combinations > 1 && (
               <Tooltip delay={300}>
                 <Button
+                  className={ACTION_CONTENT}
                   size="sm"
                   variant="tertiary"
                   isDisabled={busy || endpoint.unseeded.length > 0}
                   isPending={batchLoading}
                   onPress={onBatch}
                 >
+                  <ListVideo size={14} aria-hidden="true" />
                   连录 {endpoint.combinations} 种组合
                 </Button>
                 <Tooltip.Content>
@@ -405,7 +424,8 @@ export const RequestPane = ({
 
         {compact ? (
           <Popover>
-            <Button className="wb-request-extras min-h-7 w-fit shrink-0 self-start" variant="tertiary" size="sm">
+            <Button className={`wb-request-extras min-h-7 w-fit shrink-0 self-start ${ACTION_CONTENT}`} variant="tertiary" size="sm">
+              <Info size={14} aria-hidden="true" />
               常用参数与接口说明
             </Button>
             <Popover.Content className="w-[min(90vw,28rem)]">

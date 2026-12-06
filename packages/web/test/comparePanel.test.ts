@@ -367,7 +367,7 @@ describe('两块面板真的挂进了界面', () => {
     expect(requestPane).toContain('<CollectionDrawer')
     // 抽屉里装的仍然是同一张表（那一侧才是「集合」这块内容真正的家）
     expect(readFileSync(new URL('../src/components/RequestTable.tsx', import.meta.url), 'utf8')).toMatch(
-      /<Drawer\.Body>[\s\S]{0,400}?<RequestTable/
+      /<Drawer\.Body\b[^>]*>[\s\S]{0,400}?<RequestTable/
     )
   })
 
@@ -416,8 +416,9 @@ describe('两块面板真的挂进了界面', () => {
    */
   it('触发钮上那枚样本数 Chip 去掉了（真身与占位两处），但 `stored` 仍然递给「对比」那一页', () => {
     // 真身：`<Button>` 到 `</Button>` 之间只有「仓库」两个字
-    const trigger = /<Button className="ml-auto shrink-0"[\s\S]*?<\/Button>/.exec(repoDrawer)
+    const trigger = /<Button\b[\s\S]*?<\/Button>/.exec(repoDrawer)
     if (trigger === null) throw new Error('RepoDrawer.tsx 里找不到那颗触发按钮 —— 这条用例的判据没了')
+    expect(trigger[0]).toContain('仓库')
     expect(trigger[0]).not.toContain('Chip')
     expect(trigger[0]).not.toContain('stored')
     // 占位那颗：连 `stored` 这个参数一起没了（它只是为了那枚 Chip 才被传进去的）

@@ -35,12 +35,14 @@ import {
   TableCell
 } from '@heroui/react'
 import { useRequest } from 'ahooks'
-import { ArrowLeftRight, CircleHelp, Minus, Plus, type LucideIcon } from 'lucide-react'
+import { ArrowLeftRight, CircleHelp, FileJson, Minus, Plus, type LucideIcon } from 'lucide-react'
 import { createElement, useState } from 'react'
 
 import { type CompareFieldDiff, type CompareResult, type CompareSide, fetchCompare, fetchRequests, type RequestEntry } from '../lib/api'
 import { PANE_INNER } from '../lib/pane'
+import { MENU_ITEM } from '../lib/workbenchStyles'
 import { CodeBlock } from './CodeBlock'
+import { MenuOption } from './MenuOption'
 
 /**
  * 四种差异各自的说法。**记号、中文说法、读屏那句、颜色四样一起给。**
@@ -317,20 +319,29 @@ const SamplePicker = ({
           （RAC 渲 `selectedItem.rendered`），于是选项行末尾那个勾会被一起搬进按钮里 ——
           而它是 `absolute end-2`（`list-box-item.css`），在按钮里正好压在右边那个箭头上。
           `selectedText` 就是下面那个 `textValue`，所以三样信息一个都没少 */}
-      <Select.Value>{({ isPlaceholder, defaultChildren, selectedText }) => (isPlaceholder ? defaultChildren : selectedText)}</Select.Value>
+      <Select.Value className="min-w-0 truncate">
+        {({ isPlaceholder, defaultChildren, selectedText }) => (isPlaceholder ? defaultChildren : selectedText)}
+      </Select.Value>
       <Select.Indicator />
     </Select.Trigger>
     <Select.Popover>
       <ListBox>
         {candidates.map((candidate) => (
-          <ListBox.Item key={candidate.sampleHash} id={candidate.sampleHash} textValue={`${candidate.label} · ${candidate.sampleHash}`}>
-            {/* 两样都要：`label` 是人认的那句说明，而 `sampleHash` 才是这条接口
-                认的东西（`/api/compare` 收的就是它）。装在一个元素里、分隔符自己带着 ——
-                摆成两个兄弟节点就得靠选项行上的 `gap-3`（`list-box-item` 那条 CSS）撑开 */}
-            <span className="min-w-0 truncate text-xs">
-              <span className="font-semibold">{candidate.label}</span> ·{' '}
-              <span className="text-muted font-mono">{candidate.sampleHash}</span>
-            </span>
+          <ListBox.Item
+            className={MENU_ITEM}
+            key={candidate.sampleHash}
+            id={candidate.sampleHash}
+            textValue={`${candidate.label} · ${candidate.sampleHash}`}
+          >
+            {/* 说明用于识别样本，哈希用于区分文件；另一侧已选择的样本会说明禁选原因。 */}
+            <MenuOption
+              icon={FileJson}
+              label={candidate.label}
+              description={
+                candidate.sampleHash === taken ? `另一侧已选择这份样本 · ${candidate.sampleHash}` : `本地样本 · ${candidate.sampleHash}`
+              }
+              tone="accent"
+            />
             <ListBox.ItemIndicator />
           </ListBox.Item>
         ))}

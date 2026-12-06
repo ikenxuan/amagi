@@ -96,7 +96,9 @@ export function createDockMotion({
       const expanded = target > DOCK_COLLAPSED_HEIGHT
       interrupt()
       bounds = next
-      value.height = expanded ? Math.max(minimum(), clamp(value.height)) : DOCK_COLLAPSED_HEIGHT
+      // Preserve the chosen proportion when the viewport changes, so a shorter window
+      // keeps parameter fields reachable instead of retaining the old response pixel height.
+      value.height = expanded ? Math.max(minimum(), clamp(bounds.available * remembered)) : DOCK_COLLAPSED_HEIGHT
       target = value.height
       paint()
     },

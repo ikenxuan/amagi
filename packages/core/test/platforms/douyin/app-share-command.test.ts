@@ -37,7 +37,7 @@ describe('Douyin App share command endpoints', () => {
     })
   })
 
-  it('signs both calls with the same App session and preserves large work IDs', async () => {
+  it('fetches anonymous settings, signs command translation and preserves large work IDs', async () => {
     const signingRequests: SigningRequest[] = []
     const appRequests: Array<{ url: string; responseType?: string; signature: unknown; turingVersion: unknown }> = []
     const rawCommandResponse = '{"status_code":0,"extra_info":{"object_id":9007199254740993}}'
@@ -104,10 +104,11 @@ describe('Douyin App share command endpoints', () => {
     ])
     expect(appRequests[1].responseType).toBe('text')
 
-    expect(signingRequests).toHaveLength(2)
+    expect(appRequests[0].signature).toBeUndefined()
+    expect(signingRequests).toHaveLength(1)
     for (const [index, signing] of signingRequests.entries()) {
       const signedUrl = new URL(signing.url)
-      const sentUrl = new URL(appRequests[index].url)
+      const sentUrl = new URL(appRequests[index + 1].url)
       expect(signing.method).toBe('GET')
       expect(signedUrl.host).toBe('aweme.snssdk.com')
       expect(signing.identity.profile.device_type).toEqual(expect.any(String))
@@ -116,9 +117,9 @@ describe('Douyin App share command endpoints', () => {
       expect(signedUrl.searchParams.get('device_id')).toBe(signing.identity.device_id)
       expect(signedUrl.searchParams.get('iid')).toBe(signing.identity.install_id)
       expect(sentUrl.toString()).toBe(signing.url)
-      expect(appRequests[index].signature).toBe('signed')
+      expect(appRequests[index + 1].signature).toBe('signed')
       expect(signing.headers['x-vc-bdturing-sdk-version']).toBe('4.2.1.cn')
-      expect(appRequests[index].turingVersion).toBe(signing.headers['x-vc-bdturing-sdk-version'])
+      expect(appRequests[index + 1].turingVersion).toBe(signing.headers['x-vc-bdturing-sdk-version'])
     }
 
     const commandUrl = new URL(appRequests[1].url)
@@ -152,7 +153,7 @@ describe('Douyin App share command endpoints', () => {
       return { status: 400, statusText: 'Bad Request', headers: {}, config, data: { ok: false, error: 'private diagnostic' } }
     }
     const client = createClient({ douyin: { app: { signerBaseUrl, session: sessionSnapshot() } }, request: { adapter } })
-    const result = await client.douyin.app.shareSettings()
+    const result = await client.douyin.app.commandTrans({ command: 'test' })
 
     expect(result).toMatchObject({ success: false, error: { code: 'APP_SIGNER_ERROR', message: '抖音 App 签名服务返回 HTTP 400' } })
     expect(result.message).not.toContain('private diagnostic')

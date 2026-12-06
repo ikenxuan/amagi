@@ -4,9 +4,9 @@
  * 生成前显式保存当前样本；生成只读取已入库样本，保留其他待审核响应。
  */
 
-import { Breadcrumbs, Button, Chip, Kbd, Popover, Separator, Surface, toast, Toast, Tooltip, Typography, useListData } from '@heroui/react'
+import { Breadcrumbs, Button, Chip, Kbd, Popover, Surface, toast, Toast, Tooltip, Typography, useListData } from '@heroui/react'
 import { useKeyPress, useRequest } from 'ahooks'
-import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen, Settings2, X } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 
 import { DetailDrawer } from './components/DetailDrawer'
@@ -42,6 +42,7 @@ import { storeNotice } from './lib/storeNotice'
 import { useUrlFlag, useUrlParam, useUrlSet } from './lib/urlState'
 import { useWorkbenchNarrow } from './lib/viewport'
 import { canGenerateAfterStore } from './lib/workbench'
+import { ACTION_CONTENT } from './lib/workbenchStyles'
 
 /**
  * cookie 抽屉。「触发钮族」四块之一 —— 触发按钮住在 lazy 组件里、无条件渲染，chunk 随
@@ -103,9 +104,7 @@ const CookieTriggerFallback = ({ status }: { status: CookiesResult | undefined }
  * 挑元素类型）—— 那就是一个键盘能聚焦、按下去什么也不发生的死链接。
  */
 export const EndpointCrumbs = ({ platform, endpoint }: { platform: string; endpoint: string }) => (
-  <nav aria-label="当前端点" className="min-w-0 max-w-[30%] shrink overflow-hidden max-[1100px]:max-w-[38%] max-[959px]:hidden">
-    {/* `min-w-0` 是给后面那句 summary 让路的前提：顶栏是一个 flex 行，
-        不给这一项一个可收缩的下限，它会把 summary 挤成零宽 */}
+  <nav aria-label="当前端点" title={`${platform}/${endpoint}`} className="min-w-0 max-w-[40%] shrink overflow-hidden max-[959px]:hidden">
     <Breadcrumbs className="min-w-0 flex-nowrap font-mono text-sm">
       <Breadcrumbs.Item isDisabled>{platform}</Breadcrumbs.Item>
       <Breadcrumbs.Item>{endpoint}</Breadcrumbs.Item>
@@ -201,7 +200,7 @@ export const App = () => {
   const narrow = useWorkbenchNarrow()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const toggleNavigation = () => (narrow ? setMobileNavOpen((open) => !open) : toggleNav())
-  const [collapsed, toggleCollapsed] = useUrlSet('collapsed')
+  const [expanded, toggleExpanded, setExpanded] = useUrlSet('expanded')
 
   /**
    * 首屏两拨数据。
@@ -579,24 +578,15 @@ export const App = () => {
             amagi
           </Typography.Heading>
 
-          {endpoint !== undefined && (
-            <>
-              <Separator orientation="vertical" className="h-4 max-[959px]:hidden" />
-              <EndpointCrumbs platform={platform!.platform} endpoint={endpoint.name} />
-              {/* 一句话说明跟在路径后面。`truncate` 由组件给（`typography--truncate` =
-                  `block truncate`），`min-w-0` 仍要自己写 —— 那是 flex 子项能被压缩的前提 */}
-              <Typography.Paragraph size="xs" color="muted" truncate className="min-w-0 flex-1 text-[11px] max-[1100px]:hidden">
-                {endpoint.summary}
-              </Typography.Paragraph>
-            </>
-          )}
+          {endpoint !== undefined && <EndpointCrumbs platform={platform!.platform} endpoint={endpoint.name} />}
 
           {/* 右侧三颗：主题 → Cookie → `⌘K`。整组 `ml-auto` 靠右，所以少一颗按钮时其余几颗
               会横着挪 —— 那正是下面那个 fallback 要占位的理由 */}
           <div className="wb-header-actions ml-auto flex min-w-0 shrink-0 items-center gap-2 max-[500px]:flex-1 max-[500px]:justify-end max-[500px]:gap-1">
             <Popover>
-              <Button size="sm" variant="tertiary">
-                设置
+              <Button className={`${ACTION_CONTENT} max-[500px]:w-9 max-[500px]:px-0`} size="sm" variant="tertiary" aria-label="设置">
+                <Settings2 size={14} aria-hidden="true" />
+                <span className="max-[500px]:hidden">设置</span>
               </Button>
               <Popover.Content>
                 <Popover.Dialog>
@@ -647,7 +637,7 @@ export const App = () => {
           history={
             queue.items.length > 0 && (
               <Surface
-                className="wb-history col-start-2 row-start-2 flex h-[42px] max-h-[42px] min-h-0 min-w-0 shrink-0 flex-row items-center overflow-hidden rounded-none border-t border-border group-data-[nav-closed]/workbench:col-start-1 max-[959px]:col-start-1"
+                className="wb-history flex h-[42px] max-h-[42px] min-h-0 min-w-0 shrink-0 flex-row items-center overflow-hidden rounded-none border-t border-border"
                 aria-labelledby={HISTORY_TITLE}
                 render={(props) => <section {...props} />}
               >
@@ -691,19 +681,22 @@ export const App = () => {
                     会把整栏吃光，于是「最近」被压成只剩标题行 —— 那正是这块面板不能出现的样子。
                     `<nav>` 由 `render` 保住：`Surface` 自己渲的是 div，而地标标签不能丢 */}
                 <Surface
-                  className="wb-endpoints col-start-1 row-span-full flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-none border-r border-border"
+                  className="wb-endpoints flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-none"
                   aria-label="端点"
                   render={(props) => <nav {...props} />}
                 >
-                  <div className="wb-rail-heading flex h-11 shrink-0 items-center justify-between px-[15px] text-xs">
+                  <div className="wb-rail-heading flex h-11 shrink-0 items-center gap-2 px-3 text-xs">
                     <Typography.Heading level={2} className="text-xs font-semibold">
                       接口目录
                     </Typography.Heading>
-                    <span className="text-[11px] text-muted tabular-nums">
+                    <span className="ml-auto text-[11px] text-muted tabular-nums">
                       {platforms.reduce((sum, entry) => sum + entry.endpoints.length, 0)}
                     </span>
+                    <Button size="sm" variant="ghost" isIconOnly aria-label="收起接口目录" onPress={toggleNav}>
+                      <PanelLeftClose size={16} aria-hidden="true" />
+                    </Button>
                   </div>
-                  <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain px-2.5 pb-3 scrollbar">
+                  <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
                     <EndpointList
                       platforms={platforms}
                       selected={selected}
@@ -711,8 +704,9 @@ export const App = () => {
                         setSelected(`${p}/${e}`)
                         setMobileNavOpen(false)
                       }}
-                      collapsed={collapsed}
-                      onToggleCollapsed={toggleCollapsed}
+                      expanded={expanded}
+                      onToggleExpanded={toggleExpanded}
+                      onExpandedChange={setExpanded}
                       isLoading={endpoints.loading}
                       isFirstLoad={firstLoad}
                     />

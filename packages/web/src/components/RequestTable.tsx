@@ -36,12 +36,25 @@ import {
   TableCell
 } from '@heroui/react'
 import { useRequest } from 'ahooks'
-import { Equal } from 'lucide-react'
+import {
+  ArrowDownToLine,
+  Braces,
+  Equal,
+  FileText,
+  Fingerprint,
+  FolderOpen,
+  Folders,
+  Info,
+  RotateCw,
+  ShieldCheck,
+  Trash2
+} from 'lucide-react'
 import { useState } from 'react'
 
 import { fetchRequests, type JsonValue, removeRequest, type RequestEntry, type RequestVerdict } from '../lib/api'
 import { PANE_INNER } from '../lib/pane'
 import { requestName } from '../lib/requestName'
+import { ACTION_CONTENT } from '../lib/workbenchStyles'
 
 /**
  * 四种结论各自的说法。**颜色、中文说法、读屏那句三样一起给。**
@@ -184,6 +197,7 @@ const SameShapeNote = ({ group, hash }: { group?: ShapeGroup; hash: string }) =>
       <Chip
         size="sm"
         variant="soft"
+        className="shrink-0 whitespace-nowrap"
         aria-label={`同形状 ${group.name}：这一条与另外 ${group.members.length - 1} 条渲出来的类型逐字节相同，这组参数没带来新形状`}
       >
         <Chip.Label>
@@ -191,7 +205,7 @@ const SameShapeNote = ({ group, hash }: { group?: ShapeGroup; hash: string }) =>
           同形状 {group.name}
         </Chip.Label>
       </Chip>
-      <span className="text-xs leading-relaxed">
+      <span className="line-clamp-2 text-xs leading-relaxed wrap-anywhere" title={`${othersLine(group, hash)}；这组参数没带来新形状`}>
         {othersLine(group, hash)} —— <b>这组参数没带来新形状</b>
       </span>
     </div>
@@ -242,7 +256,14 @@ const RemoveButton = ({
   <AlertDialog>
     {/* 可见文案「删除」被 `aria-label` 整句包着（WCAG 2.5.3 要的正是这个方向）——
         一屏几行按钮长得一模一样，读屏得能说出删的是哪一条。**撞名的那两行靠哈希分开** */}
-    <Button size="sm" variant="tertiary" aria-label={`删除请求记录 ${name}`} isDisabled={isRemoving}>
+    <Button
+      className={`shrink-0 px-2 whitespace-nowrap ${ACTION_CONTENT}`}
+      size="sm"
+      variant="tertiary"
+      aria-label={`删除请求记录 ${name}`}
+      isDisabled={isRemoving}
+    >
+      <Trash2 size={14} className="text-danger-soft-foreground" aria-hidden="true" />
       删除
     </Button>
     <AlertDialog.Backdrop>
@@ -334,44 +355,38 @@ export const RequestCollectionTable = ({ requests, endpointLabel, onRemove, onLo
            **`Surface variant="secondary"` 而不是一圈 `border`**：这块话坐在「请求」栏
            （`--surface`）的正文里，而 `--surface-secondary` 比它亮一档 —— 分界由底色说，
            与面板标题行同一条判据（`lib/pane.ts`）。整页少一圈线。 */
-        <Surface variant="secondary" className="flex min-w-0 flex-col gap-1 rounded-xl p-3">
-          <p className="text-sm leading-relaxed">
-            这个端点的集合里有 <span className="tabular-nums">{groups.length}</span> 组记录<b>同形状</b>：同一个{' '}
-            <code className="font-mono">shapeKey</code> 说的是<b>这几条渲出来的类型逐字节相同</b>
-            ，也就是说这几组参数<b>没带来新形状</b>，可以考虑合并成一份。
+        <Surface variant="secondary" className="flex min-w-0 flex-col gap-2 rounded-xl p-3">
+          <p className="flex items-center gap-1.5 text-sm font-semibold">
+            <Equal size={15} className="shrink-0 text-accent" aria-hidden="true" />
+            发现 <span className="tabular-nums">{groups.length}</span> 组同形状记录
           </p>
-          <ul className="flex min-w-0 flex-col gap-0.5 text-xs">
+          <ul className="flex min-w-0 flex-col gap-2 text-xs">
             {groups.map((group) => (
-              <li key={group.key} className="min-w-0">
-                {/* 图标对读屏隐藏；组名、条数、id 和指纹原串提供完整文本说明。 */}
-                <Equal size={12} className="mr-1 inline-block align-middle" aria-hidden="true" />
-                同形状 {group.name}（<span className="tabular-nums">{group.members.length}</span> 条）：
-                <span className="font-mono">{group.members.map((member) => member.name).join('、')}</span>
+              <li key={group.key} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5">
+                <span className="whitespace-nowrap">
+                  同形状 {group.name}（<span className="tabular-nums">{group.members.length}</span> 条）
+                </span>
+                <span className="line-clamp-2 min-w-0 wrap-anywhere" title={group.members.map((member) => member.name).join('、')}>
+                  {group.members.map((member) => member.name).join('、')}
+                </span>
                 {/* 指纹原串照渲：它是「为什么这几条是一组」的**证据**，也是人去 `.requests.json`
                     里对着找的那个值 —— 同这张表对 `verdict` 与 `sampleHash` 的处理 */}
-                <span className="text-muted font-mono"> · {group.key}</span>
+                <code className="col-start-2 text-muted font-mono text-[11px] wrap-anywhere">{group.key}</code>
               </li>
             ))}
           </ul>
           <p className="text-muted text-xs leading-relaxed">
-            准确的说法到<b>「没带来新形状」</b>为止 —— 至于要不要把其中一条从集合里去掉，那要人拍，而默认答案是留着：默认不收窄字面量（
-            <code className="font-mono">type: 1</code> 与 <code className="font-mono">type: 8</code> 都渲成{' '}
-            <code className="font-mono">number</code>），所以<b>判别式取值不同</b>
-            的两组参数也可能渲出同一份类型；那时这两份样本在判别联合里是
-            <b>不同成员</b>，只留一份就少一个成员的证据 —— PRD 阶段 6 的「另存 + 联合导出」正是靠不同参数组各留一份来产那个联合。
-          </p>
-          <p className="text-muted text-xs leading-relaxed">
-            这块面板因此<b>只说事实，不给「合并」按钮</b>：合并这个动作今天还不存在（<code className="font-mono">POST /api/generate</code>{' '}
-            的 <code className="font-mono">{`mode: 'merge' | 'separate'`}</code> 是阶段 6），一颗点了没反应的按钮比没有按钮更糟。
+            同指纹的记录渲出来的类型逐字节相同，没带来新形状，可以考虑合并成一份。 参数取值不同的样本仍可能是联合类型的不同成员，
+            <b>默认保留各组记录。</b>
           </p>
         </Surface>
       )}
       {requests.some((entry) => entry.shapeKey === undefined) && (
-        <p className="text-muted text-xs leading-relaxed">
-          「形状指纹」那列写着「还没算」的那几条，<b>空着不代表形状不同</b> —— 只代表这条记录手上没有指纹：被拒的那几条压根没有样本可算，
-          <code className="font-mono">ok</code> 而空着的是产侧落地之前录的、或者人手写进文件的那几条。所以「同形状」这个判断只在
-          <b>两边都有指纹</b>时才做得出，空着的不会被凑进任何一组（拿「都不知道」当「都一样」是这个字段最容易被读错的方向）——
-          重新入库一次就当场算上了。
+        <p className="flex items-start gap-1.5 text-muted text-xs leading-relaxed">
+          <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <span>
+            「还没算」表示没有指纹，<b>空着不代表形状不同</b>。有样本的记录重新入库后即可计算；被拒的请求没有样本可算。
+          </span>
         </p>
       )}
       <Table>
@@ -379,77 +394,104 @@ export const RequestCollectionTable = ({ requests, endpointLabel, onRemove, onLo
           {/* `min-w` 让窄栏下横向滚动而不是把每一列挤成两个字 —— 参数与 note 都是要读的正文。
               五列而不是 PRD 5.4 那四列：多出来的是「操作」，「记录」那列把说明显在中间、
               参数哈希与录制时间收在它下面（身份只在证据位出现，名字是说明） */}
-          <TableContent aria-label={endpointLabel === undefined ? '请求集合' : `${endpointLabel} 的请求集合`} className="min-w-[52rem]">
+          <TableContent
+            aria-label={endpointLabel === undefined ? '请求集合' : `${endpointLabel} 的请求集合`}
+            className="min-w-[58rem] table-fixed"
+          >
             <TableHeader>
-              <TableColumn isRowHeader>记录</TableColumn>
-              <TableColumn>参数</TableColumn>
-              <TableColumn>判定</TableColumn>
-              <TableColumn>形状指纹</TableColumn>
-              <TableColumn>操作</TableColumn>
+              <TableColumn isRowHeader className="w-[24%] px-3">
+                <span className="flex items-center gap-1.5">
+                  <FileText size={13} aria-hidden="true" />
+                  记录
+                </span>
+              </TableColumn>
+              <TableColumn className="w-[20%] px-3">
+                <span className="flex items-center gap-1.5">
+                  <Braces size={13} aria-hidden="true" />
+                  参数
+                </span>
+              </TableColumn>
+              <TableColumn className="w-[16%] px-3">
+                <span className="flex items-center gap-1.5">
+                  <ShieldCheck size={13} aria-hidden="true" />
+                  判定
+                </span>
+              </TableColumn>
+              <TableColumn className="w-[22%] px-3">
+                <span className="flex items-center gap-1.5">
+                  <Fingerprint size={13} aria-hidden="true" />
+                  形状指纹
+                </span>
+              </TableColumn>
+              <TableColumn className="w-[18%] px-3">操作</TableColumn>
             </TableHeader>
             <TableBody
               renderEmptyState={() => (
                 // **一个「错误」「失败」都不许出现在这段话里**：空集合是这 61 个端点的现状，
                 // 而那两个词会让人以为有什么要修的（`test/requestTable.test.ts` 钉着这条）
                 <EmptyState className="flex flex-col items-center gap-1 py-8 text-center">
+                  <FolderOpen size={24} className="mb-2 text-muted" aria-hidden="true" />
                   <p className="text-sm font-semibold">还没有请求记录</p>
                   <p className="text-muted max-w-prose text-sm leading-relaxed">
-                    这是常态 —— 61 个端点现在一个 <code className="font-mono">.requests.json</code> 都没有。
-                  </p>
-                  <p className="text-muted max-w-prose text-sm leading-relaxed">
-                    保存样本时展开「保存并共享参数」，那组参数就会出现在这里。<b>被平台拒掉的那几组一样该记</b>
-                    ，那正是这个文件对下一个人最有用的部分。
+                    使用「保存并共享参数」添加记录，之后可在这里载入和管理。被平台拒掉的参数也可以记录，方便以后重试。
                   </p>
                 </EmptyState>
               )}
             >
               {requests.map((entry) => (
                 <TableRow key={entry.paramsHash} id={entry.paramsHash}>
-                  <TableCell>
+                  <TableCell className="px-3 align-top">
                     <div className="flex min-w-0 flex-col gap-0.5">
                       {/* **名字是说明**，哈希只是证据（撞名时它同时是消歧 —— 同一个名字
                           在 `nameOf` 里已带上哈希，这里照渲机器身份让人能对上 `.requests.json`） */}
-                      <span className="text-sm font-semibold">{nameOf.get(entry.paramsHash)}</span>
+                      <span className="line-clamp-2 text-sm font-semibold wrap-anywhere" title={nameOf.get(entry.paramsHash)}>
+                        {nameOf.get(entry.paramsHash)}
+                      </span>
                       <code className="text-muted font-mono text-xs">{entry.paramsHash}</code>
                       <time className="text-muted text-xs tabular-nums" dateTime={entry.recordedAt} title={entry.recordedAt}>
                         {showTime(entry.recordedAt)}
                       </time>
                     </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="px-3 align-top">
                     {Object.keys(entry.params).length === 0 ? (
                       <span className="text-muted text-xs">这个端点没有参数</span>
                     ) : (
                       <ul className="flex min-w-0 flex-col gap-0.5">
                         {Object.entries(entry.params).map(([key, value]) => (
-                          <li key={key} className="truncate font-mono text-xs">
+                          <li
+                            key={key}
+                            className="truncate font-mono text-xs"
+                            title={`${key}=${typeof value === 'string' ? value : JSON.stringify(value)}`}
+                          >
                             {showParam(key, value)}
                           </li>
                         ))}
                       </ul>
                     )}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="px-3 align-top">
                     <div className="flex min-w-0 flex-col items-start gap-1">
                       <Chip
                         size="sm"
                         variant="primary"
+                        className="w-max shrink-0 whitespace-nowrap"
                         color={VERDICT[entry.verdict].color}
                         aria-label={`判定 ${VERDICT[entry.verdict].label}：${VERDICT[entry.verdict].hint}`}
                       >
                         <Chip.Label>{VERDICT[entry.verdict].label}</Chip.Label>
                       </Chip>
-                      <code className="text-muted font-mono text-xs">{entry.verdict}</code>
+                      <code className="text-muted font-mono text-[11px] wrap-anywhere">{entry.verdict}</code>
                       {/* `note` 一定要显示：被拒的那几条全靠它传递信息 */}
-                      {entry.note !== undefined && <p className="text-sm leading-relaxed">{entry.note}</p>}
+                      {entry.note !== undefined && <p className="text-xs leading-relaxed wrap-anywhere">{entry.note}</p>}
                     </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="px-3 align-top">
                     <div className="flex min-w-0 flex-col gap-0.5">
                       {entry.shapeKey === undefined ? (
                         <span className="text-muted text-xs">还没算</span>
                       ) : (
-                        <code className="font-mono text-xs">{entry.shapeKey}</code>
+                        <code className="font-mono text-xs wrap-anywhere">{entry.shapeKey}</code>
                       )}
                       {/* **「没有 sampleHash」不是缺失**，而且是两件不同的正常事：被拒的那几条压根没生成样本
                           （校验器连「被拒却带着 sampleHash」都要把那个字段丢掉，`requests.ts:276-279`）；
@@ -464,8 +506,8 @@ export const RequestCollectionTable = ({ requests, endpointLabel, onRemove, onLo
                       <SameShapeNote group={groupOf.get(entry.paramsHash)} hash={entry.paramsHash} />
                     </div>
                   </TableCell>
-                  <TableCell>
-                    <div className="flex min-w-0 flex-wrap items-start gap-1.5">
+                  <TableCell className="px-3 align-top">
+                    <div className="flex min-w-0 items-start gap-1.5">
                       {/* 「载入」在「删除」**前面**：它是这张表上唯一的正向动作，也是这份集合
                           之所以值得存在的那件事（照着 `params` 把请求重放一遍）。
                           `aria-label` 整句包着可见文案（同 {@link RemoveButton}）—— 一屏几行
@@ -473,11 +515,13 @@ export const RequestCollectionTable = ({ requests, endpointLabel, onRemove, onLo
                           **被拒的那几条一样能载入**：那正是「重试一次看现在还拒不拒」要的东西 */}
                       {onLoad !== undefined && (
                         <Button
+                          className={`shrink-0 px-2 whitespace-nowrap ${ACTION_CONTENT}`}
                           size="sm"
                           variant="secondary"
                           aria-label={`把 ${nameOf.get(entry.paramsHash)} 这一组参数填进参数表单`}
                           onPress={() => onLoad(entry)}
                         >
+                          <ArrowDownToLine size={14} aria-hidden="true" />
                           载入
                         </Button>
                       )}
@@ -537,7 +581,10 @@ export const RequestTable = ({ platform, endpoint, revision = 0, onLoad, onChang
   return (
     <section className={PANE_INNER}>
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-sm font-semibold">请求集合</h2>
+        <h2 className="flex shrink-0 items-center gap-1.5 text-sm font-semibold">
+          <Folders size={15} className="text-muted" aria-hidden="true" />
+          请求集合
+        </h2>
         {collection !== undefined && (
           <Chip size="sm" variant="soft">
             <Chip.Label className="tabular-nums">{collection.requests.length} 组</Chip.Label>
@@ -545,15 +592,20 @@ export const RequestTable = ({ platform, endpoint, revision = 0, onLoad, onChang
         )}
         {/* 路径要说出来。契约那句「没写成时也回」的全部理由就是「人要知道说的是哪个文件」
             （`shared/contract.ts:258`）—— 而这个文件是人会直接手改的那一种 */}
-        {list.data !== undefined && <code className="text-muted min-w-0 truncate font-mono text-xs">{list.data.path}</code>}
+        {list.data !== undefined && (
+          <code className="text-muted min-w-0 flex-1 truncate font-mono text-xs" title={list.data.path}>
+            {list.data.path}
+          </code>
+        )}
         <Button
-          className="ml-auto"
+          className={`ml-auto shrink-0 ${ACTION_CONTENT}`}
           size="sm"
           variant="tertiary"
           aria-label="重新读一遍这个端点的请求集合"
           isPending={list.loading}
           onPress={() => list.refresh()}
         >
+          <RotateCw size={14} aria-hidden="true" />
           重新读
         </Button>
       </div>
@@ -666,26 +718,26 @@ export const CollectionDrawer = ({ platform, endpoint, count, revision = 0, onLo
       {/* **与 `RequestPane.tsx` 里那颗 fallback 逐字相同的一颗按钮。** 为什么抄一份而不是
           import：从那边 export 会让 `RequestPane → lazy(RequestTable) → RequestPane` 成环，
           而 `pnpm deps:check` 只拦循环依赖这一件事 */}
-      <Button className="ml-auto shrink-0" size="sm" variant="tertiary">
+      <Button className={`ml-auto shrink-0 max-[399px]:px-1.5 ${ACTION_CONTENT}`} size="sm" variant="tertiary">
+        <Folders size={14} aria-hidden="true" />
         集合
         {count > 0 && (
-          <Chip size="sm" variant="soft">
+          <Chip size="sm" variant="soft" className="max-[500px]:hidden">
             <Chip.Label className="tabular-nums">{count}</Chip.Label>
           </Chip>
         )}
       </Button>
       <Drawer.Backdrop variant="blur">
         <Drawer.Content placement="right">
-          {/* `max-w-5xl` 而不是 `max-w-lg`（cookie 那个抽屉那一档）：这里装的是一张
-              最窄 52rem 的表，给它 64rem 才不用横向滚 */}
-          <Drawer.Dialog className="w-full max-w-5xl">
-            <Drawer.CloseTrigger />
+          {/* 58rem 的表在桌面铺开；窄窗口只让表格横向滚动，抽屉本体保持在视口内。 */}
+          <Drawer.Dialog className="w-full max-w-5xl p-4 sm:p-6">
+            <Drawer.CloseTrigger aria-label="关闭请求集合" />
             <Drawer.Header>
-              <Drawer.Heading>
+              <Drawer.Heading className="min-w-0 truncate pr-8">
                 {platform}/{endpoint} 的请求集合
               </Drawer.Heading>
             </Drawer.Header>
-            <Drawer.Body>
+            <Drawer.Body className="min-w-0 overflow-x-hidden scrollbar">
               <RequestTable
                 platform={platform}
                 endpoint={endpoint}

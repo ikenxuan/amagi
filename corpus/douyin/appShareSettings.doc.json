@@ -1,0 +1,8 @@
+{
+  "discriminantPath": false,
+  "paths": {
+    "": "匿名获取的 App 分享口令匹配规则。",
+    "command_patterns": "服务端下发的正则表达式；向 shareCarrierParse 传完整匹配片段，含实际匹配的分隔符。",
+    "status_code": "平台状态码；0 表示成功。"
+  }
+}

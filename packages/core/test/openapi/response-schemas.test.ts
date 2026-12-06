@@ -40,6 +40,16 @@ const endpoint = (name: string): ResponseSchema => {
 }
 
 describe('生成类型进入实际生成的响应 schema', () => {
+  it('匿名口令接口声明 schema、分享场景与分享规则', () => {
+    const carrier = property(endpoint('douyin_appShareCarrierParse'), 'data')
+    expect(property(carrier, 'schema').type).toBe('string')
+    expect(property(carrier, 'share_scene').type).toBe('string')
+    expect(property(property(carrier, 'share_user_info'), 'user_id').type).toBe('string')
+    const patterns = property(endpoint('douyin_appShareSettings'), 'command_patterns')
+    expect(patterns.type).toBe('array')
+    expect(resolveNode(patterns.items as ResponseSchema).type).toBe('string')
+  })
+
   it.each([
     'douyin_mixAweme',
     'douyin_musicAwemeList',

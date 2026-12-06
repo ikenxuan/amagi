@@ -23,6 +23,8 @@ import type {
   BilibiliVideoDanmakuResponse,
   BilibiliVideoInfoResponse,
   BilibiliVideoStreamResponse,
+  DouyinAppShareCarrierParseResponse,
+  DouyinAppShareSettingsResponse,
   DouyinCommentRepliesResponse,
   DouyinCommentsResponse,
   DouyinDanmakuListResponse,
@@ -129,7 +131,9 @@ describe('bilibili：data 类型 = 端点声明的响应类型', () => {
 
 describe('douyin：data 类型 = 端点声明的响应类型', () => {
   type D = typeof douyinRegistry
-  it('26 个 Web 端点（24 个 App 端点另见 aweme.test-d.ts）', () => {
+  it('26 个历史端点与匿名分享接口（其余 App 端点另见 aweme.test-d.ts）', () => {
+    expectTypeOf<Data<D['appShareCarrierParse']>>().toEqualTypeOf<DouyinAppShareCarrierParseResponse>()
+    expectTypeOf<Data<D['appShareSettings']>>().toEqualTypeOf<DouyinAppShareSettingsResponse>()
     expectTypeOf<Data<D['commentReplies']>>().toEqualTypeOf<DouyinCommentRepliesResponse>()
     expectTypeOf<Data<D['comments']>>().toEqualTypeOf<DouyinCommentsResponse>()
     expectTypeOf<Data<D['danmakuList']>>().toEqualTypeOf<DouyinDanmakuListResponse>()

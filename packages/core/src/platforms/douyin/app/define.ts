@@ -11,3 +11,8 @@ export const defineAwemeEndpoint = <P extends zod.ZodType, D = unknown, Page = P
   def: EndpointDef<P, D, string, Page, Item> & ExclusiveShaping
 ): EndpointDef<P, D, string, Page, Item> =>
   defineEndpoint({ ...def, prepare: requireAppSigner, sign: signAppRequest, judge: def.judge ?? awemeJudge })
+
+/** 已实测支持匿名访问的 App 接口，不初始化设备或调用签名服务。 */
+export const defineAnonymousAwemeEndpoint = <P extends zod.ZodType, D = unknown, Page = PageOf<D>, Item = unknown>(
+  def: EndpointDef<P, D, string, Page, Item> & ExclusiveShaping
+): EndpointDef<P, D, string, Page, Item> => defineEndpoint({ ...def, sign: false, judge: def.judge ?? awemeJudge })

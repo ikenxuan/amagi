@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useMove } from 'react-aria/useMove'
 
 import { createDockMotion, DOCK_COLLAPSED_HEIGHT } from '../lib/dockMotion'
-import { WORKBENCH_PANEL, WORKBENCH_TABS, WORKBENCH_TAB_PANEL } from '../lib/workbenchStyles'
+import { ACTION_CONTENT, WORKBENCH_PANEL, WORKBENCH_TABS, WORKBENCH_TAB_CONTENT, WORKBENCH_TAB_PANEL } from '../lib/workbenchStyles'
+import { ResizableColumns } from './ResizableColumns'
 
 /** The request form stays mounted while the bottom dock resizes, closes, or changes views. */
 export function ResponseDock({
@@ -107,7 +108,7 @@ export function ResponseDock({
   }
   const controls = (
     <>
-      <span className="wb-dock-status min-w-0 truncate text-[11px] text-muted max-[959px]:ml-auto" role="status">
+      <span className="wb-dock-status min-w-0 truncate text-[11px] text-muted max-[959px]:ml-auto max-[399px]:sr-only" role="status">
         {responseKey ? '响应已就绪' : '等待请求'}
       </span>
       <span className="wb-dock-hint ml-auto min-w-0 truncate text-[11px] text-muted max-[959px]:hidden" aria-hidden="true">
@@ -116,7 +117,7 @@ export function ResponseDock({
       <Button
         size="sm"
         variant="tertiary"
-        className="wb-dock-toggle shrink-0 max-[959px]:ml-auto"
+        className={`wb-dock-toggle max-h-full shrink-0 max-[959px]:ml-auto ${ACTION_CONTENT}`}
         aria-label={expanded ? '收起响应面板' : '展开响应面板'}
         aria-expanded={expanded}
         aria-controls="response-dock-content"
@@ -175,7 +176,7 @@ export function ResponseDock({
               motion.current?.open()
             }}
           >
-            <Tabs.ListContainer className="wb-dock-tabbar h-10 min-w-0 shrink-0">
+            <Tabs.ListContainer className={`wb-dock-tabbar h-full min-h-0 min-w-0 shrink-0 ${WORKBENCH_TAB_CONTENT}`}>
               <Tabs.List aria-label="响应与样本">
                 <Tabs.Tab id="response" className="w-auto shrink-0 whitespace-nowrap">
                   响应
@@ -187,7 +188,9 @@ export function ResponseDock({
                 </Tabs.Tab>
               </Tabs.List>
             </Tabs.ListContainer>
-            <div className="wb-dock-actions flex min-w-0 items-center justify-end gap-2 border-b border-border pr-3">{controls}</div>
+            <div className="wb-dock-actions flex min-w-0 items-center justify-end gap-2 border-b border-border pr-3 max-[399px]:pr-2">
+              {controls}
+            </div>
             <div
               id="response-dock-content"
               className="wb-dock-content col-span-full row-start-2 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden [&[hidden]]:hidden"
@@ -204,18 +207,28 @@ export function ResponseDock({
           </Tabs>
         ) : (
           <>
-            <div className="wb-dock-header flex h-10 min-h-10 items-center gap-3 border-b border-border bg-surface px-3">
+            <div className="wb-dock-header flex h-[40px] min-h-[40px] items-center gap-3 border-b border-border bg-surface px-3">
               <h2 className="shrink-0 text-xs font-semibold">响应</h2>
               {controls}
             </div>
             <div
               id="response-dock-content"
-              className="wb-dock-content wb-results grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_clamp(300px,28vw,390px)] overflow-hidden max-[1100px]:grid-cols-[minmax(0,1fr)_300px] [&[hidden]]:hidden"
+              className="wb-dock-content wb-results flex min-h-0 min-w-0 flex-1 overflow-hidden [&[hidden]]:hidden"
               hidden={collapsed}
               inert={collapsed}
             >
-              <div className={`wb-response ${WORKBENCH_PANEL}`}>{response}</div>
-              <div className={`wb-inspector ${WORKBENCH_PANEL} border-l border-border`}>{inspector}</div>
+              <ResizableColumns
+                className="wb-response-columns flex-1"
+                side="right"
+                storageKey="amagi.console.inspector.width"
+                defaultWidth={350}
+                minimum={280}
+                maximum={640}
+                remaining={260}
+                separatorLabel="调整类型面板宽度"
+                left={<div className={`wb-response ${WORKBENCH_PANEL}`}>{response}</div>}
+                right={<div className={`wb-inspector ${WORKBENCH_PANEL}`}>{inspector}</div>}
+              />
             </div>
           </>
         )}

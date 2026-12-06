@@ -48,8 +48,8 @@ export const useUrlParam = (key: string): [string | undefined, (next: string | u
   return [value, update]
 }
 
-/** 逗号分隔的字符串集合，存在 URL 里（`?collapsed=douyin,kuaishou`） */
-export const useUrlSet = (key: string): [readonly string[], (item: string) => void] => {
+/** 逗号分隔的字符串集合，存在 URL 里；没有参数时集合为空。 */
+export const useUrlSet = (key: string): [readonly string[], (item: string) => void, (items: readonly string[]) => void] => {
   const [raw, setRaw] = useUrlParam(key)
   const items = raw === undefined ? [] : raw.split(',').filter((entry) => entry !== '')
 
@@ -62,7 +62,8 @@ export const useUrlSet = (key: string): [readonly string[], (item: string) => vo
     [key, setRaw]
   )
 
-  return [items, toggle]
+  const replace = useCallback((next: readonly string[]) => setRaw(next.length === 0 ? undefined : [...new Set(next)].join(',')), [setRaw])
+  return [items, toggle, replace]
 }
 
 /** 一个布尔开关，存在 URL 里。`off` 才写进 URL —— 默认开着的状态不该污染链接 */

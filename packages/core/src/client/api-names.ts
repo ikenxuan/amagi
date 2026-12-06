@@ -25,6 +25,7 @@ export const API_NAMES = {
   'douyin.appEmojiResourceMeta': 'emojiResource',
   'douyin.appDanmakuList': 'danmakuSegment',
   'douyin.appShortUrl': 'shortUrl',
+  'douyin.appShareCarrierParse': 'shareCarrierParse',
   'douyin.appShareSettings': 'shareSettings',
   'douyin.appFeed': 'feed',
   'douyin.parseWork': 'work',

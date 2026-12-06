@@ -91,7 +91,9 @@ describe('工作台审核区的空间与可操作性', () => {
     const footer = /<footer\b[\s\S]*?<\/footer>/.exec(html)?.[0]
     expect(footer).toBeDefined()
     expect(footer).toContain('保存并生成类型')
-    expect(footer).toContain('仅保存样本')
+    expect(footer).toContain('更多操作')
+    expect(footer?.match(/<button\b/g)).toHaveLength(2)
+    expect(footer).not.toContain('仅保存样本')
     expect(footer).not.toContain(diagnostic)
   })
 

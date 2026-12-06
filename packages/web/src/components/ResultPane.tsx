@@ -37,10 +37,12 @@
  */
 
 import { Button, Chip, Surface, Tabs, ToggleButton, ToggleButtonGroup } from '@heroui/react'
+import { FolderGit2 } from 'lucide-react'
 import { lazy, Suspense, useMemo } from 'react'
 
 import type { RecordOutcome } from '../lib/api'
 import { PANE, PANE_BODY, PANE_BODY_TIGHT, PANE_CODE, PANE_HEAD, PANE_TITLE } from '../lib/pane'
+import { ACTION_CONTENT, WORKBENCH_FOOTER, WORKBENCH_TAB_BAR } from '../lib/workbenchStyles'
 import { CodeBlock } from './CodeBlock'
 import type { RepoDrawerProps } from './RepoDrawer'
 import { DiffPanel, PayloadPanel, type PayloadView } from './Result'
@@ -100,7 +102,8 @@ const TITLE_ID = 'pane-result-title'
  * 两处必须同时干净 —— 只改真身的话，chunk 落地的那一帧会闪一下。
  */
 const RepoTriggerFallback = () => (
-  <Button className="ml-auto shrink-0" size="sm" variant="tertiary" isDisabled>
+  <Button className={`shrink-0 ${ACTION_CONTENT}`} size="sm" variant="tertiary" isDisabled>
+    <FolderGit2 size={14} aria-hidden="true" />
     仓库
   </Button>
 )
@@ -185,14 +188,14 @@ export const ResultPane = ({
         <Tabs
           defaultSelectedKey={defaultTab ?? 'response'}
           variant="secondary"
-          className="wb-response-tabs wb-tabs grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_64px] grid-rows-[42px_minmax(0,1fr)] gap-0 overflow-hidden"
+          className="wb-response-tabs wb-tabs grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_4.75rem] grid-rows-[2.75rem_minmax(0,1fr)] gap-0 overflow-hidden"
         >
           {/* `Tabs` 跨过标题行与正文两层：tab 条挂在标题行里，四个 panel 在下面各自滚的
               那一层 —— 两层不是同一个 DOM 容器，靠 `Tabs` 的 context 连着 */}
           <h2 className={`sr-only ${PANE_TITLE}`} id={TITLE_ID}>
             结果
           </h2>
-          <Tabs.ListContainer className="wb-tabbar col-start-1 row-start-1 h-[42px] min-h-[42px] min-w-0 shrink-0">
+          <Tabs.ListContainer className={`col-start-1 row-start-1 ${WORKBENCH_TAB_BAR}`}>
             <Tabs.List aria-label="结果面板">
               <Tabs.Tab id="response" className="w-auto shrink-0 whitespace-nowrap">
                 响应
@@ -206,7 +209,7 @@ export const ResultPane = ({
                 结构
                 <Tabs.Indicator />
               </Tabs.Tab>
-              <Tabs.Tab id="diff" className="w-auto shrink-0 whitespace-nowrap">
+              <Tabs.Tab id="diff" className="w-auto shrink-0 gap-1.5 whitespace-nowrap">
                 diff
                 {diff.length > 0 && (
                   <Chip size="sm" variant="soft">
@@ -286,7 +289,7 @@ export const ResultPane = ({
       )}
       {http !== undefined && (
         <footer
-          className="wb-response-status flex h-7 min-h-7 shrink-0 items-center gap-3 overflow-hidden border-t border-border px-3.5 font-mono text-[10px] whitespace-nowrap text-muted tabular-nums max-[500px]:gap-2 [&>span]:min-w-0 [&>span]:truncate"
+          className={`wb-response-status flex items-center gap-3 overflow-hidden px-3.5 font-mono text-[10px] whitespace-nowrap text-muted tabular-nums max-[500px]:gap-2 [&>span]:min-w-0 [&>span]:truncate ${workbench ? WORKBENCH_FOOTER : 'h-7 min-h-7 shrink-0'}`}
           title={`HTTP ${http.status} · ${http.durationMs} ms · ${sizeOf(http.bytes)}${http.sampleBytes !== undefined ? `（样本 ${sizeOf(http.sampleBytes)}）` : ''}`}
         >
           <span className="text-success">HTTP {http.status}</span>

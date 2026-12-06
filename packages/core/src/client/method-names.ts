@@ -40,6 +40,7 @@ export const METHOD_NAMES = {
   'douyin.appDanmakuList': 'appFetchDanmakuList',
   'douyin.appShortUrl': 'appFetchShortUrl',
   'douyin.appShareSettings': 'appFetchShareSettings',
+  'douyin.appShareCarrierParse': 'appFetchShareCarrierParse',
   'douyin.appFeed': 'appFetchFeed',
   // ─────────────── douyin：26 个 ───────────────
   'douyin.videoWork': 'fetchVideoWork',

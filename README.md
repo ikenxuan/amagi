@@ -53,6 +53,8 @@ const bv = tools.bilibili.avToBv(170001)
 
 抖音通过 `client.douyin.web/app` 选择端，其他平台直接调用业务方法。签名地址默认空，需要签名的 App 接口会返回明确的错误信封。表情资源 `app.emojiResource({ version_name? })` 可免签调用，版本决定下发的资源范围。登录会话在 `auth`，自定义请求在 `request`。
 
+分享口令也可匿名兑换：`app.shareSettings()` 获取官方匹配规则，`app.shareCarrierParse({ code_info })` 接收规则的完整匹配片段（含匹配到的分隔符），返回 `data.schema` 与分享场景。两条接口均无需签名服务或 Cookie；长文章的作品 ID 从 schema 的 `item_id` 查询参数读取并保持字符串。
+
 `douyin.app.appVersion` 统一控制 Android UA、注册资料、URL 公共参数和签名请求中的 `app_version`；省略时保留 `40.7.0`。所选版本需要签名服务支持，返回结果必须回显同一版本。多版本同时使用时，可分别设置 `sessionFile` 保存各自会话；免签表情资源仍通过 `version_name` 选择版本。
 
 ## 安装

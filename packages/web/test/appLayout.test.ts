@@ -225,7 +225,7 @@ describe('顶栏那条 `平台 / 端点` 是真的面包屑', () => {
 
   it('分隔符是装饰性的图形而不是文本里的斜杠', () => {
     expect(markup).toContain('<svg')
-    expect(markup).not.toContain('bilibili/videoInfo')
+    expect(markup.replace(/<[^>]*>/g, '')).toBe('bilibilivideoInfo')
   })
 })
 
