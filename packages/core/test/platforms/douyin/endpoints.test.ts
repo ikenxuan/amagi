@@ -997,10 +997,12 @@ describe('Argus 换参重试（retryOn + retryFresh，#188）', () => {
 })
 
 describe('路由唯一性（修 #47/#48/#54）', () => {
-  it('50 条路径互不重复', () => {
+  it('52 条路径互不重复', () => {
     const paths = routePathsOf(douyinRegistry)
-    expect(paths).toHaveLength(50)
-    expect(new Set(paths).size).toBe(50)
+    expect(paths).toHaveLength(52)
+    expect(new Set(paths).size).toBe(52)
+    expect(paths).toContain('/fetch_slides_info')
+    expect(paths).toContain('/app_fetch_web_cookie_work')
   })
 
   it('parseWork 保留原路径 /fetch_one_work，其余 4 个作品端点各占新路径', () => {

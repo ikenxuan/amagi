@@ -18,6 +18,31 @@ describe('工作台保存与生成', () => {
     )
     expect(missing).toEqual([])
   })
+
+  it('目录 metadata 保留公开注册键，并定位新增与历史特殊文件名', () => {
+    const platforms = buildEndpointList({ seeds: { version: 1, platforms: {} }, hasCookie: () => false, storedCount: () => 0 })
+    expect(platforms.flatMap((platform) => platform.endpoints)).toHaveLength(106)
+    const douyin = platforms.find((platform) => platform.platform === 'douyin')!
+    expect(douyin.endpoints).toHaveLength(52)
+    for (const [name, file] of [
+      ['videoWork', 'web/endpoints/videoWork.ts'],
+      ['appVideoWork', 'app/endpoints/videoWork.ts'],
+      ['guestMusicInfo', 'web/endpoints/guest/musicInfo.ts'],
+      ['appEmojiResourceMeta', 'app/endpoints/emojiResource.ts'],
+      ['emojiResourceMeta', 'app/endpoints/emojiResourceGuest.ts'],
+      ['appWebCookieWork', 'app/endpoints/cookieWork.ts'],
+      ['slidesInfo', 'web/endpoints/slidesInfo.ts']
+    ]) {
+      expect(douyin.endpoints.find((endpoint) => endpoint.name === name)).toMatchObject({
+        name,
+        source: `packages/core/src/platforms/douyin/${file}`,
+        computed: false
+      })
+    }
+    expect(douyin.endpoints.find((endpoint) => endpoint.name === 'appWebCookieWork')?.summary).toBe('Web Cookie App 作品详情')
+    expect(douyin.endpoints.find((endpoint) => endpoint.name === 'webCookieWork')).toBeUndefined()
+  })
+
   const receipt: StoreResult = {
     written: 'corpus/douyin/appComments/sample.json',
     requestsAppended: false,

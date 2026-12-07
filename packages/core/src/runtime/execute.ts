@@ -444,6 +444,7 @@ export const execute = async <TParams extends zod.ZodType, TData>(
       )
     }
     const params = parsed.data as zod.infer<TParams>
+    const preserveIdentity = typeof def.preserveIdentity === 'function' ? def.preserveIdentity(params) : def.preserveIdentity === true
 
     if (def.compute) {
       stage = 'compute'
@@ -464,7 +465,7 @@ export const execute = async <TParams extends zod.ZodType, TData>(
     // 最终生效的那份负责；Cookie 头在 send 时才从 ctx.cookie 现取，build 与
     // secsdk（uifid）也读它 —— 所以放在 prepare 之后、build 之前。实现侧吞异常
     // （审计永不为调用增加失败），这里不再包一层。
-    if (options.ensureCookie) {
+    if (!preserveIdentity && options.ensureCookie) {
       const upgraded = await options.ensureCookie(ctx.cookie, ctx.userAgent)
       if (upgraded !== undefined && upgraded !== ctx.cookie) ctx.cookie = upgraded
     }
@@ -494,7 +495,7 @@ export const execute = async <TParams extends zod.ZodType, TData>(
       refresh?: (progress: StageState) => Promise<RequestSpec>,
       progress: StageState = { stage: 'send' }
     ): Promise<PartOutcome> => {
-      const maxAttempts = (def.retryOn?.length ?? 0) > 0 ? DEFAULT_MAX_RETRIES + 1 : 1
+      const maxAttempts = !preserveIdentity && (def.retryOn?.length ?? 0) > 0 ? DEFAULT_MAX_RETRIES + 1 : 1
       let lastError: AmagiError | undefined
       let current = spec
       // 反爬解算已用掉的轮次。它不吃 retryOn 的额度，所以循环上限按「重试额度 +
@@ -525,7 +526,7 @@ export const execute = async <TParams extends zod.ZodType, TData>(
         replayingSolved = false
 
         progress.stage = stage = 'send'
-        const res = await ctx.send(attachCookie(current, ctx.cookie), sendReason)
+        const res = await ctx.send(attachCookie(preserveIdentity ? { ...current, noRetry: true } : current, ctx.cookie), sendReason)
 
         // 平台旁观者：只读、不影响判定（抖音在这里回收响应头里的 webid）。
         // 它自己吞异常，这里不再包一层 —— 抛出来就该被单一 catch 归因为 internal
@@ -554,7 +555,7 @@ export const execute = async <TParams extends zod.ZodType, TData>(
         // 重放**，不 sleep。要人手的形态（滑块）解算器恒返回 undefined，于是落到
         // 下面的 retryOn / 失败分支，信封原样交出去 —— 错不会被吞掉。
         // 解出的 cookie 与当刻相同时**不重放**：那说明没有任何进展，再发一次只会死循环
-        if (error.kind === 'risk' && options.solveChallenge && solveRounds < SOLVE_ROUNDS) {
+        if (!preserveIdentity && error.kind === 'risk' && options.solveChallenge && solveRounds < SOLVE_ROUNDS) {
           const solved = options.solveChallenge(
             decoded,
             { status: res.status, headers: res.headers },

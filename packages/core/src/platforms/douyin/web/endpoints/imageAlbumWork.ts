@@ -5,7 +5,7 @@ import type { DouyinImageAlbumWorkResponse } from '../../../../types/generated'
 import { createDouyinApiUrls } from '../api'
 import { DOUYIN_RISK_RETRY, defineDouyinEndpoint, type } from '../define'
 import { withDouyinReferer } from '../referer'
-import { douyinBogus } from '../sign/steps'
+import { normalizeWorkDetail, webMobileWorkDetailRequest, workDetailSign } from '../workDetailMode'
 
 /**
  * 图集作品详情（新路径 `/fetch_image_album_work`，避免与其他作品类型共用路由）。
@@ -20,15 +20,24 @@ export const imageAlbumWork = defineDouyinEndpoint({
     description: '已知是图集作品时用这条；形态不确定时先用 `parseWork` 自动识别。'
   },
   params: zod.object({
-    aweme_id: zod.string().min(1, { error: '作品ID不能为空' }).describe('作品 ID')
+    aweme_id: zod.string().min(1, { error: '作品ID不能为空' }).describe('作品 ID'),
+    request_mode: zod
+      .enum(['web', 'web-mobile'])
+      .optional()
+      .describe('默认 web；web-mobile 使用完整移动浏览器请求组合，可增加贴字/发布地，但可能减少视频码率与音轨数据')
   }),
-  build: (p, ctx): RequestSpec => ({
-    method: 'GET',
-    url: createDouyinApiUrls(ctx.userAgent).getWorkDetail(p),
-    headers: withDouyinReferer(ctx, { kind: 'video', awemeId: p.aweme_id })
-  }),
-  sign: douyinBogus(184),
+  build: (p, ctx): RequestSpec =>
+    p.request_mode === 'web-mobile'
+      ? webMobileWorkDetailRequest(p.aweme_id, ctx.cookie)
+      : {
+          method: 'GET',
+          url: createDouyinApiUrls(ctx.userAgent).getWorkDetail(p),
+          headers: withDouyinReferer(ctx, { kind: 'video', awemeId: p.aweme_id })
+        },
+  preserveIdentity: (params) => params.request_mode === 'web-mobile',
+  sign: workDetailSign,
   retryOn: DOUYIN_RISK_RETRY,
   retryFresh: true,
+  normalize: (decoded, params) => normalizeWorkDetail<DouyinImageAlbumWorkResponse>(decoded, params),
   response: type<DouyinImageAlbumWorkResponse>()
 })

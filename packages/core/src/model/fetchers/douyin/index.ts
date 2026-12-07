@@ -97,7 +97,8 @@ export const createBoundDouyinFetcher = (
 /** 将同一平台注册表按 Web 与 App 协议分组，方法本身仍由各自的 registry 派生。 */
 export const createDouyinFetcher = (webCtx: ClientCtx, appCtx: ClientCtx): BoundDouyinFetcher => ({
   ...createFetcherFromRegistry('douyin', douyinWebRegistry, webCtx),
-  ...createFetcherFromRegistry('douyin', douyinGuestAppRegistry, appCtx),
+  ...createFetcherFromRegistry('douyin', { emojiResourceMeta: douyinGuestAppRegistry.emojiResourceMeta }, appCtx),
+  ...createFetcherFromRegistry('douyin', { appWebCookieWork: douyinGuestAppRegistry.appWebCookieWork }, webCtx),
   aweme: createFetcherFromRegistry('douyin', awemeRegistry, appCtx)
 })
 

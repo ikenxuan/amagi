@@ -84,7 +84,9 @@ describe('fetcher 方法命名约定', () => {
   const ALLOWED_PREFIXES = ['fetch', 'search', 'parse', 'request', 'check', 'send', 'validate', 'convert']
 
   it.each(PLATFORMS)('%s 的方法名前缀落在约定集合内', (_name, fetcher) => {
-    const violations = Object.keys(fetcher as object).filter((k) => k !== 'aweme' && !ALLOWED_PREFIXES.some((p) => k.startsWith(p)))
+    const violations = Object.keys(fetcher as object).filter(
+      (k) => k !== 'aweme' && !(_name === 'douyin' && k === 'appFetchWebCookieWork') && !ALLOWED_PREFIXES.some((p) => k.startsWith(p))
+    )
     expect(violations).toEqual([])
   })
 })

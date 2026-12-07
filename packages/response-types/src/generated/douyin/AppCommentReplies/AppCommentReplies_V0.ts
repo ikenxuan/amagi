@@ -31,7 +31,7 @@ type Comment = {
   create_time: number
   decorated_emoji_info: null
   digg_count: number
-  image_list: null
+  image_list: ReplyCommentImage[] | null
   ip_label: string
   is_author_digged: boolean
   is_folded: boolean
@@ -138,4 +138,21 @@ type Extra = {
 type LogPb = {
   impr_id: string
   [property: string]: any
+}
+
+// 证据补充：二级 CID 7714564170880107283 的两张图片（非 corpus 样本）。
+// 普通 Web 二级可返回 thumb_url；移动/App 可缺 thumb_url、download_url。
+type ReplyCommentImage = {
+  crop_url: ReplyCommentImageResource
+  download_url?: ReplyCommentImageResource
+  medium_url: ReplyCommentImageResource
+  origin_url: ReplyCommentImageResource
+  thumb_url?: ReplyCommentImageResource
+}
+
+type ReplyCommentImageResource = {
+  height: number
+  uri: string
+  url_list: string[]
+  width: number
 }

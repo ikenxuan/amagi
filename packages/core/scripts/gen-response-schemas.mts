@@ -169,9 +169,15 @@ const endpointSourcePath = (platform: Platform, endpoint: string): string => {
     const name = endpoint.slice('guest'.length)
     return join(base, 'web', 'endpoints', 'guest', `${name[0]!.toLowerCase()}${name.slice(1)}.ts`)
   }
-  // 两个 App 资源接口的键名与文件名并非只差前缀：新版签名版、旧版免签版各占一个
+  // 这些 App 合同的注册键与内部文件名不只相差 app 前缀；WebCookie 保留公开凭据语义。
   const appFile =
-    endpoint === 'appEmojiResourceMeta' ? 'emojiResource' : endpoint === 'emojiResourceMeta' ? 'emojiResourceGuest' : undefined
+    endpoint === 'appEmojiResourceMeta'
+      ? 'emojiResource'
+      : endpoint === 'emojiResourceMeta'
+        ? 'emojiResourceGuest'
+        : endpoint === 'appWebCookieWork'
+          ? 'cookieWork'
+          : undefined
   if (appFile) return join(base, 'app', 'endpoints', `${appFile}.ts`)
   const name = endpoint.startsWith('app') ? `${endpoint[3]!.toLowerCase()}${endpoint.slice(4)}` : endpoint
   return join(base, 'app', 'endpoints', `${name}.ts`)

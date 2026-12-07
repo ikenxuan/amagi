@@ -73,7 +73,8 @@ const GUEST_WEB_FILES: Record<string, string> = {
 /** 抖音 App 资源端点：注册表键 → `app/endpoints/` 下不带 app 前缀的文件名 */
 const APP_RESOURCE_FILES: Record<string, string> = {
   appEmojiResourceMeta: 'emojiResource',
-  emojiResourceMeta: 'emojiResourceGuest'
+  emojiResourceMeta: 'emojiResourceGuest',
+  appWebCookieWork: 'cookieWork'
 }
 
 /** 端点注册表键 → 端点声明文件。抖音按 web / app / guest 分目录，其余平台仍平铺。 */
@@ -101,7 +102,7 @@ const allEndpoints = Object.entries(REGISTRIES).flatMap(([platform, registry]) =
 
 describe('端点声明的响应类型与生成树一致', () => {
   it('端点列表与白名单都不空（防这条测试自己被改瞎）', () => {
-    expect(allEndpoints).toHaveLength(104)
+    expect(allEndpoints).toHaveLength(106)
     expect(COMPUTE_ENDPOINTS).toHaveLength(2)
   })
 

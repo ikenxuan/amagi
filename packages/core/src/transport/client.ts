@@ -256,7 +256,7 @@ export class HttpClient {
           attempt,
           errno: cause.response ? undefined : cause.code,
           status: cause.response?.status,
-          policy: this.options.retry
+          policy: spec.noRetry ? { maxRetries: 0 } : this.options.retry
         })
 
         if (!decision.retry) {

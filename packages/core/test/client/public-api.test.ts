@@ -13,8 +13,12 @@ describe('包根公开 API', () => {
     expect(typeof client.bilibili.videoInfo).toBe('function')
     expect(typeof client.kuaishou.work).toBe('function')
     expect(typeof client.xiaohongshu.note).toBe('function')
+    expect(typeof client.douyin.app.webCookieWork).toBe('function')
+    expect(client.douyin.web).not.toHaveProperty('webCookieWork')
     for (const api of [client.douyin.web, client.douyin.app, client.bilibili, client.kuaishou, client.xiaohongshu]) {
-      expect(Object.keys(api).filter((key) => /^(fetch|app|web)[A-Z]/.test(key))).toEqual([])
+      // webCookie 指凭据来源，不是把 Web 通道或旧 fetcher 挂入 App。
+      const prefixed = Object.keys(api).filter((key) => /^(fetch|app|web)[A-Z]/.test(key))
+      expect(prefixed).toEqual(api === client.douyin.app ? ['webCookieWork'] : [])
       expect(api).not.toHaveProperty('fetcher')
       expect(api).not.toHaveProperty('sign')
       expect(api).not.toHaveProperty('apiUrls')

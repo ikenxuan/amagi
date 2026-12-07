@@ -2,6 +2,7 @@ import type { Registry } from '../../../../contracts/endpoint'
 import { commandTrans } from './commandTrans'
 import { commentReplies } from './commentReplies'
 import { comments } from './comments'
+import { webCookieWork } from './cookieWork'
 import { danmakuList } from './danmakuList'
 import { emojiResource } from './emojiResource'
 import { guestEmojiResource } from './emojiResourceGuest'
@@ -57,8 +58,8 @@ export const awemeRegistry = {
   appFeed: feed,
   appDanmakuList: danmakuList
 } as const satisfies Registry
-/** 历史免签 Android 资源接口，与新版签名接口并列。 */
-export const douyinGuestAppRegistry = { emojiResourceMeta: guestEmojiResource } as const satisfies Registry
+/** 免原生签名端点，使用历史 Web 上下文；WebCookieWork 显式携带已有 Web 凭据。 */
+export const douyinGuestAppRegistry = { emojiResourceMeta: guestEmojiResource, appWebCookieWork: webCookieWork } as const satisfies Registry
 export const douyinAppRegistry = { ...awemeRegistry, ...douyinGuestAppRegistry } as const satisfies Registry
 
 export {
@@ -86,7 +87,8 @@ export {
   userProfile,
   userRecommendList,
   userVideoList,
-  videoWork
+  videoWork,
+  webCookieWork
 }
 
 /** 兼容别名：保留带 `app` 前缀的旧导出名，避免既有 import 断裂。 */

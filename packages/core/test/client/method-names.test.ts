@@ -34,13 +34,13 @@ const LIVE = {
 /** 「规则」映射：fetch + 端点短名首字母大写 */
 const regularNameOf = (endpoint: string): string => `fetch${endpoint[0].toUpperCase()}${endpoint.slice(1)}`
 
-describe('client/method-names - 104 个端点一一对应、无遗漏', () => {
-  it('映射表共 104 条', () => {
-    expect(Object.keys(METHOD_NAMES)).toHaveLength(104)
+describe('client/method-names - 106 个端点一一对应、无遗漏', () => {
+  it('映射表共 106 条', () => {
+    expect(Object.keys(METHOD_NAMES)).toHaveLength(106)
   })
 
   it.each([
-    ['douyin', 50],
+    ['douyin', 52],
     ['bilibili', 27],
     ['kuaishou', 14],
     ['xiaohongshu', 13]
@@ -122,16 +122,18 @@ describe('client/method-names - 16 个不规则映射', () => {
     expect(detected).toEqual(Object.keys(IRREGULAR).sort())
   })
 
-  it('其余 64 条都是规则映射', () => {
+  it('其余 65 条都是规则映射', () => {
     const regular = Object.entries(METHOD_NAMES).filter(([full, method]) => method === regularNameOf(full.slice(full.indexOf('.') + 1)))
-    expect(regular).toHaveLength(64)
+    expect(regular).toHaveLength(65)
   })
 
-  it('24 个 App 方法使用 app 前缀并挂在 aweme 命名空间', () => {
+  it('25 个 App 前缀方法中24个签名通道，WebCookieWork独立使用Web凭据', () => {
     const app = Object.entries(METHOD_NAMES).filter(([full]) => full.startsWith('douyin.app'))
-    expect(app).toHaveLength(24)
+    expect(app).toHaveLength(25)
     expect(app.every(([, method]) => method.startsWith('app'))).toBe(true)
-    expect(app.map(([, method]) => method).sort()).toEqual(Object.keys(douyinFetcher.aweme).sort())
+    const signed = app.filter(([full]) => full !== 'douyin.appWebCookieWork')
+    expect(signed.map(([, method]) => method).sort()).toEqual(Object.keys(douyinFetcher.aweme).sort())
+    expect(douyinFetcher.appFetchWebCookieWork).toBeTypeOf('function')
   })
 
   it('弹幕两个平台同短名同方法名（新增端点刻意避开不规则）', () => {

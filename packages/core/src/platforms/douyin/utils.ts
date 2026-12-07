@@ -16,6 +16,27 @@
  */
 
 import { douyinSign } from '../legacy/douyin/sign'
+export {
+  extractDouyinWorkId,
+  matchDouyinShareCommands,
+  parseDouyinArticleContent,
+  parseDouyinYydsCommand,
+  resolveDouyinShareInput
+} from './share-input'
+export type { DouyinArticleContentResult, DouyinShareCarrierParams, DouyinShareInputOptions, DouyinShareInputResult } from './share-input'
+export { resolveDouyinWork } from './resolve-work'
+export type {
+  DouyinWorkSource,
+  DouyinResolvedWork,
+  DouyinWorkRawResponse,
+  DouyinWorkResolution,
+  DouyinWorkResolutionStep,
+  DouyinWorkResolverOptions,
+  DouyinWorkResolverClient
+} from './resolve-work'
+import { extractDouyinTextStickers } from './work-stickers'
+export { extractDouyinTextStickers } from './work-stickers'
+export type { DouyinTextSticker, DouyinTextStickerOptions, DouyinStickerSource, DouyinStickerTextSource } from './work-stickers'
 import { normalizeDouyinCookie } from './web/cookie'
 import { resolveDouyinCredential } from './web/credential'
 import { configureDouyinGuestCache, mintDouyinGuestCookie } from './web/guest/credential'
@@ -72,11 +93,14 @@ type douyinUtilsModel = {
 
   /** 显式凭据工具；传入 cookie 与请求选项，不自动绑定客户端身份。 */
   credentials: typeof credentials
+  /** 仅从作品 JSON 提取文字贴纸，不下载媒体、不OCR。 */
+  extractTextStickers: typeof extractDouyinTextStickers
 }
 
 /** 抖音相关功能模块 (工具集) */
 export const douyinUtils: douyinUtilsModel = {
   sign: douyinSign,
   passport: douyinPassport,
-  credentials
+  credentials,
+  extractTextStickers: extractDouyinTextStickers
 }

@@ -11,6 +11,8 @@ import { type BarrelEntry, pascal, renderPlatformBarrel, renderRootBarrel } from
 import { assessCorpusAge, CORPUS_FORMAT, type CorpusSample, responseDirectionOf, shapeIndexOf } from './corpus'
 import { findDiscriminants, pickDiscriminant } from './discriminant'
 import type { DocSidecar } from './docs'
+import { supplementDouyinReplyImages } from './douyin-reply-images'
+import { supplementDouyinWorkFields } from './douyin-work-fields'
 import { emitDiscriminatedUnion } from './emit'
 import { generateTypes } from './generate'
 import { GENERATED_BANNER } from './options'
@@ -369,7 +371,12 @@ export const planCorpusTypes = (input: { endpoints: readonly CorpusEndpointInput
   for (const platform of platforms) out.files.set(`${platform}/index.ts`, renderPlatformBarrel(platform, out.barrels.get(platform)!))
   out.files.set('index.ts', renderRootBarrel(platforms))
 
-  // 路径排序：产物要跑 `--check` 逐字节比对，写盘顺序不能跟着目录遍历顺序变
-  const files = new Map([...out.files.entries()].sort(([left], [right]) => (left < right ? -1 : 1)))
+  // 路径排序：产物要跑 `--check` 逐字节比对，写盘顺序不能跟着目录遍历顺序变。
+  // 证据型补充在最终产物上应用，不伪造 corpus，也不改变成功/错误别名与其它端点。
+  const files = new Map(
+    [...out.files.entries()]
+      .sort(([left], [right]) => (left < right ? -1 : 1))
+      .map(([path, source]) => [path, supplementDouyinWorkFields(path, supplementDouyinReplyImages(path, source))])
+  )
   return { files, warnings: out.warnings, summary: out.summary }
 }

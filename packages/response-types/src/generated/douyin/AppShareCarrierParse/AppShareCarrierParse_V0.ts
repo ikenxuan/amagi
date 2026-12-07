@@ -13,7 +13,7 @@
 export type AppShareCarrierParse_V0 = {
   data: Data
   extra: Extra
-  /** 平台状态码；0 表示成功，缺少 schema 的空结果由 SDK 返回 EMPTY_RESPONSE。 */
+  /** 平台状态码；SDK 排除风控及请求错误后，0 且 schema 缺省、null 或空串时返回 NOT_FOUND（当前载体未匹配）。 */
   status_code: number
   [property: string]: any
 }

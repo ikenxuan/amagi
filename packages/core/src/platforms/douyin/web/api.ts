@@ -5,6 +5,7 @@
  */
 import type { ParsedOf } from '../../../contracts/endpoint'
 import { browserOf, type BrowserIdentity } from '../../../contracts/ua'
+import { WEB_MOBILE_COMMENT_QUERY } from './commentMode'
 import { DOUYIN_PROCESS_FP } from './deviceFp'
 import type { commentReplies } from './endpoints/commentReplies'
 import type { comments } from './endpoints/comments'
@@ -23,6 +24,7 @@ import type { userProfile } from './endpoints/userProfile'
 import type { userVideoList } from './endpoints/userVideoList'
 import type { videoWork } from './endpoints/videoWork'
 import { WEB_SEARCH_VERSION_OVERRIDE, WEB_WORKDETAIL_VERSION_OVERRIDE, webQuery } from './params'
+import { webMobileWorkDetailRequest } from './workDetailMode'
 
 /** `parseWork` / `videoWork` 等作品类参数 */
 export interface WorkParams extends ParsedOf<typeof videoWork> {}
@@ -208,6 +210,7 @@ class DouyinAPI {
    * 都走这一条。
    */
   getWorkDetail(data: DouyinMethodOptionsWithoutMethodType['parseWork']): string {
+    if (data.request_mode === 'web-mobile') return webMobileWorkDetailRequest(data.aweme_id).url
     const baseUrl = 'https://www.douyin.com/aweme/v1/web/aweme/detail/'
     const params = webQuery(
       this.browser,
@@ -220,35 +223,46 @@ class DouyinAPI {
   /**
    * 获取评论数据
    *
-   * 不发 `insert_ids`：2026-10-05 抓包里浏览器的 `comment/list` 只有
-   * `aweme_id,cursor,count,item_type,whale_cut_token,cut_version,rcFT` 七个，
-   * 没有这一项。它原是「把指定评论置顶」用的，列表请求里恒为空串。
+   * 默认不发 `insert_ids`，保留普通浏览器列表形态；调用方显式传 CID 时才发送。
+   * `web-mobile` 是带移动浏览器 UA 的 Web URL 与参数组合，仍属于 Web 端点。
    */
   getComments(data: DouyinMethodOptionsWithoutMethodType['comments']): string {
     const baseUrl = 'https://www.douyin.com/aweme/v1/web/comment/list/'
-    const params = webQuery(this.browser, {
+    const business = {
       aweme_id: data.aweme_id,
       cursor: data.cursor ?? 0,
       count: data.number ?? 50,
       item_type: '0',
-      whale_cut_token: '',
-      cut_version: '1',
-      rcFT: ''
-    })
+      ...(data.insert_ids?.length ? { insert_ids: data.insert_ids.join(',') } : {})
+    }
+    const params =
+      data.request_mode === 'web-mobile'
+        ? { ...business, ...WEB_MOBILE_COMMENT_QUERY }
+        : webQuery(this.browser, { ...business, whale_cut_token: '', cut_version: '1', rcFT: '' })
     return `${baseUrl}?${buildQueryString(params)}`
   }
 
   /** 获取二级评论数据 */
   getCommentReplies(data: DouyinMethodOptionsWithoutMethodType['commentReplies']): string {
     const baseUrl = 'https://www.douyin.com/aweme/v1/web/comment/list/reply/'
-    const params = webQuery(this.browser, {
+    const business = {
       item_id: data.aweme_id,
       comment_id: data.comment_id,
-      cut_version: '1',
       cursor: data.cursor ?? 0,
       count: data.number,
       item_type: '0'
-    })
+    }
+    const params =
+      data.request_mode === 'web-mobile'
+        ? { ...business, ...WEB_MOBILE_COMMENT_QUERY }
+        : webQuery(this.browser, {
+            item_id: business.item_id,
+            comment_id: business.comment_id,
+            cut_version: '1',
+            cursor: business.cursor,
+            count: business.count,
+            item_type: '0'
+          })
     return `${baseUrl}?${buildQueryString(params)}`
   }
 

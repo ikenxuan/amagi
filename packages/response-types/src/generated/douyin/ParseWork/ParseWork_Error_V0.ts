@@ -4,7 +4,7 @@
 // 文件名里的 `_V<n>` 是**同一判别式取值下的形状序号，不是 API 版本号**：
 // 只有当同一判别式取值下仍然存在无法合并的形状差异时才 +1。
 //
-// 证据：1 份响应（amagi 6.6.0）。参数与说明在 corpus/douyin/parseWork.requests.json 里
+// 证据：1 份响应（amagi 7.0.0-beta.11）。参数与说明在 corpus/douyin/parseWork.requests.json 里
 //   aweme_id  视频被隐藏或删除
 
 export type ParseWork_Error_V0 = {

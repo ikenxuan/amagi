@@ -42,10 +42,12 @@ export const METHOD_NAMES = {
   'douyin.appShareSettings': 'appFetchShareSettings',
   'douyin.appShareCarrierParse': 'appFetchShareCarrierParse',
   'douyin.appFeed': 'appFetchFeed',
+  'douyin.appWebCookieWork': 'appFetchWebCookieWork',
   // ─────────────── douyin：26 个 ───────────────
   'douyin.videoWork': 'fetchVideoWork',
   'douyin.imageAlbumWork': 'fetchImageAlbumWork',
   'douyin.slidesWork': 'fetchSlidesWork',
+  'douyin.slidesInfo': 'fetchSlidesInfo',
   'douyin.textWork': 'fetchTextWork',
   /** ⚠️ 不规则：没有 `fetch` 前缀 */
   'douyin.parseWork': 'parseWork',

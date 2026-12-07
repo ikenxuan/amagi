@@ -324,6 +324,8 @@ export interface EndpointDef<TParams extends zod.ZodType, TData, TSign extends s
   doc?: EndpointDoc
   /** ② 发请求前的准备（可选）：换游客 cookie、取密钥等；返回的字段并入上下文 */
   prepare?: (ctx: EndpointCtx) => Promise<Partial<EndpointCtx>>
+  /** 显式完整请求保持调用者身份：不铸造 Cookie、不自动解挑战/重试。缺省保留平台策略。 */
+  preserveIdentity?: boolean | ((params: zod.infer<TParams>) => boolean)
   /** ③ 拼请求。返回数组 = 多个请求并发（分段并发 / 多请求聚合） */
   build?: (params: zod.infer<TParams>, ctx: EndpointCtx) => RequestSpec | RequestSpec[]
   /** ④ 签名（可选）：{@link SignStep} 清单（推荐，可直接列出要哪些反爬参数）/ 签名器名字 / `false`（不签）/ 一次性函数 */

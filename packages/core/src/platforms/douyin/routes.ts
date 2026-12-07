@@ -37,6 +37,6 @@ export const createDouyinRoutes = (
   const webCtx = makeClientCtx('douyin', cookie, requestConfig, 'routes-douyin')
   const appCtx = makeClientCtx('douyin', '', appRequestConfig, 'routes-douyin', { douyinApp })
   return createRoutes('douyin', douyinRegistry, webCtx, (def) =>
-    douyinChannelOf(def.name.slice('douyin.'.length)) === 'app' ? appCtx : webCtx
+    def.name === 'douyin.appWebCookieWork' ? webCtx : douyinChannelOf(def.name.slice('douyin.'.length)) === 'app' ? appCtx : webCtx
   )
 }

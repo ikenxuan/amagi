@@ -4,7 +4,7 @@
 // 文件名里的 `_V<n>` 是**同一判别式取值下的形状序号，不是 API 版本号**：
 // 只有当同一判别式取值下仍然存在无法合并的形状差异时才 +1。
 //
-// 证据：3 份响应（amagi 6.6.0）。参数与说明在 corpus/douyin/imageAlbumWork.requests.json 里
+// 证据：3 份响应（amagi 7.0.0-beta.11）。参数与说明在 corpus/douyin/imageAlbumWork.requests.json 里
 //   aweme_id  单live photo
 //   aweme_id  常见默认值2
 //   aweme_id  默认值
@@ -22,7 +22,7 @@ type AwemeDetail = {
   authentication_token: string
   author: Author
   author_mask_tag: number
-  author_user_id: number
+  author_user_id: string | number
   aweme_acl?: AwemeAcl
   aweme_control: AwemeControl
   aweme_id: string
@@ -40,7 +40,7 @@ type AwemeDetail = {
   clip_paging?: ClipPaging
   collect_stat: number
   collection_corner_mark: number
-  comment_gid: number
+  comment_gid: string
   comment_list: null
   comment_permission_info: CommentPermissionInfo
   commerce_config_data: null
@@ -90,7 +90,7 @@ type AwemeDetail = {
   img_bitrate: unknown[] | null
   impression_data: ImpressionData
   incentive_item_type: number
-  interaction_stickers: null
+  interaction_stickers: WorkInteractionSticker[] | null
   is_24_story: number
   is_25_story: number
   is_ads: boolean
@@ -116,6 +116,7 @@ type AwemeDetail = {
   label_top_text: null
   libfinsert_task_id: string
   long_video: null
+  main_arch_common?: string
   mark_largely_following: boolean
   media_type: number
   music: Music
@@ -139,7 +140,6 @@ type AwemeDetail = {
   publish_plus_alienation: PublishPlusAlienation
   rate: number
   region: string
-  related_music_anchor: RelatedMusicAnchor
   relation_labels: null
   risk_infos: RiskInfos
   sec_item_id: string
@@ -156,7 +156,6 @@ type AwemeDetail = {
   social_tag_list: null
   statistics: Statistics
   status: Status
-  suggest_words?: SuggestWords
   text_extra: TextExtra[]
   trends_event_track: string
   uniqid_position: null
@@ -173,6 +172,8 @@ type AwemeDetail = {
   vtag_search: VtagSearch
   xigua_base_info: XiguaBaseInfo
   [property: string]: any
+  ip_attribution?: string
+  city?: string
 }
 
 type Author = {
@@ -357,9 +358,9 @@ type FeedCommentConfig = {
 }
 
 type FollowShootClipInfo = {
-  clip_from_platform?: number
-  clip_video_all?: number
-  origin_clip_id?: number
+  clip_from_platform?: string
+  clip_video_all?: string
+  origin_clip_id?: string
   [property: string]: any
 }
 
@@ -410,6 +411,7 @@ type Image = {
   video?: Video
   width: number
   [property: string]: any
+  interaction_stickers?: WorkInteractionSticker[] | null
 }
 
 type Video = {
@@ -460,6 +462,7 @@ type PlayAddr = {
   file_cs: string
   file_hash: string
   height: number
+  res_enum: number
   uri: string
   url_key: string
   url_list: string[]
@@ -518,7 +521,7 @@ type Music = {
   end_time: number
   external_song_info: unknown[]
   extra: string
-  id: number
+  id: string
   id_str: string
   is_audio_url_with_cookie: boolean
   is_commerce_music: boolean
@@ -592,7 +595,7 @@ type SearchImpr = {
 type Song = {
   artists: null
   chorus: Chorus
-  id: number
+  id: string
   id_str: string
   title: string
   [property: string]: any
@@ -629,21 +632,6 @@ type SpecialInfo = {
 
 type PublishPlusAlienation = {
   alienation_type: number
-  [property: string]: any
-}
-
-type RelatedMusicAnchor = {
-  extra: string
-  image_url: ImageUrl
-  priority: number
-  schema_url: string
-  type: string
-  [property: string]: any
-}
-
-type ImageUrl = {
-  uri: string
-  url_list: string[]
   [property: string]: any
 }
 
@@ -705,27 +693,6 @@ type ReviewResult = {
   [property: string]: any
 }
 
-type SuggestWords = {
-  suggest_words: SuggestWord[]
-  [property: string]: any
-}
-
-type SuggestWord = {
-  extra_info: string
-  hint_text: string
-  icon_url: string
-  scene: string
-  words: Word[]
-  [property: string]: any
-}
-
-type Word = {
-  info: string
-  word: string
-  word_id: string
-  [property: string]: any
-}
-
 type TextExtra = {
   caption_end: number
   caption_start: number
@@ -749,7 +716,7 @@ type Video2 = {
   is_h265: number
   meta: string
   origin_cover: AvatarThumb
-  play_addr: PlayUrl
+  play_addr: PlayAddr2
   ratio: string
   width: number
   [property: string]: any
@@ -768,6 +735,15 @@ type BigThumb = {
   interval: number
   uri: string
   uris: unknown[]
+  [property: string]: any
+}
+
+type PlayAddr2 = {
+  height: number
+  uri: string
+  url_key?: string
+  url_list: string[]
+  width: number
   [property: string]: any
 }
 
@@ -858,4 +834,17 @@ type XiguaBaseInfo = {
 type LogPb = {
   impr_id: string
   [property: string]: any
+}
+
+// 作品/图片级贴字：仅JSON结构，不渲染、不下载媒体。
+type WorkInteractionSticker = {
+  image_index?: number
+  tag_interaction?: WorkStickerTag | null
+  track_info?: string
+  [property: string]: unknown
+}
+type WorkStickerTag = {
+  title?: string
+  custom_tag?: { name?: string } | null
+  [property: string]: unknown
 }

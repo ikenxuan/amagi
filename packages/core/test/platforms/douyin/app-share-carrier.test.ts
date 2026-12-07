@@ -1,6 +1,7 @@
 import { createClient } from 'amagi/client/createClient'
 import { createStaticAwemeFetcher } from 'amagi/model/fetchers/douyin/aweme'
 import { createDouyinRoutes } from 'amagi/platforms/douyin/routes'
+import { resolveDouyinShareInput } from 'amagi/platforms/douyin/share-input'
 import axios, { type AxiosAdapter } from 'axios'
 import express from 'express'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -166,10 +167,10 @@ describe('Douyin anonymous App share endpoints', () => {
     expect(result).toMatchObject({ success: false, error: { platform: { code: 100002 } } })
   })
 
-  it.each([{ share_user_info: { avatar: {} } }, { schema: '' }])('rejects status zero without a resolved schema: %j', async (data) => {
+  it.each([{ share_user_info: { avatar: {} } }, { schema: '' }, { schema: null }])('reports an unmatched carrier: %j', async (data) => {
     const adapter: AxiosAdapter = async (config) => ({ status: 200, statusText: 'OK', headers: {}, config, data: { status_code: 0, data } })
     const result = await createClient({ request: { adapter } }).douyin.app.shareCarrierParse({ code_info: codeInfo, carrier_type: 4 })
-    expect(result).toMatchObject({ success: false, error: { kind: 'parse', code: 'EMPTY_RESPONSE' } })
+    expect(result).toMatchObject({ success: false, error: { kind: 'not_found', code: 'NOT_FOUND', platform: { code: 0 } } })
   })
 
   it('exposes the anonymous parser on the static App fetcher', async () => {
@@ -191,5 +192,77 @@ describe('Douyin anonymous App share endpoints', () => {
     const response = await fetch(`${base}/api/douyin/app_fetch_share_carrier_parse?${query}`)
     expect(response.status).toBe(200)
     expect(await response.json()).toMatchObject({ success: true, data: carrierResponse })
+  })
+})
+
+describe('official command helper with real SDK callbacks', () => {
+  it('continues past unmatched SDK carriers without requiring debug mode', async () => {
+    const carriers: string[] = []
+    const adapter: AxiosAdapter = async (config) => {
+      const url = new URL(config.url!)
+      const carrier = url.searchParams.get('carrier_type')
+      if (carrier !== null) carriers.push(carrier)
+      const data =
+        carrier === null
+          ? { status_code: 0, command_patterns: [codeInfo] }
+          : carrier === '6'
+            ? carrierResponse
+            : { status_code: 0, data: carrier === '3' ? {} : { schema: carrier === '4' ? '' : null } }
+      return { status: 200, statusText: 'OK', headers: {}, config, data }
+    }
+    const app = createClient({ request: { adapter } }).douyin.app
+    const result = await resolveDouyinShareInput(codeInfo, {
+      shareSettings: () => app.shareSettings(),
+      shareCarrierParse: (params) => app.shareCarrierParse(params)
+    })
+    expect(result).toEqual({ id: '7580675484447558953', source: 'official_command', share_scene: 'long_article' })
+    expect(carriers).toEqual(['3', '4', '5', '6'])
+  })
+
+  it('returns null after checking every carrier when none matches', async () => {
+    const carriers: string[] = []
+    const adapter: AxiosAdapter = async (config) => {
+      carriers.push(new URL(config.url!).searchParams.get('carrier_type')!)
+      return { status: 200, statusText: 'OK', headers: {}, config, data: { status_code: 0, data: { schema: '' } } }
+    }
+    const app = createClient({ request: { adapter } }).douyin.app
+    expect(
+      await resolveDouyinShareInput(codeInfo, {
+        commandPatterns: [codeInfo],
+        shareCarrierParse: (params) => app.shareCarrierParse(params)
+      })
+    ).toBeNull()
+    expect(carriers).toEqual(['3', '4', '5', '6'])
+  })
+
+  it.each([
+    { status: 403, data: { status_code: 0, data: { schema: '' } } },
+    { status: 429, data: { status_code: 0, data: { schema: '' } } },
+    { status: 200, data: '' },
+    { status: 200, data: { data: { schema: '' } } },
+    { status: 200, data: { status_code: 100002, data: { schema: '' } } },
+    { status: 200, data: { status_code: 0, user: {}, data: { schema: '' } } },
+    { status: 200, data: { status_code: 0, filter_detail: { filter_reason: 'private_filter' }, data: { schema: '' } } },
+    { status: 200, data: { status_code: 0, search_nil_info: { search_nil_type: 'antispam_check' }, data: { schema: '' } } },
+    { status: 200, headers: { 'bdturing-verify': '1' }, data: { status_code: 0, data: { schema: '' } } },
+    { status: 200, data: { status_code: 0, data: { schema: '   ' } } },
+    { status: 200, data: { status_code: 0, data: { schema: 123 } } },
+    { status: 200, data: { status_code: 0, data: [] } },
+    { status: 200, data: { status_code: 0, data: 'invalid' } },
+    { status: 200, data: { status_code: 0, data: { schema: 'https://example.invalid/video/123' } } }
+  ])('stops SDK callbacks on failures or invalid schemas: %j', async (response) => {
+    const carriers: string[] = []
+    const adapter: AxiosAdapter = async (config) => {
+      carriers.push(new URL(config.url!).searchParams.get('carrier_type')!)
+      return { statusText: 'response', headers: {}, ...response, config }
+    }
+    const app = createClient({ request: { adapter } }).douyin.app
+    expect(
+      await resolveDouyinShareInput(`${codeInfo} second`, {
+        commandPatterns: [codeInfo, 'second'],
+        shareCarrierParse: (params) => app.shareCarrierParse(params)
+      })
+    ).toBeNull()
+    expect(carriers).toEqual(['3'])
   })
 })

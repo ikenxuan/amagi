@@ -39,8 +39,8 @@ export const schemaOf = (def: AnyEndpointDef): JsonSchemaLike => {
 }
 
 /**
- * 端点定义的源文件路径。按注册表的目录约定推出来，不去解析 AST ——
- * 61 个端点全部住在 `platforms/<平台>/endpoints/<端点名>.ts`。
+ * 端点定义的源文件路径。按平台、通道和内部目录约定推导；
+ * 抖音历史注册前缀与 App 资源/Web Cookie 端点使用显式文件名映射。
  */
 const sourceOf = (platform: Platform, endpoint: string): string => {
   const base = `packages/core/src/platforms/${platform}`
@@ -51,7 +51,9 @@ const sourceOf = (platform: Platform, endpoint: string): string => {
         ? 'emojiResourceGuest'
         : endpoint === 'appEmojiResourceMeta'
           ? 'emojiResource'
-          : endpoint.slice(3).replace(/^./, (char) => char.toLowerCase())
+          : endpoint === 'appWebCookieWork'
+            ? 'cookieWork'
+            : endpoint.slice(3).replace(/^./, (char) => char.toLowerCase())
     return `${base}/app/endpoints/${name}.ts`
   }
   if (endpoint.startsWith('guest')) return `${base}/web/endpoints/guest/${endpoint.slice(5).replace(/^./, (char) => char.toLowerCase())}.ts`

@@ -14,6 +14,7 @@ import { musicInfo } from './musicInfo'
 import { parseWork } from './parseWork'
 import { search } from './search'
 import { shortUrl } from './shortUrl'
+import { slidesInfo } from './slidesInfo'
 import { slidesWork } from './slidesWork'
 import { suggestWords } from './suggestWords'
 import { textWork } from './textWork'
@@ -41,6 +42,7 @@ export const douyinWebRegistry = {
   videoWork,
   imageAlbumWork,
   slidesWork,
+  slidesInfo,
   textWork,
   comments,
   commentReplies,
@@ -84,6 +86,7 @@ export {
   search,
   shortUrl,
   slidesWork,
+  slidesInfo,
   suggestWords,
   textWork,
   userFavoriteList,

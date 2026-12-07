@@ -4,7 +4,7 @@
 // 文件名里的 `_V<n>` 是**同一判别式取值下的形状序号，不是 API 版本号**：
 // 只有当同一判别式取值下仍然存在无法合并的形状差异时才 +1。
 //
-// 证据：1 份响应（amagi 6.6.0）。参数与说明在 corpus/douyin/textWork.requests.json 里
+// 证据：1 份响应（amagi 7.0.0-beta.11）。参数与说明在 corpus/douyin/textWork.requests.json 里
 //   aweme_id  变体0
 
 export type TextWork_V0 = {
@@ -37,7 +37,7 @@ type AwemeDetail = {
   chapter_list: null
   collect_stat: number
   collection_corner_mark: number
-  comment_gid: number
+  comment_gid: string
   comment_list: null
   comment_permission_info: CommentPermissionInfo
   commerce_config_data: null
@@ -80,11 +80,11 @@ type AwemeDetail = {
   image_crop_ctrl: number
   image_infos: null
   image_list: null
-  images: null
+  images: WorkImage[] | null
   img_bitrate: null
   impression_data: ImpressionData
   incentive_item_type: number
-  interaction_stickers: null
+  interaction_stickers: WorkInteractionSticker[] | null
   is_24_story: number
   is_25_story: number
   is_ads: boolean
@@ -164,6 +164,8 @@ type AwemeDetail = {
   visual_search_info: VisualSearchInfo
   xigua_base_info: XiguaBaseInfo
   [property: string]: any
+  ip_attribution?: string
+  city?: string
 }
 
 type ArticleInfo = {
@@ -171,12 +173,15 @@ type ArticleInfo = {
   article_id: string
   article_title: string
   article_type: number
+  business_id: string
+  client_data: string
   container_lynx_url: string
   detail_lynx_url: string
   fe_data: string
   has_more: boolean
   is_cartoon: number
   read_time: number
+  search_article_lynx_url: string
   [property: string]: any
 }
 
@@ -361,9 +366,9 @@ type FeedCommentConfig = {
 }
 
 type FollowShootClipInfo = {
-  clip_from_platform: number
-  clip_video_all: number
-  origin_clip_id: number
+  clip_from_platform: string
+  clip_video_all: string
+  origin_clip_id: string
   [property: string]: any
 }
 
@@ -433,7 +438,7 @@ type Music = {
   end_time: number
   external_song_info: unknown[]
   extra: string
-  id: number
+  id: string
   id_str: string
   is_audio_url_with_cookie: boolean
   is_commerce_music: boolean
@@ -524,7 +529,7 @@ type SearchImpr = {
 type Song = {
   artists: null
   chorus: Chorus
-  id: number
+  id: string
   id_str: string
   title: string
   [property: string]: any
@@ -750,4 +755,29 @@ type XiguaBaseInfo = {
 type LogPb = {
   impr_id: string
   [property: string]: any
+}
+
+// 作品/图片级贴字：仅JSON结构，不渲染、不下载媒体。
+type WorkInteractionSticker = {
+  image_index?: number
+  tag_interaction?: WorkStickerTag | null
+  track_info?: string
+  [property: string]: unknown
+}
+type WorkStickerTag = {
+  title?: string
+  custom_tag?: { name?: string } | null
+  [property: string]: unknown
+}
+
+// 图片日常的数组形态；仅资源地址，不把零时长顶层video当视频内容。
+type WorkImage = {
+  uri: string
+  url_list: string[]
+  width: number
+  height: number
+  download_url_list?: string[]
+  clip_type?: number
+  interaction_stickers?: WorkInteractionSticker[] | null
+  [property: string]: unknown
 }

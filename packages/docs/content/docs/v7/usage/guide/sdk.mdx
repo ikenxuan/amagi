@@ -73,6 +73,22 @@ const result = await client.douyin.web.work({ aweme_id: '7700469970560611833' },
 
 小红书的 `session.cookie` 与 `webSsk`、`b1` 等材料应来自同一会话。仅有 Cookie 时可使用 `xiaohongshu.cookie`。
 
+## 抖音 Web 移动浏览器请求
+
+作品详情（`work`、`videoWork`、`imageAlbumWork`、`slidesWork`、`textWork`）、评论与回复在原有方法中提供可选的 `request_mode: 'web-mobile'`，共用原来的 Web URL 与 HTTP 路由。该选项切换整套 query、Android Chrome 浏览器 UA、来源头及对应签名策略。单次请求配置里的 `headers['User-Agent']` 仅覆盖 UA，不会启用这套组合。
+
+移动组合的返回并非普通 Web 的字段超集。2026-12-06 的同作品、同游客凭据对照中，仅换 UA 没有增加图集贴字或发布地；完整移动组合增加了这些数据，但同一视频返回的码率版本和独立音轨更少，默认播放地址的分辨率也更低。因此默认仍使用普通 Web；需要贴字、发布地或移动组合返回的评论时再显式选择。评论列表应按 CID 比较，两种组合的排序和可见条目可能不同，移动组合也可能缺少 `thumb_url` 和部分用户认证字段。
+
+```ts twoslash
+import amagi from '@ikenxuan/amagi'
+
+const client = amagi()
+const work = await client.douyin.web.work({ aweme_id: '7700469970560611833', request_mode: 'web-mobile' })
+const comments = await client.douyin.web.comments({ aweme_id: '7700469970560611833', request_mode: 'web-mobile' })
+```
+
+`request_mode` 省略或设为 `'web'` 时使用普通 Web 请求。这两种 Web 组合均不调用 App 签名服务；完整移动详情在已测样本中免签，评论与回复仍生成本地 Web 签名。原生 App 接口单独使用 `client.douyin.app`，需要签名的调用按下节配置 `douyin.app.signerBaseUrl`。接口归属由实际请求的上游接口判断，手机浏览器 UA 仍属于 Web。
+
 ## 抖音 App 接口
 
 需要签名的 App 接口使用的签名服务站点地址配置在 `douyin.app.signerBaseUrl`，填写如 `http://192.168.1.76:8787` 的站点地址，默认空字符串。未配置时方法正常 resolve，返回 `success: false`、`error.code: 'APP_SIGNER_NOT_CONFIGURED'`，不发业务请求；HTTP 入口同样返回 HTTP 200 的错误信封。
@@ -113,7 +129,7 @@ if (result.success) {
 }
 ```
 
-`code_info` 不是整段分享文案，也不一定包含文案中两侧的全部重复符号。例如 `ǚǚfejhi0svxYb9➝➝` 按当前官方规则匹配得到的是 `ǚfejhi0svxYb9➝`。`carrier_type` 默认 `3`，调用方可按口令类型尝试 `4`、`5`、`6`；`source_from` 默认空字符串。响应保留上游的 `data.schema`、`share_scene` 和分享者资料；作品 ID 从 schema 的 `item_id` / `aweme_id` 等参数读取。即使平台返回 `status_code=0`，缺少 schema 时仍返回 `EMPTY_RESPONSE` 错误信封。
+`code_info` 不是整段分享文案，也不一定包含文案中两侧的全部重复符号。例如 `ǚǚfejhi0svxYb9➝➝` 按当前官方规则匹配得到的是 `ǚfejhi0svxYb9➝`。`carrier_type` 默认 `3`，调用方可按口令类型尝试 `4`、`5`、`6`；`source_from` 默认空字符串。响应保留上游的 `data.schema`、`share_scene` 和分享者资料；作品 ID 从 schema 的 `item_id` / `aweme_id` 等参数读取。平台返回 `status_code=0` 且 schema 缺省、为 `null` 或空串时，返回 `NOT_FOUND` 错误信封，表示当前载体未匹配。将 SDK 方法传给 `tools.douyin.resolveShareInput` 时，helper 会据此继续尝试后续载体；传输空响应、限流、风控及异常 schema 仍会终止解析。
 
 `shareSettings()` 返回的 `command_patterns` 也适用于 `client.douyin.app.commandTrans({ command })`。这个接口需要 App 签名及 Cookie，可返回更丰富的数据；`command` 应传正则第一捕获组提取的分享码（`match[1]`，不含外围分隔符），而 `shareCarrierParse` 的 `code_info` 使用完整匹配片段（`match[0]`）。`commandTrans` 返回解析后的 JSON 数据，超出安全整数范围的作品 ID 保留为字符串。
 
