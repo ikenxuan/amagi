@@ -2736,10 +2736,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           ]
         },
         "extra": {
-          "$ref": "#/components/schemas/douyin_slidesInfo.DouyinSlidesInfoData.Record%3Cstring%2Cunknown%3E"
+          "$ref": "#/components/schemas/douyin_slidesInfo.DouyinSlidesInfoData.Record_3c_string_2c_unknown_3e_"
         },
         "log_pb": {
-          "$ref": "#/components/schemas/douyin_slidesInfo.DouyinSlidesInfoData.Record%3Cstring%2Cunknown%3E"
+          "$ref": "#/components/schemas/douyin_slidesInfo.DouyinSlidesInfoData.Record_3c_string_2c_unknown_3e_"
         }
       },
       "required": [
@@ -112103,7 +112103,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       ],
       "additionalProperties": {}
     },
-    "douyin_slidesInfo.DouyinSlidesInfoData.Record<string,unknown>": {
+    "douyin_slidesInfo.DouyinSlidesInfoData.Record_3c_string_2c_unknown_3e_": {
       "type": "object",
       "additionalProperties": {}
     },

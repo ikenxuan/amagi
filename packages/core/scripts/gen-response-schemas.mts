@@ -204,7 +204,7 @@ const responseTypeOf = (endpointFile: string): string | null => {
  * - 跨端点：`EmojiList_V0` 这类几乎每个平台都有
  * - **同端点的多个叶子之间**：`DynamicTypeAV` / `DynamicTypeDraw` … 各自声明一份同名辅助类型
  *   （`Data` / `Item`）。只用 operationId 做前缀会让它们互相覆盖，所以前缀细到叶子。
- * 点号在 JSON Pointer 里不需要转义，只 `/` 和 `~` 需要。
+ * 泛型等类型名可能含 OpenAPI 组件名不允许的字符；定义键与引用统一编码，避免断链。
  * @param raw - 生成器对单个叶子类型的输出
  * @param prefix - `<operationId>.<叶子类型名>`
  * @param into - 共享的 definitions 容器（就地写入）
@@ -219,22 +219,28 @@ const flattenInto = (raw: ResponseSchema, prefix: string, into: ResponseSchemaMa
     definitions?: ResponseSchemaMap
     $schema?: string
   }
+  const componentKey = (name: string): string =>
+    `${prefix}.${name.replace(/[^A-Za-z0-9._-]/g, (character) => `_${character.charCodeAt(0).toString(16)}_`)}`
   const rewrite = (node: unknown): unknown => {
     if (Array.isArray(node)) return node.map(rewrite)
     if (node && typeof node === 'object') {
       const out: Record<string, unknown> = {}
       for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
-        out[k] =
-          k === '$ref' && typeof v === 'string' && v.startsWith('#/definitions/')
-            ? `#/components/schemas/${prefix}.${v.slice('#/definitions/'.length)}`
-            : rewrite(v)
+        if (k === '$ref' && typeof v === 'string' && v.startsWith('#/definitions/')) {
+          // 生成器在引用中对泛型名做 URI 编码，definitions 的键仍是原始类型名。
+          // 先还原 URI / JSON Pointer，再与定义键使用相同的 OpenAPI 命名规则。
+          const name = decodeURIComponent(v.slice('#/definitions/'.length)).replace(/~1/g, '/').replace(/~0/g, '~')
+          out[k] = `#/components/schemas/${componentKey(name)}`
+        } else {
+          out[k] = rewrite(v)
+        }
       }
       return out
     }
     return node
   }
   for (const [name, def] of Object.entries(definitions)) {
-    const key = `${prefix}.${name}`
+    const key = componentKey(name)
     const next = rewrite(def) as ResponseSchema
     // **撞名必须炸，不能覆盖**。2026-09-15 踩过：前缀只到 operationId 时，同一端点的
     // 多个叶子各有一份 `Data` / `Item`，后者静默盖掉前者 —— 引用全都解析得通、
