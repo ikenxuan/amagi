@@ -18,10 +18,11 @@ export const commandTrans = defineAwemeEndpoint({
   route: '/app_fetch_command_trans',
   doc: {
     summary: 'App 分享口令解析',
-    description: '传入分享规则第一捕获组提取的分享码，不包含外围分隔符；超出安全整数范围的 ID 保留为字符串。'
+    description:
+      '传入口令正文。输入原样发送，外围字符也不会被剥离或替换，是否接受由接口决定；外围字符规则可单独从 shareSettings 获取。超出安全整数范围的 ID 保留为字符串。'
   },
   params: zod.object({
-    command: zod.string().min(1).describe('分享口令解析器提取的分享码'),
+    command: zod.string().min(1).describe('口令正文；原样发送，不处理外围字符'),
     clipboard_timestamp: zod.coerce.number().optional().describe('剪贴板时间戳，毫秒；默认当前时间'),
     support_type: zod.string().optional().describe('分享类型；默认 16'),
     patterns: zod

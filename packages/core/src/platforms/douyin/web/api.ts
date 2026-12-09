@@ -84,17 +84,11 @@ export interface MixAwemeParams {
 /**
  * `commandTrans` 参数。
  *
- * 这是 App 端的分享口令解析接口，`command` 要的是口令里那段分享码
- * （如 `e4ZUoR0Gkb9`），不是整段带说明文字的口令。官方 App 实际传的是
- * 解析器输出的带装饰符形式（如 `ˇe4ZUoR0Gkb9Š`）；裸码在部分场景也可用，
- * 但建议与 App 保持一致。
- *
- * 分享码不是固定 11 位：官方 `SHARE_TOKEN_PATTERN` 是 `[0-9A-Za-z]{11,14}`，
- * 带盐的口令会在 11 位核心码前再带 0-3 位盐（如 13 位的 `BseYSMwDrlb9`）。
- * 服务端按**整段**分享码查表，所以盐必须一起传，不能只截后 11 位。
+ * 传入口令正文，不要传整段分享文案。本方法原样放入 `command`，不会剥离或替换外围字符；
+ * 需要识别外围字符时，可单独请求 App 的 `shareSettings` 获取 `command_patterns`。
  */
 export interface CommandTransParams {
-  /** 分享码（口令中的核心码，可带 0-3 位盐；不是整段口令文本） */
+  /** 口令正文；原样放入请求，不处理外围字符 */
   command: string
   /** 官方 `support_type`，默认 `16` */
   support_type?: string
@@ -348,9 +342,8 @@ class DouyinAPI {
    * （`version_code=400700`，不是清单里的 `manifest_version_code=400701`），
    * 并带 `x-tt-request-tag: t=0;n=0`。UA 版本必须与签名实现使用的版本一致。
    *
-   * `command` 传口令里的分享码（如 `e4ZUoR0Gkb9`），不是整段口令文本；
-   * 官方 App 实际传解析器输出的带装饰符形式（如 `ˇe4ZUoR0Gkb9Š`）。带盐
-   * 口令（如 `BseYSMwDrlb9`）的盐必须一起传，服务端按整段码查表。
+   * `command` 传入口令正文（如 `e4ZUoR0Gkb9`）。输入原样放入 URL，不处理外围字符；
+   * 可单独请求 App 的 `shareSettings` 获取 `command_patterns`，由调用方识别正文。
    *
    * 签名覆盖最终 URL：`clipboard_timestamp` 缺省取当前时间。**需要签名时显式
    * 传入，并且只调用本方法一次** —— 签名与发送都用返回的同一个字符串。

@@ -38,6 +38,7 @@ describe('Douyin App share command endpoints', () => {
   })
 
   it('fetches anonymous settings, signs command translation and preserves large work IDs', async () => {
+    const commandText = '  ︽︽PXegNo5oouy3c9※※  '
     const signingRequests: SigningRequest[] = []
     const appRequests: Array<{ url: string; responseType?: string; signature: unknown; turingVersion: unknown }> = []
     const rawCommandResponse = '{"status_code":0,"extra_info":{"object_id":9007199254740993}}'
@@ -89,7 +90,7 @@ describe('Douyin App share command endpoints', () => {
     if (settings.success) expect(settings.data).toEqual({ status_code: 0, command_patterns: ['test-rule'] })
 
     const command = await client.douyin.app.commandTrans({
-      command: 'AbCdEf12345',
+      command: commandText,
       clipboard_timestamp: 1763000000000,
       support_type: '16',
       patterns: ['email', 'datetime'],
@@ -123,15 +124,18 @@ describe('Douyin App share command endpoints', () => {
     }
 
     const commandUrl = new URL(appRequests[1].url)
-    expect(commandUrl.searchParams.get('command')).toBe('AbCdEf12345')
+    expect(commandUrl.searchParams.get('command')).toBe(commandText)
     expect(commandUrl.searchParams.get('clipboard_timestamp')).toBe('1763000000000')
     expect(commandUrl.searchParams.get('support_type')).toBe('16')
     expect(commandUrl.searchParams.get('patterns')).toBe('["email","datetime"]')
     expect(commandUrl.searchParams.get('start_from')).toBe('')
   })
 
-  it('judges command translation errors by the decoded platform status', async () => {
+  it('returns platform errors without cleaning the command or calling another endpoint', async () => {
+    const command = '  ︽︽PXegNo5oouy3c9※※  '
+    const urls: string[] = []
     const adapter: AxiosAdapter = async (config) => {
+      urls.push(config.url!)
       const request = config.url === signerEndpoint ? (JSON.parse(String(config.data)) as SigningRequest) : undefined
       const data = request
         ? { ok: true, signObject: { url: request.url, app_version: request.app_version, method: request.method, headers: request.headers } }
@@ -140,10 +144,12 @@ describe('Douyin App share command endpoints', () => {
     }
     const client = createClient({ douyin: { app: { signerBaseUrl, session: sessionSnapshot() } }, request: { adapter } })
 
-    await expect(client.douyin.app.commandTrans({ command: 'test' })).resolves.toMatchObject({
+    await expect(client.douyin.app.commandTrans({ command })).resolves.toMatchObject({
       success: false,
       error: { platform: { code: 123 } }
     })
+    expect(urls.map((url) => new URL(url).pathname)).toEqual(['/v1/app/sign', '/aweme/v2/platform/share/command/trans/'])
+    expect(new URL(urls[1]).searchParams.get('command')).toBe(command)
   })
 
   it('reports the signer HTTP status and does not forward its raw response or send the App request', async () => {

@@ -70,23 +70,26 @@ describe('Douyin anonymous App share endpoints', () => {
     expect(urls).toHaveLength(1)
   })
 
-  it('preserves explicit carrier type, source and query metacharacters', async () => {
+  it.each(['  ##a+b/c=_-##  ', '  ︽︽PXegNo5oouy3c9※※  ', '   '])('sends code_info unchanged: %j', async (codeInfo) => {
+    const urls: string[] = []
     const adapter: AxiosAdapter = async (config) => {
+      urls.push(config.url!)
       const url = new URL(config.url!)
       expect(Object.fromEntries(url.searchParams)).toEqual({
         aid: '1128',
         carrier_type: '5',
-        code_info: '##a+b/c=_-##',
+        code_info: codeInfo,
         source_from: 'clipboard&share=1'
       })
       return { status: 200, statusText: 'OK', headers: {}, config, data: carrierResponse }
     }
     const result = await createClient({ request: { adapter } }).douyin.app.shareCarrierParse({
-      code_info: '##a+b/c=_-##',
+      code_info: codeInfo,
       carrier_type: 5,
       source_from: 'clipboard&share=1'
     })
     expect(result.success).toBe(true)
+    expect(urls.map((url) => new URL(url).pathname)).toEqual(['/aweme/share/carrier/parse/'])
   })
 
   it.each(['settings', 'carrier'] as const)('isolates %s from shared Axios identity defaults', async (endpoint) => {
@@ -144,7 +147,7 @@ describe('Douyin anonymous App share endpoints', () => {
     }
   })
 
-  it.each([{ code_info: '' }, { code_info: '   ' }, { code_info: codeInfo, carrier_type: 0 }, { code_info: codeInfo, carrier_type: 3.5 }])(
+  it.each([{ code_info: '' }, { code_info: codeInfo, carrier_type: 0 }, { code_info: codeInfo, carrier_type: 3.5 }])(
     'rejects invalid parameters before sending: %j',
     async (params) => {
       const adapter: AxiosAdapter = async () => {
@@ -155,16 +158,24 @@ describe('Douyin anonymous App share endpoints', () => {
     }
   )
 
-  it('preserves platform errors in the failure envelope', async () => {
-    const adapter: AxiosAdapter = async (config) => ({
-      status: 200,
-      statusText: 'OK',
-      headers: {},
-      config,
-      data: { status_code: 100002, data: { message: 'code_info参数不合法' } }
-    })
+  it('returns platform errors without cleaning the input or calling another endpoint', async () => {
+    const codeInfo = '  ︽︽PXegNo5oouy3c9※※  '
+    const urls: string[] = []
+    const adapter: AxiosAdapter = async (config) => {
+      urls.push(config.url!)
+      return {
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+        data: { status_code: 100002, data: { message: 'code_info参数不合法' } }
+      }
+    }
     const result = await createClient({ request: { adapter } }).douyin.app.shareCarrierParse({ code_info: codeInfo })
     expect(result).toMatchObject({ success: false, error: { platform: { code: 100002 } } })
+    expect(urls).toHaveLength(1)
+    expect(new URL(urls[0]).pathname).toBe('/aweme/share/carrier/parse/')
+    expect(new URL(urls[0]).searchParams.get('code_info')).toBe(codeInfo)
   })
 
   it.each([{ share_user_info: { avatar: {} } }, { schema: '' }, { schema: null }])('reports an unmatched carrier: %j', async (data) => {

@@ -114,24 +114,32 @@ amagi 调用签名服务的接口只有两类：`POST /v1/app/tt-encrypt` 传入
 
 App 不继承 Web Cookie、浏览器头或附加 query；代理、超时与 adapter 等网络配置仍生效。
 
-分享口令可先使用 `client.douyin.app.shareSettings()` 获取上游的 `command_patterns`，再将正则的**完整匹配片段**（`match[0]`，含实际匹配的分隔符）传给 `client.douyin.app.shareCarrierParse({ code_info })`。这两条接口免签且不发送 Cookie，`amagi()` 即可调用；规则缓存、Java 正则到 JavaScript 的转换和文本匹配由调用方负责。
+传入口令正文即可。`shareCarrierParse` 和 `commandTrans` 都会原样发送参数；下游若带了外围字符，amagi 不会剥离或替换，是否接受由对应接口决定。需要识别外围字符时，可单独调用 `client.douyin.app.shareSettings()` 获取 `command_patterns`。直接调用任一接口都不会隐式请求另一个解析接口。
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
 
 const client = amagi()
-const settings = await client.douyin.app.shareSettings()
-const result = await client.douyin.app.shareCarrierParse({ code_info: 'ǚfejhi0svxYb9➝' })
+const result = await client.douyin.app.shareCarrierParse({ code_info: 'PXegNo5oouy3c9' })
 if (result.success) {
   const schema = new URL(result.data.data.schema)
-  const awemeId = schema.searchParams.get('item_id') // '7580675484447558953'，保持字符串
+  const awemeId = schema.searchParams.get('item_id') // 保持字符串，避免长 ID 精度丢失
   console.log(awemeId, result.data.data.share_scene) // long_article
 }
 ```
 
-`code_info` 不是整段分享文案，也不一定包含文案中两侧的全部重复符号。例如 `ǚǚfejhi0svxYb9➝➝` 按当前官方规则匹配得到的是 `ǚfejhi0svxYb9➝`。`carrier_type` 默认 `3`，调用方可按口令类型尝试 `4`、`5`、`6`；`source_from` 默认空字符串。响应保留上游的 `data.schema`、`share_scene` 和分享者资料；作品 ID 从 schema 的 `item_id` / `aweme_id` 等参数读取。平台返回 `status_code=0` 且 schema 缺省、为 `null` 或空串时，返回 `NOT_FOUND` 错误信封，表示当前载体未匹配。将 SDK 方法传给 `tools.douyin.resolveShareInput` 时，helper 会据此继续尝试后续载体；传输空响应、限流、风控及异常 schema 仍会终止解析。
+`carrier_type` 按分享码的载体选择，与目标作品是文章、图集还是视频无关。按抖音 40.7.0 客户端的调用逻辑：
 
-`shareSettings()` 返回的 `command_patterns` 也适用于 `client.douyin.app.commandTrans({ command })`。这个接口需要 App 签名及 Cookie，可返回更丰富的数据；`command` 应传正则第一捕获组提取的分享码（`match[1]`，不含外围分隔符），而 `shareCarrierParse` 的 `code_info` 使用完整匹配片段（`match[0]`）。`commandTrans` 返回解析后的 JSON 数据，超出安全整数范围的作品 ID 保留为字符串。
+| 值 | 载体含义 |
+| --- | --- |
+| `3`（默认） | 图片显式码，即普通二维码；客户端活动链接也使用此值 |
+| `4` | 图片隐式码，即图片中的隐藏水印 |
+| `5` | 视频显式码，即视频中的二维码 |
+| `6` | 视频隐式码，即视频中的隐藏码 |
+
+这些值描述码的来源；`code_info` 仍传对应的码正文。`source_from` 是请求入口标识，默认空字符串，客户端扫码入口使用 `scan`。响应保留上游的 `data.schema`、`share_scene` 和分享者资料；作品 ID 从 schema 的 `item_id` / `aweme_id` 等参数读取。平台返回 `status_code=0` 且 schema 缺省、为 `null` 或空串时，返回 `NOT_FOUND` 错误信封，表示当前载体未匹配。
+
+`shareCarrierParse` 免签且不需要 Cookie；`commandTrans` 需要 App 签名及会话。两者都只使用各自收到的参数，不会暗中请求对方。`commandTrans` 返回解析后的 JSON 数据，超出安全整数范围的作品 ID 保留为字符串。
 
 2026 年 11 月 20 日按新流程实际取得 `store-region`、`store-region-src`、`install_id`、`ttreq`、`ttwid`、`odin_tt`；Feed 和公开合集成功。11 月 22 日复测综合搜索时，官方 App 的成功请求带有 `bd-ticket-guard-*` 头；新注册的 SDK 身份即使重放完整业务表单仍收到 `verify_check`。这说明 Cookie 和业务参数不足以建立设备信任；amagi 不伪造 TicketGuard 证明，遇到验证时按错误返回。Cookie 完整性指保留实际响应，不是伪造一组固定 Cookie 键。
 

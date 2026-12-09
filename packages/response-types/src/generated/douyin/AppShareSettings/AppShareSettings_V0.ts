@@ -9,7 +9,7 @@
 
 /** 匿名获取的 App 分享口令匹配规则。 */
 export type AppShareSettings_V0 = {
-  /** 服务端下发的正则表达式；向 shareCarrierParse 传完整匹配片段，含实际匹配的分隔符。 */
+  /** 服务端下发的正则表达式；调用方可用它识别口令正文和外围字符，解析接口按原样接收调用方输入。 */
   command_patterns: string[]
   disabled_share_entries: null
   extra: Extra
