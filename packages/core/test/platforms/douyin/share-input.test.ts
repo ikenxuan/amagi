@@ -60,14 +60,13 @@ describe('official command patterns and injected carrier API', () => {
     expect(matchDouyinShareCommands('ǚǚfejhi0svxYb9➝➝', [officialRule])).toEqual(['ǚfejhi0svxYb9➝'])
   })
 
-  it('uses supplied settings and skips only successful carriers without a valid schema', async () => {
+  it('uses the explicitly selected carrier once with caller-supplied patterns', async () => {
     const requests: unknown[] = []
     const result = await resolveDouyinShareInput('复制打开抖音 ŠŠFUe1Jgd2VY3Zb9ŠŠ', {
-      shareSettings: async () => ({ success: true, data: { status_code: 0, command_patterns: [officialRule] } }),
+      commandPatterns: [officialRule],
+      carrierType: 5,
       shareCarrierParse: async (params) => {
         requests.push(params)
-        if (params.carrier_type === 3) return { success: true, data: { status_code: 0, data: { share_user_info: {} } } }
-        if (params.carrier_type === 4) return { success: true, data: { status_code: 0, data: { schema: '' } } }
         return {
           success: true,
           data: { status_code: 0, data: { schema: `aweme://article/detail?item_id=${workId}`, share_scene: 'long_article' } }
@@ -75,27 +74,24 @@ describe('official command patterns and injected carrier API', () => {
       }
     })
     expect(result).toEqual({ id: workId, source: 'official_command', share_scene: 'long_article' })
-    expect(requests).toEqual([
-      { code_info: codeInfo, carrier_type: 3, source_from: '' },
-      { code_info: codeInfo, carrier_type: 4, source_from: '' },
-      { code_info: codeInfo, carrier_type: 5, source_from: '' }
-    ])
+    expect(requests).toEqual([{ code_info: codeInfo, carrier_type: 5, source_from: '' }])
   })
 
-  it.each([3, 4, 5, 6] as const)('supports carrier %s with cached rules and raw app responses', async (carrier) => {
+  it.each([3, 4, 5, 6] as const)('sends only the selected carrier %s with cached rules and raw app responses', async (carrier) => {
     const attempted: number[] = []
     const result = await resolveDouyinShareInput('ŠŠFUe1Jgd2VY3Zb9ŠŠ', {
       commandPatterns: [officialRule],
+      carrierType: carrier,
       shareCarrierParse: async ({ carrier_type }) => {
         attempted.push(carrier_type)
         return {
           status_code: 0,
-          data: carrier_type === carrier ? { schema: `aweme://aweme/detail?aweme_id=${workId}` } : { share_user_info: { avatar: {} } }
+          data: { schema: `aweme://aweme/detail?aweme_id=${workId}` }
         }
       }
     })
     expect(result).toEqual({ id: workId, source: 'official_command' })
-    expect(attempted[attempted.length - 1]).toBe(carrier)
+    expect(attempted).toEqual([carrier])
   })
 
   it.each([
@@ -121,18 +117,19 @@ describe('official command patterns and injected carrier API', () => {
     expect(attempted).toEqual([3])
   })
 
-  it('stops on a later risk failure instead of trying the remaining carriers', async () => {
+  it('does not try another carrier after a risk failure', async () => {
     const attempted: number[] = []
     expect(
       await resolveDouyinShareInput(codeInfo, {
         commandPatterns: [officialRule],
+        carrierType: 6,
         shareCarrierParse: async ({ carrier_type }) => {
           attempted.push(carrier_type)
-          return carrier_type === 3 ? { status_code: 0, data: {} } : { status_code: 100002 }
+          return { status_code: 100002 }
         }
       })
     ).toBeNull()
-    expect(attempted).toEqual([3, 4])
+    expect(attempted).toEqual([6])
   })
 
   it('does not guess unrelated schema keys even from a successful response', async () => {
@@ -144,40 +141,30 @@ describe('official command patterns and injected carrier API', () => {
     ).toBeNull()
   })
 
-  it('does not call carriers after failed settings or look up explicitly empty cached rules', async () => {
+  it('does not call settings or carriers when patterns are not supplied or explicitly empty', async () => {
+    let carrierCalls = 0
     expect(
       await resolveDouyinShareInput(codeInfo, {
-        shareSettings: async () => ({ success: false, error: { status: 429 } }),
         shareCarrierParse: async () => {
-          throw new Error('failed settings must stop')
+          carrierCalls++
+          return { status_code: 0, data: { schema: `aweme://article/detail?item_id=${workId}` } }
         }
       })
     ).toBeNull()
     expect(
       await resolveDouyinShareInput(codeInfo, {
         commandPatterns: [],
-        shareSettings: async () => {
-          throw new Error('empty cached rules disable settings')
-        },
         shareCarrierParse: async () => {
-          throw new Error('empty rules disable carriers')
+          carrierCalls++
+          return { status_code: 0, data: { schema: `aweme://article/detail?item_id=${workId}` } }
         }
       })
     ).toBeNull()
+    expect(carrierCalls).toBe(0)
   })
 
-  it('propagates caller settings and carrier errors unchanged without retrying', async () => {
+  it('propagates carrier errors unchanged without retrying', async () => {
     const error = new Error('caller rejected transport')
-    await expect(
-      resolveDouyinShareInput(codeInfo, {
-        shareSettings: async () => {
-          throw error
-        },
-        shareCarrierParse: async () => {
-          throw new Error('settings failure must stop')
-        }
-      })
-    ).rejects.toBe(error)
     let calls = 0
     await expect(
       resolveDouyinShareInput(codeInfo, {
@@ -201,9 +188,6 @@ describe('YYDS Base64 JSON, not another upstream API', () => {
     expect(parseDouyinYydsCommand(text)).toBe(workId)
     expect(
       await resolveDouyinShareInput(text, {
-        shareSettings: async () => {
-          throw new Error('local YYDS must not load settings')
-        },
         shareCarrierParse: async () => {
           throw new Error('local YYDS must not exchange a carrier')
         }
@@ -268,9 +252,6 @@ describe('official HTTPS short links with a caller-owned single-hop transport', 
       resolveRedirect: async (url) => {
         requested.push(url)
         return requested.length === 1 ? '/next-2/' : `https://www.iesdouyin.com/share/video/${workId}/?share=1`
-      },
-      shareSettings: async () => {
-        throw new Error('valid short link must not load settings')
       },
       shareCarrierParse: async () => {
         throw new Error('valid short link must not exchange commands')
@@ -461,9 +442,6 @@ describe('short-link budgets, normalization and fail-closed transport', () => {
           calls++
           return location
         },
-        shareSettings: async () => {
-          throw new Error('failed short link must not load settings')
-        },
         shareCarrierParse: async () => {
           throw new Error('failed short link must not switch to a carrier')
         }
@@ -514,9 +492,6 @@ describe('short-link budgets, normalization and fail-closed transport', () => {
       expect(
         await resolveDouyinShareInput(`https://v.douyin.com/abc/ ${codeInfo}`, {
           commandPatterns: [officialRule],
-          shareSettings: async () => {
-            throw new Error('short links must not use settings')
-          },
           shareCarrierParse: async () => {
             throw new Error('short links must not use carriers')
           }

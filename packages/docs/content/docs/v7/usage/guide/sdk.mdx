@@ -128,16 +128,20 @@ if (result.success) {
 }
 ```
 
-`carrier_type` 按分享码的载体选择，与目标作品是文章、图集还是视频无关。按抖音 40.7.0 客户端的调用逻辑：
+`carrier_type` 属于载体码解析/扫码流程，不能当作普通剪贴板口令的类别。抖音 40.7.0 的 `GetCodeDataProcessStrategy` 将内部扫码结果类型映射为接口参数：
 
-| 值 | 载体含义 |
+| `carrier_type` | App 内部扫码结果类型 |
 | --- | --- |
-| `3`（默认） | 图片显式码，即普通二维码；客户端活动链接也使用此值 |
-| `4` | 图片隐式码，即图片中的隐藏水印 |
-| `5` | 视频显式码，即视频中的二维码 |
-| `6` | 视频隐式码，即视频中的隐藏码 |
+| `3`（默认） | 默认分支 |
+| `4` | `121` |
+| `5` | `120` |
+| `6` | `119` |
 
-这些值描述码的来源；`code_info` 仍传对应的码正文。`source_from` 是请求入口标识，默认空字符串，客户端扫码入口使用 `scan`。响应保留上游的 `data.schema`、`share_scene` 和分享者资料；作品 ID 从 schema 的 `item_id` / `aweme_id` 等参数读取。平台返回 `status_code=0` 且 schema 缺省、为 `null` 或空串时，返回 `NOT_FOUND` 错误信封，表示当前载体未匹配。
+APK 确认了这些内部值到接口参数的映射，但没有直接给 `119/120/121` 标注图片或视频等名称。先前把它们写成“图片/视频显式/隐式码”，是把扫码载体场景套到了剪贴板分享口令上，证据不足，现已更正。`/aweme/v2/platform/share/command/trans/` 才是 App 剪贴板口令解析接口，使用 `command`、`support_type`、`clipboard_timestamp`、`patterns` 和 `start_from`，没有 `carrier_type`。调用 `shareCarrierParse` 时，`code_info` 仍原样传入；不要仅因它是口令正文就猜测 `carrier_type`。
+
+`source_from` 是请求入口标识，默认空字符串，客户端扫码入口使用 `scan`。响应保留上游的 `data.schema`、`share_scene` 和分享者资料；作品 ID 从 schema 的 `item_id` / `aweme_id` 等参数读取。平台返回 `status_code=0` 且 schema 缺省、为 `null` 或空串时，返回 `NOT_FOUND` 错误信封。
+
+`resolveDouyinShareInput` 不会自动请求 `shareSettings`。解析口令时，调用方需提供已取得的 `commandPatterns`；可用 `carrierType` 选一个载体类型，省略时只请求默认值 `3`。它只尝试一个匹配正文和一个载体，失败后返回 `null`，不会改试其他载体或另一个解析接口。
 
 `shareCarrierParse` 免签且不需要 Cookie；`commandTrans` 需要 App 签名及会话。两者都只使用各自收到的参数，不会暗中请求对方。`commandTrans` 返回解析后的 JSON 数据，超出安全整数范围的作品 ID 保留为字符串。
 

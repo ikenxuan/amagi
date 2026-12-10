@@ -206,34 +206,32 @@ describe('Douyin anonymous App share endpoints', () => {
   })
 })
 
-describe('official command helper with real SDK callbacks', () => {
-  it('continues past unmatched SDK carriers without requiring debug mode', async () => {
+describe('share input helper with real SDK callbacks', () => {
+  it('uses only the caller-selected carrier and does not fetch settings implicitly', async () => {
     const carriers: string[] = []
     const adapter: AxiosAdapter = async (config) => {
       const url = new URL(config.url!)
       const carrier = url.searchParams.get('carrier_type')
       if (carrier !== null) carriers.push(carrier)
-      const data =
-        carrier === null
-          ? { status_code: 0, command_patterns: [codeInfo] }
-          : carrier === '6'
-            ? carrierResponse
-            : { status_code: 0, data: carrier === '3' ? {} : { schema: carrier === '4' ? '' : null } }
-      return { status: 200, statusText: 'OK', headers: {}, config, data }
+      expect(url.pathname).toBe('/aweme/share/carrier/parse/')
+      return { status: 200, statusText: 'OK', headers: {}, config, data: carrierResponse }
     }
     const app = createClient({ request: { adapter } }).douyin.app
     const result = await resolveDouyinShareInput(codeInfo, {
-      shareSettings: () => app.shareSettings(),
+      commandPatterns: [codeInfo],
+      carrierType: 6,
       shareCarrierParse: (params) => app.shareCarrierParse(params)
     })
     expect(result).toEqual({ id: '7580675484447558953', source: 'official_command', share_scene: 'long_article' })
-    expect(carriers).toEqual(['3', '4', '5', '6'])
+    expect(carriers).toEqual(['6'])
   })
 
-  it('returns null after checking every carrier when none matches', async () => {
+  it('returns null after the default carrier does not match without trying alternatives', async () => {
     const carriers: string[] = []
     const adapter: AxiosAdapter = async (config) => {
-      carriers.push(new URL(config.url!).searchParams.get('carrier_type')!)
+      const url = new URL(config.url!)
+      carriers.push(url.searchParams.get('carrier_type')!)
+      expect(url.pathname).toBe('/aweme/share/carrier/parse/')
       return { status: 200, statusText: 'OK', headers: {}, config, data: { status_code: 0, data: { schema: '' } } }
     }
     const app = createClient({ request: { adapter } }).douyin.app
@@ -243,7 +241,7 @@ describe('official command helper with real SDK callbacks', () => {
         shareCarrierParse: (params) => app.shareCarrierParse(params)
       })
     ).toBeNull()
-    expect(carriers).toEqual(['3', '4', '5', '6'])
+    expect(carriers).toEqual(['3'])
   })
 
   it.each([

@@ -22,11 +22,11 @@ export interface DouyinShareInputOptions {
   resolveRedirect?: (url: string) => Promise<string | null>
   /** Maximum single-hop callback calls, default 6; a non-negative safe integer, with 0 disabling redirects. */
   maxRedirects?: number
-  /** Cached official command_patterns; an explicit empty array disables settings lookup. */
+  /** Caller-supplied command_patterns; omitting them disables carrier parsing without fetching settings. */
   commandPatterns?: readonly string[]
-  /** Existing app.shareSettings callback, returning its SDK envelope or raw response. */
-  shareSettings?: () => Promise<unknown>
-  /** Existing app.shareCarrierParse callback, returning its SDK envelope or raw response; unmatched carriers continue. */
+  /** One selected carrier type; defaults to 3. The helper never probes other values. */
+  carrierType?: DouyinShareCarrierParams['carrier_type']
+  /** Existing app.shareCarrierParse callback; called once for the first matched code. */
   shareCarrierParse?: (params: DouyinShareCarrierParams) => Promise<unknown>
 }
 
@@ -40,23 +40,6 @@ const appData = (value: unknown): JsonObject | null => {
   // hide body-level captcha, risk or content filtering. Callbacks have no HTTP metadata;
   // status 200 is neutral input for the local body judge, not an observed network status.
   return raw?.status_code === 0 && awemeJudge(raw, { status: 200 }).ok ? raw : null
-}
-
-/** Only the carrier endpoint's explicit business no-match may advance a failed SDK callback. */
-const unmatchedCarrier = (value: unknown): boolean => {
-  const result = objectOf(value)
-  const error = objectOf(result?.error)
-  const status = objectOf(error?.http)?.status
-  return (
-    result?.success === false &&
-    objectOf(result.meta)?.endpoint === 'douyin.appShareCarrierParse' &&
-    error?.kind === 'not_found' &&
-    error.code === 'NOT_FOUND' &&
-    objectOf(error.platform)?.code === 0 &&
-    typeof status === 'number' &&
-    status >= 200 &&
-    status < 300
-  )
 }
 
 const workHosts = new Set(['douyin.com', 'www.douyin.com', 'iesdouyin.com', 'www.iesdouyin.com'])
@@ -222,33 +205,24 @@ export const resolveDouyinShareInput = async (
   const shortLink = urls.find(officialShortLink)
   if (shortLink) return resolveShortLink(shortLink, options)
   if (!text || !options.shareCarrierParse) return null
-  let patterns = options.commandPatterns
-  if (patterns === undefined && options.shareSettings) {
-    const settings = appData(await options.shareSettings())
-    if (!settings) return null
-    patterns = Array.isArray(settings.command_patterns)
-      ? settings.command_patterns.filter((value): value is string => typeof value === 'string')
-      : []
+  const code_info = matchDouyinShareCommands(text, options.commandPatterns ?? [])[0]
+  if (!code_info) return null
+  const result = await options.shareCarrierParse({
+    code_info,
+    carrier_type: options.carrierType ?? 3,
+    source_from: ''
+  })
+  const raw = appData(result)
+  if (!raw) return null
+  const data = objectOf(raw.data)
+  if (raw.data != null && !data) return null
+  const schema = data?.schema
+  if (typeof schema !== 'string' || !schema.trim()) return null
+  const resolvedId = extractDouyinWorkId(schema)
+  if (!resolvedId) return null
+  return {
+    id: resolvedId,
+    source: 'official_command',
+    ...(typeof data?.share_scene === 'string' ? { share_scene: data.share_scene } : {})
   }
-  for (const code_info of matchDouyinShareCommands(text, patterns ?? [])) {
-    for (const carrier_type of [3, 4, 5, 6] as const) {
-      const result = await options.shareCarrierParse({ code_info, carrier_type, source_from: '' })
-      if (unmatchedCarrier(result)) continue
-      const raw = appData(result)
-      if (!raw) return null
-      const data = objectOf(raw.data)
-      if (raw.data != null && !data) return null
-      const schema = data?.schema
-      if (schema === undefined || schema === null || schema === '') continue
-      if (typeof schema !== 'string') return null
-      const resolvedId = extractDouyinWorkId(schema)
-      if (!resolvedId) return null
-      return {
-        id: resolvedId,
-        source: 'official_command',
-        ...(typeof data?.share_scene === 'string' ? { share_scene: data.share_scene } : {})
-      }
-    }
-  }
-  return null
 }

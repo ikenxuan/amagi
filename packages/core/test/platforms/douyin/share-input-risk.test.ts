@@ -29,17 +29,16 @@ describe('分享helper原始正文风险优先于status0与有效schema', () => 
       expect(calls).toEqual([3])
     }
   )
-  it.each([false, true])('settings含验证码时终止：SDK=%s', async (envelope) => {
-    let carriers = 0
+  it('没有显式提供patterns时不请求设置接口，也不发载体解析请求', async () => {
+    let carrierCalls = 0
     const result = await resolveDouyinShareInput('cmd', {
-      shareSettings: async () => wrap({ status_code: 0, command_patterns: ['cmd'], verify_center_decision_conf: marker }, envelope),
       shareCarrierParse: async () => {
-        carriers++
+        carrierCalls++
         return { status_code: 0, data: { schema } }
       }
     })
     expect(result).toBeNull()
-    expect(carriers).toBe(0)
+    expect(carrierCalls).toBe(0)
   })
   it.each(['', null])('空验证码标记不把正常结果误判为风险：%j', async (empty) => {
     const result = await resolveDouyinShareInput('cmd', {
@@ -64,32 +63,29 @@ describe('分享helper原始正文风险优先于status0与有效schema', () => 
     expect(result).toBeNull()
     expect(calls).toEqual([3])
   })
-  it.each([undefined, null, ''].flatMap((empty) => [false, true].map((envelope) => ({ empty, envelope }))))(
-    '仅成功缺省/null/空串schema可继续：$envelope/$empty',
-    async ({ empty, envelope }) => {
-      const calls: number[] = []
-      const result = await resolveDouyinShareInput('cmd', {
-        commandPatterns: ['cmd'],
-        shareCarrierParse: async (params) => {
-          calls.push(params.carrier_type)
-          return wrap({ status_code: 0, data: { schema: params.carrier_type === 3 ? empty : schema } }, envelope)
-        }
-      })
-      expect(result).toEqual({ id, source: 'official_command' })
-      expect(calls).toEqual([3, 4])
-    }
-  )
-  it('正常成功空schema仍可继续下一carrier', async () => {
+  it.each([undefined, null, ''])('成功响应的schema为缺省/null/空串时结束本次解析：%j', async (empty) => {
+    const calls: number[] = []
+    const result = await resolveDouyinShareInput('cmd', {
+      commandPatterns: ['cmd'],
+      shareCarrierParse: async (params) => {
+        calls.push(params.carrier_type)
+        return { status_code: 0, data: { schema: empty } }
+      }
+    })
+    expect(result).toBeNull()
+    expect(calls).toEqual([3])
+  })
+  it('成功响应不含schema时只请求默认载体一次', async () => {
     const calls: number[] = []
     const result = await resolveDouyinShareInput('cmd', {
       commandPatterns: ['cmd'],
       shareCarrierParse: async (p) => {
         calls.push(p.carrier_type)
-        return { status_code: 0, data: p.carrier_type === 3 ? {} : { schema } }
+        return { status_code: 0, data: {} }
       }
     })
-    expect(result).toEqual({ id, source: 'official_command' })
-    expect(calls).toEqual([3, 4])
+    expect(result).toBeNull()
+    expect(calls).toEqual([3])
   })
   it.each([[], 'invalid', 123, false].flatMap((data) => [false, true].map((envelope) => ({ data, envelope }))))(
     '损坏的载体data不会当成空结果继续：$envelope/$data',
