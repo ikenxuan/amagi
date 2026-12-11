@@ -4,7 +4,7 @@
 // 文件名里的 `_V<n>` 是**同一判别式取值下的形状序号，不是 API 版本号**：
 // 只有当同一判别式取值下仍然存在无法合并的形状差异时才 +1。
 //
-// 证据：2 份响应（amagi 6.6.0）。参数与说明在 corpus/douyin/videoWork.requests.json 里
+// 证据：2 份响应（amagi 7.0.0-beta.11）。参数与说明在 corpus/douyin/videoWork.requests.json 里
 //   aweme_id  带游戏推广
 //   aweme_id  默认值
 
@@ -22,7 +22,7 @@ type AwemeDetail = {
   authentication_token: string
   author: Author
   author_mask_tag: number
-  author_user_id: number
+  author_user_id: string | number
   aweme_acl?: AwemeAcl
   aweme_control: AwemeControl
   aweme_id: string
@@ -42,7 +42,7 @@ type AwemeDetail = {
   chapter_review_status?: number
   collect_stat: number
   collection_corner_mark: number
-  comment_gid: number
+  comment_gid: string
   comment_list: null
   comment_permission_info: CommentPermissionInfo
   commerce_config_data: null
@@ -58,6 +58,7 @@ type AwemeDetail = {
   distribute_circle: DistributeCircle
   diversion_bar_info: unknown[]
   douplus_user_type: number
+  douyin_p_c_video_extra: string
   douyin_pc_video_extra_seo: string
   duet_aggregate_in_music_tab: boolean
   duration: number
@@ -83,7 +84,6 @@ type AwemeDetail = {
   geofencing_regions: null
   group_id: string
   guide_scene_info: { [property: string]: any }
-  history_progress_rate?: string
   horizontal_type: number
   hybrid_label: null
   image_album_music_info: ImageAlbumMusicInfo
@@ -91,11 +91,11 @@ type AwemeDetail = {
   image_crop_ctrl: number
   image_infos: null
   image_list: null
-  images: null
+  images: WorkImage[] | null
   img_bitrate: null
   impression_data: ImpressionData
   incentive_item_type: number
-  interaction_stickers: null
+  interaction_stickers: WorkInteractionSticker[] | null
   is_24_story: number
   is_25_story: number
   is_ads: boolean
@@ -118,6 +118,7 @@ type AwemeDetail = {
   label_top_text: null
   libfinsert_task_id: string
   long_video: null
+  luna_video_candidate_status?: string
   mark_largely_following: boolean
   media_type: number
   music: Music
@@ -159,7 +160,7 @@ type AwemeDetail = {
   social_tag_list: null
   statistics: Statistics
   status: Status
-  suggest_words: SuggestWords
+  suggest_words?: SuggestWords
   text_extra: TextExtra[]
   trends_event_track: string
   uniqid_position: null
@@ -176,6 +177,8 @@ type AwemeDetail = {
   vtag_search: VtagSearch
   xigua_base_info: XiguaBaseInfo
   [property: string]: any
+  ip_attribution?: string
+  city?: string
 }
 
 type AnchorInfo = {
@@ -420,8 +423,8 @@ type FeedCommentConfig = {
 }
 
 type FollowShootClipInfo = {
-  clip_from_user: number
-  clip_video_all: number
+  clip_from_user: string
+  clip_video_all: string
   [property: string]: any
 }
 
@@ -519,7 +522,7 @@ type Music = {
   end_time: number
   external_song_info: unknown[]
   extra: string
-  id: number
+  id: string
   id_str: string
   is_audio_url_with_cookie: boolean
   is_commerce_music: boolean
@@ -585,7 +588,7 @@ type SearchImpr = {
 
 type Song = {
   artists: null
-  id: number
+  id: string
   id_str: string
   [property: string]: any
 }
@@ -731,6 +734,7 @@ type Video = {
   is_long_video: number
   is_source_HDR: number
   meta: string
+  misc_download_addrs?: string
   origin_cover: AvatarThumb
   play_addr: PlayAddr2
   play_addr_265: PlayAddr2
@@ -777,6 +781,7 @@ type PlayAddr = {
   file_cs?: string
   file_hash: string
   height: number
+  res_enum: number
   uri: string
   url_key: string
   url_list: string[]
@@ -831,6 +836,7 @@ type PlayAddr2 = {
   file_cs: string
   file_hash: string
   height: number
+  res_enum: number
   uri: string
   url_key: string
   url_list: string[]
@@ -924,4 +930,29 @@ type XiguaBaseInfo = {
 type LogPb = {
   impr_id: string
   [property: string]: any
+}
+
+// 作品/图片级贴字：仅JSON结构，不渲染、不下载媒体。
+type WorkInteractionSticker = {
+  image_index?: number
+  tag_interaction?: WorkStickerTag | null
+  track_info?: string
+  [property: string]: unknown
+}
+type WorkStickerTag = {
+  title?: string
+  custom_tag?: { name?: string } | null
+  [property: string]: unknown
+}
+
+// 图片日常的数组形态；仅资源地址，不把零时长顶层video当视频内容。
+type WorkImage = {
+  uri: string
+  url_list: string[]
+  width: number
+  height: number
+  download_url_list?: string[]
+  clip_type?: number
+  interaction_stickers?: WorkInteractionSticker[] | null
+  [property: string]: unknown
 }

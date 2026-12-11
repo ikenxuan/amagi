@@ -13,10 +13,10 @@
       "params": {
         "aweme_id": "7465625555229003066"
       },
-      "recordedAt": "2026-09-09T10:35:21Z",
+      "recordedAt": "2026-12-06T18:41:11Z",
       "verdict": "ok",
       "sampleHash": "a40eae4c5487",
-      "shapeKey": "sk1-ffd3cf27cd58346a"
+      "shapeKey": "sk1-964129b0963b8bcb"
     },
     {
       "paramsHash": "25aaa0b27242",
@@ -24,7 +24,7 @@
       "params": {
         "aweme_id": "7464592713841708324"
       },
-      "recordedAt": "2026-09-09T10:35:37Z",
+      "recordedAt": "2026-12-06T18:41:11Z",
       "verdict": "ok",
       "sampleHash": "25aaa0b27242",
       "shapeKey": "sk1-ab9b9f9c97b3fb3e"
@@ -35,10 +35,10 @@
       "params": {
         "aweme_id": "7595743713134327525"
       },
-      "recordedAt": "2026-09-09T10:42:23Z",
+      "recordedAt": "2026-12-06T18:41:11Z",
       "verdict": "ok",
       "sampleHash": "0bac0fa6327a",
-      "shapeKey": "sk1-b00e15ea42baef2b"
+      "shapeKey": "sk1-80c9a0fd9d2cb115"
     },
     {
       "paramsHash": "768ecaf1d98d",
@@ -46,10 +46,22 @@
       "params": {
         "aweme_id": "7640670982655408505"
       },
-      "recordedAt": "2026-09-09T10:55:08Z",
+      "recordedAt": "2026-12-06T18:41:12Z",
       "verdict": "ok",
       "sampleHash": "768ecaf1d98d",
-      "shapeKey": "sk1-beb3f93922f80b4a"
+      "shapeKey": "sk1-0fac78b0f7376d8c"
+    },
+    {
+      "paramsHash": "244d7b14f86a",
+      "label": "web-mobile 响应",
+      "params": {
+        "aweme_id": "7465625555229003066",
+        "request_mode": "web-mobile"
+      },
+      "recordedAt": "2026-12-06T16:22:18Z",
+      "verdict": "ok",
+      "sampleHash": "244d7b14f86a",
+      "shapeKey": "sk1-3f5d3c5f3e64a1d6"
     }
   ]
 }

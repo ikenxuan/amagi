@@ -22,8 +22,9 @@
   },
   "type": "module",
   "scripts": {
-    "build": "pnpm -r --filter=./packages/* run build",
-    "build:core": "pnpm --filter=@ikenxuan/amagi... run build",
+    "build": "pnpm -r --sort --filter=./packages/* --filter=!@ikenxuan/amagi-response-types run build",
+    "build:response-types": "pnpm --filter @ikenxuan/amagi-response-types run build",
+    "build:core": "pnpm --filter @ikenxuan/amagi run build",
     "build:docs": "pnpm build:core && pnpm --filter=docs run build",
     "clean": "pnpm -r --filter=./packages/* run clean",
     "deps:check": "dpdm --exclude \"node_modules|endpoints\" --exit-code circular:1 packages/core/src/index.ts packages/typegen/src/index.ts packages/response-types/src/index.ts packages/web/server/index.ts",
@@ -36,9 +37,9 @@
     "release": "tsx scripts/release.ts",
     "sort": "pnpm -r --filter=./packages/* run sort",
     "test": "vitest run",
-    "typecheck": "pnpm -r --filter=./packages/* run typecheck",
+    "typecheck": "pnpm -r --sort --filter=./packages/* run typecheck",
     "test:watch": "vitest",
-    "test:types": "vitest run --typecheck.enabled",
+    "test:types": "pnpm build:response-types && vitest run --typecheck.enabled",
     "test:coverage": "vitest run --coverage",
     "openapi": "pnpm --filter @ikenxuan/amagi run gen:openapi",
     "openapi:check": "pnpm --filter @ikenxuan/amagi run gen:openapi:check",
@@ -65,5 +66,5 @@
     "typescript": "7.0.2",
     "vitest": "^5.0.1"
   },
-  "packageManager": "pnpm@11.18.0"
+  "packageManager": "pnpm@12.25.1"
 }

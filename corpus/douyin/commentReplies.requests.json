@@ -14,10 +14,23 @@
         "aweme_id": "7591875747808560613",
         "comment_id": "7592219508976386853"
       },
-      "recordedAt": "2026-09-09T10:32:53Z",
+      "recordedAt": "2026-12-06T18:41:13Z",
       "verdict": "ok",
       "sampleHash": "9c6e881e94eb",
-      "shapeKey": "sk1-72db6e47b8355676"
+      "shapeKey": "sk1-9f8e20f295d4838b"
+    },
+    {
+      "paramsHash": "d3eac2a81b71",
+      "label": "web-mobile 响应",
+      "params": {
+        "aweme_id": "7591875747808560613",
+        "comment_id": "7592219508976386853",
+        "request_mode": "web-mobile"
+      },
+      "recordedAt": "2026-12-06T16:22:27Z",
+      "verdict": "ok",
+      "sampleHash": "d3eac2a81b71",
+      "shapeKey": "sk1-7530fa261cec6931"
     }
   ]
 }

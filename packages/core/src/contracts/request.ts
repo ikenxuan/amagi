@@ -150,6 +150,10 @@ export class AmagiHeaders {
  * 端点声明里返回数组即表示多请求聚合 / 分段并发。
  */
 export interface RequestSpec {
+  /** 完整请求对象：不继承全局/实例/单次配置的头、鉴权、query 或转换函数，保留网络配置。 */
+  complete?: boolean
+  /** 只发送一次，不使用传输层网络/429/5xx退避；端点身份保持策略使用。缺省仍用默认重试。 */
+  noRetry?: boolean
   /** HTTP 方法 */
   method: HttpMethod
   /** 完整 URL（含 query） */

@@ -41,7 +41,8 @@
 
 import { Autocomplete, EmptyState, Kbd, ListBox, SearchField } from '@heroui/react'
 import { useKeyPress } from 'ahooks'
-import { useMemo, useState } from 'react'
+import { Globe2, Smartphone } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'react'
 
 import type { PlatformInfo } from '../lib/api'
 /**
@@ -51,6 +52,8 @@ import type { PlatformInfo } from '../lib/api'
  * （oxlint 的 `react(only-export-components)`）。同 `lib/theme.ts` / `ThemeSwitch.tsx` 那一对。
  */
 import { currentPlatform, flattenEndpoints, isMacLike, type JumperEntry, matchEndpoints, shortcutHint } from '../lib/jumper'
+import { MENU_ITEM } from '../lib/workbenchStyles'
+import { MenuOption } from './MenuOption'
 
 /**
  * 候选列表本身 —— **单独一层，因为这是唯一渲得出来的那一层**。
@@ -70,20 +73,29 @@ export const JumperOptions = ({ matched }: { matched: readonly JumperEntry[] }) 
          （RAC 的 `selectedText`）与隐藏原生 `<select>` 里那个 option 的 label，
          把 `summary` 也拼进去的话按钮上会挤成「bilibili/videoInfo 视频信息」再被截断，
          而按钮只有 14rem 宽。说明文字在下面那行里，一个字都没少 */
-      <ListBox.Item key={entry.key} id={entry.key} textValue={`${entry.platform}/${entry.name}`}>
-        <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
-          <span className="flex min-w-0 flex-col">
-            {/* 平台名灰一档、端点名正常：跳转器是跨平台的扁平列表，而端点名会重名
-                （`videoInfo` 在 bilibili 与 douyin 各有一个）—— 前缀必须在，但它不是人在找的那个词 */}
-            <span className="min-w-0 truncate font-mono text-sm">
-              <span className="text-muted">{entry.platform}/</span>
-              {entry.name}
-            </span>
-            <span className="text-muted min-w-0 truncate text-xs">{entry.summary}</span>
-          </span>
+      <ListBox.Item className={MENU_ITEM} key={entry.key} id={entry.key} textValue={`${entry.platform}/${entry.name}`}>
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+          <MenuOption
+            icon={entry.name.startsWith('app') ? Smartphone : Globe2}
+            label={
+              <span className="block min-w-0 font-mono text-xs wrap-anywhere" title={`${entry.platform}/${entry.name}`}>
+                <span className="text-muted">{entry.platform}/</span>
+                {entry.name}
+              </span>
+            }
+            description={
+              <>
+                <span title={entry.summary}>{entry.summary}</span>
+                <span className="sr-only">，{entry.stored > 0 ? `已保存 ${entry.stored} 份样本` : '尚未录制样本'}</span>
+              </>
+            }
+            tone={entry.name.startsWith('app') ? 'accent' : 'default'}
+          />
           {/* 样本数跟着候选一起显示：「跳去哪个端点」这个决定里，有没有录过是最常用的那条线索 */}
-          <span className="text-muted shrink-0 text-xs tabular-nums">{entry.stored > 0 ? `${entry.stored} 份` : '未录'}</span>
-        </span>
+          <span className="text-muted shrink-0 text-xs tabular-nums" aria-hidden="true">
+            {entry.stored > 0 ? `${entry.stored} 份` : '未录'}
+          </span>
+        </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
     ))}
@@ -103,6 +115,8 @@ export const EndpointJumper = ({ platforms, selected, onSelect }: EndpointJumper
 
   const entries = useMemo(() => flattenEndpoints(platforms), [platforms])
   const matched = useMemo(() => matchEndpoints(entries, query), [entries, query])
+  const matchedKeys = useMemo(() => new Set(matched.map((entry) => entry.key)), [matched])
+  const filter = useCallback((textValue: string) => matchedKeys.has(textValue), [matchedKeys])
   const hint = shortcutHint(isMacLike(currentPlatform()))
 
   /**
@@ -132,7 +146,7 @@ export const EndpointJumper = ({ platforms, selected, onSelect }: EndpointJumper
   return (
     <Autocomplete
       aria-label="跳转到端点"
-      className="w-56"
+      className="min-w-0 w-[clamp(130px,19vw,240px)] max-[959px]:w-[clamp(145px,39vw,240px)] max-[500px]:w-[145px]"
       isOpen={isOpen}
       selectionMode="single"
       placeholder="跳转端点…"
@@ -150,7 +164,7 @@ export const EndpointJumper = ({ platforms, selected, onSelect }: EndpointJumper
         if (platform !== undefined && endpoint !== undefined) onSelect(platform, endpoint)
       }}
     >
-      <Autocomplete.Trigger>
+      <Autocomplete.Trigger className="h-9 min-h-9 items-center gap-2 py-0 pr-8 md:h-8 md:min-h-8">
         {/* **只放文本。** `Autocomplete.Value` 默认渲选中项那份完整 children，会把选项行
             末尾那个勾一起搬进按钮里（它是 `absolute end-2`，正好压在右边箭头上）——
             与 `ComparePanel.tsx` 里那两个 `Select.Value` 同一条理由 */}
@@ -159,18 +173,17 @@ export const EndpointJumper = ({ platforms, selected, onSelect }: EndpointJumper
         </Autocomplete.Value>
         {/* 键帽提示直接印在按钮上：这是这个快捷键唯一的发现入口（左栏那句只讲 `[`）。
             `aria-hidden` —— 读屏用户听到的是上面那个 `aria-label`，把「⌘K」念出来没有帮助 */}
-        <Kbd aria-hidden className="shrink-0">
+        <Kbd aria-hidden className="shrink-0 max-[500px]:hidden">
           <Kbd.Content>{hint}</Kbd.Content>
         </Kbd>
         <Autocomplete.Indicator />
       </Autocomplete.Trigger>
 
-      <Autocomplete.Popover className="w-(--trigger-width) min-w-80">
-        {/* `inputValue` / `onInputChange` 受控而**不给 `filter`**：过滤由 `lib/jumper.ts` 的
-            `matchEndpoints` 自己做（那样它是纯的、可测的，也与左栏同一套判据），RAC 的 Autocomplete 原语
-            这时只管它真正值钱的那两件事 —— 输入框与列表之间的键盘接力（上下键从输入框
-            直接走到候选行）和 `aria-controls` / `aria-activedescendant` 那套连线 */}
-        <Autocomplete.Filter inputValue={query} onInputChange={setQuery}>
+      <Autocomplete.Popover className="w-[min(24rem,calc(100vw-1.5rem))] max-w-[calc(100vw-1.5rem)]">
+        {/* Keep Select's collection stable and filter through React Aria, so keyboard focus and
+            aria-activedescendant follow the visible matches rather than a removed option.
+            Typing only filters; arrow keys focus a candidate without racing delayed automatic focus. */}
+        <Autocomplete.Filter inputValue={query} onInputChange={setQuery} filter={filter} disableAutoFocusFirst>
           {/* **原先这里挂着 `variant="secondary"`，那是在绕一个变量层的 bug。**
               HeroUI 默认把 `--field-background` 设成与 `--surface` / `--overlay` 逐字相同的值，
               于是这个搜索框在深色下与承托它的弹层同色、还没有边（`--field-border-width: 0px`）——
@@ -178,21 +191,21 @@ export const EndpointJumper = ({ platforms, selected, onSelect }: EndpointJumper
               而且 `--default` 与 Chip / 按钮共用一格颜色。
               现在 `src/index.css` 直接改了 `--field-*` 那一组（文件头第 4 条），
               所以这里回到默认那一档 —— 全界面的控件长得一样，判据也只有一处。 */}
-          <SearchField autoFocus aria-label="按端点名或说明搜索">
-            <SearchField.Group>
+          <SearchField className="w-full min-w-0 shrink-0" autoFocus aria-label="按端点名或说明搜索">
+            <SearchField.Group className="w-full min-w-0">
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder="平台或端点名，空格分词…" autoComplete="off" spellCheck={false} />
-              <SearchField.ClearButton />
+              <SearchField.Input className="min-w-0" placeholder="平台或端点名，空格分词…" autoComplete="off" spellCheck={false} />
+              <SearchField.ClearButton aria-label="清空端点查询" />
             </SearchField.Group>
           </SearchField>
 
           {/* 找到几个要**说出来**（Web Interface Guidelines）：列表是虚焦点导航的，
               读屏用户不会自动知道候选从 61 条缩到了 2 条 */}
-          <p aria-live="polite" className="text-muted px-2 py-1 text-xs tabular-nums">
+          <p aria-live="polite" className={matched.length === 0 ? 'sr-only' : 'px-2 py-1 text-xs text-muted tabular-nums'}>
             {matched.length === 0 ? '没有匹配的端点' : `找到 ${matched.length} 个端点`}
           </p>
 
-          <JumperOptions matched={matched} />
+          <JumperOptions matched={entries} />
         </Autocomplete.Filter>
       </Autocomplete.Popover>
     </Autocomplete>

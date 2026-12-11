@@ -1,0 +1,10 @@
+{
+  "discriminantPath": false,
+  "paths": {
+    "": "匿名兑换分享口令的原始响应；作品 ID 从 data.schema 读取。",
+    "data.schema": "抖音跳转 schema；长文章的作品 ID 位于 item_id 查询参数，按字符串读取。",
+    "data.share_scene": "分享场景；长文章返回 long_article。",
+    "data.share_user_info": "上游返回的分享者资料。",
+    "status_code": "平台状态码；SDK 排除风控及请求错误后，0 且 schema 缺省、null 或空串时返回 NOT_FOUND（当前载体未匹配）。"
+  }
+}

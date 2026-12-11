@@ -66,6 +66,8 @@ exports[`bilibili fetcher > 方法名列表被锁定 1`] = `
 
 exports[`douyin fetcher > bound fetcher 方法名列表被锁定 1`] = `
 [
+  "appFetchWebCookieWork",
+  "aweme",
   "fetchCommentReplies",
   "fetchDanmakuList",
   "fetchDynamicEmojiList",
@@ -80,6 +82,7 @@ exports[`douyin fetcher > bound fetcher 方法名列表被锁定 1`] = `
   "fetchMusicAwemeList",
   "fetchMusicInfo",
   "fetchShortUrl",
+  "fetchSlidesInfo",
   "fetchSlidesWork",
   "fetchSuggestWords",
   "fetchTextWork",
@@ -97,6 +100,8 @@ exports[`douyin fetcher > bound fetcher 方法名列表被锁定 1`] = `
 
 exports[`douyin fetcher > 方法名列表被锁定 1`] = `
 [
+  "appFetchWebCookieWork",
+  "aweme",
   "checkPassportQrcode",
   "fetchCommentReplies",
   "fetchDanmakuList",
@@ -112,6 +117,7 @@ exports[`douyin fetcher > 方法名列表被锁定 1`] = `
   "fetchMusicAwemeList",
   "fetchMusicInfo",
   "fetchShortUrl",
+  "fetchSlidesInfo",
   "fetchSlidesWork",
   "fetchSuggestWords",
   "fetchTextWork",
@@ -214,6 +220,7 @@ exports[`平台工具集 (utils) > amagi.bilibili 的键被锁定 1`] = `
 exports[`平台工具集 (utils) > amagi.douyin 的键被锁定 1`] = `
 [
   "credentials",
+  "extractTextStickers",
   "passport",
   "sign",
 ]
