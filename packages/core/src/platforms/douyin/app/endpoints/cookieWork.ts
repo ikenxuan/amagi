@@ -12,8 +12,7 @@ export const webCookieWork = defineEndpoint({
   route: '/app_fetch_web_cookie_work',
   doc: {
     summary: 'Web Cookie App 作品详情',
-    description:
-      '使用 douyin.web.cookie 或本次请求头 Cookie，免本地签名直调 App 详情接口。固定使用已验证的 38.7.0 App UA/参数；不是 www.douyin.com Web 详情。限时日常仍受登录可见性与 TTL 策略限制，不保证所有作品可访问。'
+    description: '使用 Web Cookie 获取 App 作品详情。'
   },
   params: zod.object({
     aweme_id: zod.string().trim().min(1, { error: '作品ID不能为空' }).describe('作品 ID')

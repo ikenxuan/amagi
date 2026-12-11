@@ -10,7 +10,7 @@ export const mixAweme = defineAwemeEndpoint({
   route: '/app_fetch_mix_aweme',
   doc: {
     summary: 'App 合集作品列表',
-    description: '游客可读；按集数游标从头向后翻页，内部使用 pull_type=2。App 原始响应与 Web 独立。'
+    description: '获取合集作品列表。'
   },
   params: zod.object({
     mix_id: zod.string().min(1, { error: '合集ID不能为空' }).describe('合集 ID'),

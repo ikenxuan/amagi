@@ -9,8 +9,7 @@ export const userFavoriteList = defineAwemeEndpoint({
   route: '/app_fetch_user_favorite_list',
   doc: {
     summary: 'App 用户主页点赞作品列表',
-    description:
-      'App 主页喜欢列表。按 App 请求使用 req_count 分页并合并结果；需要签名服务和受上游接受的 App 会话，模拟设备可能触发 CAPTCHA_REQUIRED。'
+    description: '获取用户点赞作品列表。'
   },
   params: zod.object({
     sec_uid: zod.string().min(1, { error: '用户ID不能为空' }).describe('用户 sec_uid'),

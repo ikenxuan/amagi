@@ -7,7 +7,7 @@ import { defineAwemeEndpoint, internalParam, type } from '../define'
 export const userVideoList = defineAwemeEndpoint({
   name: 'douyin.appUserVideoList',
   route: '/app_fetch_user_post_videos',
-  doc: { summary: 'App 用户主页作品列表', description: '公开主页可游客读取，私密内容受平台权限限制。' },
+  doc: { summary: 'App 用户主页作品列表', description: '获取用户主页作品列表。' },
   params: zod.object({
     sec_uid: zod.string().min(1, { error: '用户ID不能为空' }).describe('用户 sec_uid'),
     number: zod.coerce.number().int().min(1).optional().describe('目标条数，默认 20'),

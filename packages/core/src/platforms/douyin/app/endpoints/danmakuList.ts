@@ -7,10 +7,10 @@ import { defineAwemeEndpoint, type } from '../define'
 export const danmakuList = defineAwemeEndpoint({
   name: 'douyin.appDanmakuList',
   route: '/app_fetch_work_danmaku',
-  doc: { summary: 'App 作品弹幕片段', description: '返回指定起点的 App 弹幕片段；total 不等于本次条数，不承诺全片弹幕已取全。' },
+  doc: { summary: 'App 作品弹幕片段', description: '获取作品弹幕。' },
   params: zod.object({
     aweme_id: zod.string().min(1, { error: '作品ID不能为空' }).describe('作品 ID'),
-    duration: zod.coerce.number().int().min(1).describe('视频总时长（毫秒），取作品详情 video.duration'),
+    duration: zod.coerce.number().int().min(1).describe('视频时长（毫秒）'),
     start_time: zod.coerce.number().int().min(0).optional().describe('片段起点（毫秒），默认 0')
   }),
   build: (p) =>

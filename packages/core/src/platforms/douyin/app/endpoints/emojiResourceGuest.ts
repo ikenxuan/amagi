@@ -27,10 +27,10 @@ export const guestEmojiResource = defineDouyinEndpoint({
   route: '/fetch_emoji_resource_meta',
   doc: {
     summary: '表情资源包元信息（免鉴权）',
-    description: '返回表情资源包的版本与下载地址；下载与解包由调用方处理。'
+    description: '获取表情资源包信息。'
   },
   params: zod.object({
-    version_name: zod.string().trim().min(1).optional().describe('目标 APK 版本；未传保留历史默认 17.4.0，资源内容随版本变化')
+    version_name: zod.string().trim().min(1).optional().describe('资源版本，默认 17.4.0')
   }),
   build: (p) => ({
     method: 'GET',

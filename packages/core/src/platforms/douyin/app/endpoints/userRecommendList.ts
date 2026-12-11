@@ -9,8 +9,7 @@ export const userRecommendList = defineAwemeEndpoint({
   route: '/app_fetch_user_recommend_list',
   doc: {
     summary: 'App 用户主页推荐作品列表',
-    description:
-      'App 熟人推荐流。按 App 游标分页并回传 invalid_item_count；需要签名服务和受上游接受的 App 会话，模拟设备可能返回 LOGIN_REQUIRED。'
+    description: '获取用户主页推荐作品列表。'
   },
   params: zod.object({
     sec_uid: zod.string().min(1, { error: '用户ID不能为空' }).describe('用户 sec_uid'),

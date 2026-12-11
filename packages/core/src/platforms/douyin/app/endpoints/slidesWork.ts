@@ -7,7 +7,7 @@ import { defineAwemeEndpoint, type } from '../define'
 export const slidesWork = defineAwemeEndpoint({
   name: 'douyin.appSlidesWork',
   route: '/app_fetch_slides_work',
-  doc: { summary: 'App 合辑作品详细信息', description: '返回 App 原始详情；真实样本覆盖图文与视频混合、全部为短片的合辑。' },
+  doc: { summary: 'App 合辑作品详细信息', description: '获取合辑作品详情。' },
   params: zod.object({
     aweme_id: zod.string().min(1, { error: '作品ID不能为空' }).describe('作品 ID')
   }),

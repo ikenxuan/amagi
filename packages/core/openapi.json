@@ -2939,7 +2939,7 @@
           "douyin"
         ],
         "summary": "App 聚合解析作品数据",
-        "description": "无需账号登录，返回 App 原始详情，包含设备签名",
+        "description": "解析作品详情。",
         "parameters": [
           {
             "name": "aweme_id",
@@ -3040,13 +3040,13 @@
           "douyin"
         ],
         "summary": "App 分享口令解析",
-        "description": "传入口令正文。输入原样发送，外围字符也不会被剥离或替换，是否接受由接口决定；外围字符规则可单独从 shareSettings 获取。超出安全整数范围的 ID 保留为字符串。",
+        "description": "解析 App 分享口令。",
         "parameters": [
           {
             "name": "command",
             "in": "query",
             "required": true,
-            "description": "口令正文；原样发送，不处理外围字符",
+            "description": "分享口令正文",
             "schema": {
               "type": "string",
               "minLength": 1
@@ -3056,7 +3056,7 @@
             "name": "clipboard_timestamp",
             "in": "query",
             "required": false,
-            "description": "剪贴板时间戳，毫秒；默认当前时间",
+            "description": "剪贴板时间戳（毫秒）",
             "schema": {
               "type": "number"
             }
@@ -3065,7 +3065,7 @@
             "name": "support_type",
             "in": "query",
             "required": false,
-            "description": "分享类型；默认 16",
+            "description": "分享类型，默认 16",
             "schema": {
               "type": "string"
             }
@@ -3074,7 +3074,7 @@
             "name": "patterns",
             "in": "query",
             "required": false,
-            "description": "解析模式；数组按 JSON 编码",
+            "description": "口令匹配规则",
             "schema": {
               "anyOf": [
                 {
@@ -3093,7 +3093,7 @@
             "name": "start_from",
             "in": "query",
             "required": false,
-            "description": "起始位置；默认空字符串",
+            "description": "解析起始位置",
             "schema": {
               "type": "string"
             }
@@ -3187,7 +3187,7 @@
           "douyin"
         ],
         "summary": "App 视频作品详细信息",
-        "description": "无需账号登录，返回 App 原始详情，包含设备签名",
+        "description": "获取视频作品详情。",
         "parameters": [
           {
             "name": "aweme_id",
@@ -3288,7 +3288,7 @@
           "douyin"
         ],
         "summary": "App 图集作品详细信息",
-        "description": "无需账号登录，返回 App 原始详情，包含设备签名",
+        "description": "获取图集作品详情。",
         "parameters": [
           {
             "name": "aweme_id",
@@ -3389,7 +3389,7 @@
           "douyin"
         ],
         "summary": "App 合辑作品详细信息",
-        "description": "返回 App 原始详情；真实样本覆盖图文与视频混合、全部为短片的合辑。",
+        "description": "获取合辑作品详情。",
         "parameters": [
           {
             "name": "aweme_id",
@@ -3490,7 +3490,7 @@
           "douyin"
         ],
         "summary": "App 文字作品详细信息",
-        "description": "返回 App 原始文字作品详情，响应类型由 aweme_type=163 的真实样本生成。",
+        "description": "获取文字作品详情。",
         "parameters": [
           {
             "name": "aweme_id",
@@ -3591,7 +3591,7 @@
           "douyin"
         ],
         "summary": "App 作品评论列表",
-        "description": "无需账号登录；内部使用 cursor 翻页并按 cid 去重，默认目标 20 条。",
+        "description": "获取作品评论列表。",
         "parameters": [
           {
             "name": "aweme_id",
@@ -3703,7 +3703,7 @@
           "douyin"
         ],
         "summary": "App 指定评论的回复列表",
-        "description": "使用 douyin.app.signerBaseUrl 配置的签名服务；设备与环境参数由内部处理。",
+        "description": "获取评论回复列表。",
         "parameters": [
           {
             "name": "aweme_id",
@@ -3825,7 +3825,7 @@
           "douyin"
         ],
         "summary": "App 用户公开资料",
-        "description": "无需账号登录；签名服务自动附带游客 ttwid，不使用 Web Cookie。",
+        "description": "获取用户资料。",
         "parameters": [
           {
             "name": "sec_uid",
@@ -3926,7 +3926,7 @@
           "douyin"
         ],
         "summary": "App 用户主页作品列表",
-        "description": "公开主页可游客读取，私密内容受平台权限限制。",
+        "description": "获取用户主页作品列表。",
         "parameters": [
           {
             "name": "sec_uid",
@@ -4038,7 +4038,7 @@
           "douyin"
         ],
         "summary": "App 用户主页点赞作品列表",
-        "description": "App 主页喜欢列表。按 App 请求使用 req_count 分页并合并结果；需要签名服务和受上游接受的 App 会话，模拟设备可能触发 CAPTCHA_REQUIRED。",
+        "description": "获取用户点赞作品列表。",
         "parameters": [
           {
             "name": "sec_uid",
@@ -4150,7 +4150,7 @@
           "douyin"
         ],
         "summary": "App 用户主页推荐作品列表",
-        "description": "App 熟人推荐流。按 App 游标分页并回传 invalid_item_count；需要签名服务和受上游接受的 App 会话，模拟设备可能返回 LOGIN_REQUIRED。",
+        "description": "获取用户主页推荐作品列表。",
         "parameters": [
           {
             "name": "sec_uid",
@@ -4262,7 +4262,7 @@
           "douyin"
         ],
         "summary": "App 音乐详细信息",
-        "description": "无需账号登录；与 Web 游客音乐接口不同，成功样本包含 music_info.play_url。",
+        "description": "获取音乐详情。",
         "parameters": [
           {
             "name": "music_id",
@@ -4363,7 +4363,7 @@
           "douyin"
         ],
         "summary": "App 音乐作品列表",
-        "description": "使用 douyin.app.signerBaseUrl 配置的签名服务；设备与环境参数由内部处理。",
+        "description": "获取音乐相关作品列表。",
         "parameters": [
           {
             "name": "music_id",
@@ -4475,7 +4475,7 @@
           "douyin"
         ],
         "summary": "App 合集作品列表",
-        "description": "游客可读；按集数游标从头向后翻页，内部使用 pull_type=2。App 原始响应与 Web 独立。",
+        "description": "获取合集作品列表。",
         "parameters": [
           {
             "name": "mix_id",
@@ -4587,7 +4587,7 @@
           "douyin"
         ],
         "summary": "App 关键词联想列表",
-        "description": "无需账号登录；App 返回 sug_list，与 Web suggest_words 的 data.words 结构不同。",
+        "description": "获取搜索词联想。",
         "parameters": [
           {
             "name": "query",
@@ -4688,7 +4688,7 @@
           "douyin"
         ],
         "summary": "App 搜索结果列表",
-        "description": "综合搜索使用 App v2 stream 接口。请求需要调用方管理的 App 会话和签名服务；新注册设备可能触发 verify_check，SDK 不生成 TicketGuard 证明。",
+        "description": "获取搜索结果。",
         "parameters": [
           {
             "name": "query",
@@ -4814,13 +4814,13 @@
           "douyin"
         ],
         "summary": "App 直播间详细信息",
-        "description": "实验接口：使用 App 直播推荐中正在开播的真实 room_id，正确主机仍返回空响应，原因尚未确认；不执行入房 POST。",
+        "description": "获取直播间信息。",
         "parameters": [
           {
             "name": "room_id",
             "in": "query",
             "required": true,
-            "description": "真实 room_id，不是网页短号 web_rid",
+            "description": "直播间 ID",
             "schema": {
               "type": "string",
               "minLength": 1
@@ -4915,13 +4915,13 @@
           "douyin"
         ],
         "summary": "App 表情资源包元信息",
-        "description": "免签且不需要配置签名服务。内部补齐 Android 平台和版本，返回资源版本、MD5 和下载地址；清单需下载资源包后读取 info.json，下载由调用方处理。",
+        "description": "获取表情资源包信息。",
         "parameters": [
           {
             "name": "version_name",
             "in": "query",
             "required": false,
-            "description": "目标 APK 版本；未传使用 40.7.0，资源内容随版本变化",
+            "description": "资源版本，默认 40.7.0",
             "schema": {
               "type": "string",
               "minLength": 1
@@ -5016,13 +5016,13 @@
           "douyin"
         ],
         "summary": "App 作品分享短链接",
-        "description": "无需账号登录；belong、persist 由内部固定设置。",
+        "description": "生成作品分享短链接。",
         "parameters": [
           {
             "name": "target",
             "in": "query",
             "required": true,
-            "description": "待缩短的抖音作品分享地址",
+            "description": "作品分享链接",
             "schema": {
               "type": "string",
               "format": "uri"
@@ -5117,13 +5117,13 @@
           "douyin"
         ],
         "summary": "App 分享载体解析（匿名）",
-        "description": "免签且不需要 Cookie。code_info 传入口令正文；输入原样发送，外围字符也不会被剥离或替换，是否接受由接口决定。外围字符规则可单独从 shareSettings 获取。此接口用于载体码解析；普通剪贴板分享口令接口 commandTrans 使用 command 参数且没有 carrier_type。返回 data.schema 和 share_scene。status_code=0 且 schema 缺省、null 或空串时返回 NOT_FOUND。",
+        "description": "匿名解析分享载体口令。",
         "parameters": [
           {
             "name": "code_info",
             "in": "query",
             "required": true,
-            "description": "口令正文；原样发送，不处理外围字符",
+            "description": "分享口令正文",
             "schema": {
               "type": "string",
               "minLength": 1
@@ -5133,7 +5133,7 @@
             "name": "carrier_type",
             "in": "query",
             "required": false,
-            "description": "载体码解析/扫码流程参数，不是剪贴板口令类别或目标作品类型。默认 3；抖音 40.7.0 客户端将内部扫码结果类型 121→4、120→5、119→6。反编译代码只确认了映射，未直接命名这三种类型；普通剪贴板口令解析请使用 commandTrans",
+            "description": "载体类型，默认 3",
             "schema": {
               "type": "integer",
               "exclusiveMinimum": 0,
@@ -5144,7 +5144,7 @@
             "name": "source_from",
             "in": "query",
             "required": false,
-            "description": "请求入口标识，默认空字符串；客户端扫码入口使用 scan，输入原样发送",
+            "description": "请求来源，默认空字符串",
             "schema": {
               "type": "string"
             }
@@ -5238,7 +5238,7 @@
           "douyin"
         ],
         "summary": "App 分享口令匹配规则",
-        "description": "免签且不需要 Cookie。只返回官方 command_patterns，调用方可用它识别口令正文和外围字符；本接口不会隐式调用口令解析接口。",
+        "description": "获取分享口令匹配规则。",
         "parameters": [],
         "responses": {
           "200": {
@@ -5328,13 +5328,13 @@
           "douyin"
         ],
         "summary": "App 推荐作品流",
-        "description": "无需账号登录；上游实际返回条数可能与 number 不同，单次请求不自动拉取更多页面。",
+        "description": "获取推荐作品流。",
         "parameters": [
           {
             "name": "number",
             "in": "query",
             "required": false,
-            "description": "单次请求条数，默认 6",
+            "description": "请求条数，默认 6",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -5430,7 +5430,7 @@
           "douyin"
         ],
         "summary": "App 作品弹幕片段",
-        "description": "返回指定起点的 App 弹幕片段；total 不等于本次条数，不承诺全片弹幕已取全。",
+        "description": "获取作品弹幕。",
         "parameters": [
           {
             "name": "aweme_id",
@@ -5446,7 +5446,7 @@
             "name": "duration",
             "in": "query",
             "required": true,
-            "description": "视频总时长（毫秒），取作品详情 video.duration",
+            "description": "视频时长（毫秒）",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -5553,13 +5553,13 @@
           "douyin"
         ],
         "summary": "表情资源包元信息（免鉴权）",
-        "description": "返回表情资源包的版本与下载地址；下载与解包由调用方处理。",
+        "description": "获取表情资源包信息。",
         "parameters": [
           {
             "name": "version_name",
             "in": "query",
             "required": false,
-            "description": "目标 APK 版本；未传保留历史默认 17.4.0，资源内容随版本变化",
+            "description": "资源版本，默认 17.4.0",
             "schema": {
               "type": "string",
               "minLength": 1
@@ -5654,7 +5654,7 @@
           "douyin"
         ],
         "summary": "Web Cookie App 作品详情",
-        "description": "使用 douyin.web.cookie 或本次请求头 Cookie，免本地签名直调 App 详情接口。固定使用已验证的 38.7.0 App UA/参数；不是 www.douyin.com Web 详情。限时日常仍受登录可见性与 TTL 策略限制，不保证所有作品可访问。",
+        "description": "使用 Web Cookie 获取 App 作品详情。",
         "parameters": [
           {
             "name": "aweme_id",

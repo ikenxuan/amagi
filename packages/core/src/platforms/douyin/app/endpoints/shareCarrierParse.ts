@@ -10,22 +10,12 @@ export const shareCarrierParse = defineAnonymousAwemeEndpoint({
   route: '/app_fetch_share_carrier_parse',
   doc: {
     summary: 'App 分享载体解析（匿名）',
-    description:
-      '免签且不需要 Cookie。code_info 传入口令正文；输入原样发送，外围字符也不会被剥离或替换，是否接受由接口决定。外围字符规则可单独从 shareSettings 获取。此接口用于载体码解析；普通剪贴板分享口令接口 commandTrans 使用 command 参数且没有 carrier_type。返回 data.schema 和 share_scene。status_code=0 且 schema 缺省、null 或空串时返回 NOT_FOUND。'
+    description: '匿名解析分享载体口令。'
   },
   params: zod.object({
-    code_info: zod.string().min(1).describe('口令正文；原样发送，不处理外围字符'),
-    // 抖音 40.7.0 APK 的扫码策略将内部扫码结果类型 121/120/119 映射为 4/5/6，默认分支为 3。
-    // 该证据能确认它是载体解析/扫码流程参数，不能据此把这些值解释成剪贴板口令类别。
-    carrier_type: zod.coerce
-      .number()
-      .int()
-      .positive()
-      .optional()
-      .describe(
-        '载体码解析/扫码流程参数，不是剪贴板口令类别或目标作品类型。默认 3；抖音 40.7.0 客户端将内部扫码结果类型 121→4、120→5、119→6。反编译代码只确认了映射，未直接命名这三种类型；普通剪贴板口令解析请使用 commandTrans'
-      ),
-    source_from: zod.string().optional().describe('请求入口标识，默认空字符串；客户端扫码入口使用 scan，输入原样发送')
+    code_info: zod.string().min(1).describe('分享口令正文'),
+    carrier_type: zod.coerce.number().int().positive().optional().describe('载体类型，默认 3'),
+    source_from: zod.string().optional().describe('请求来源，默认空字符串')
   }),
   build: (p) =>
     anonymousAppRequest('/aweme/share/carrier/parse/', {

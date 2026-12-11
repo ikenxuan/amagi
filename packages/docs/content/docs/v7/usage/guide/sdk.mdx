@@ -128,16 +128,14 @@ if (result.success) {
 }
 ```
 
-`carrier_type` 属于载体码解析/扫码流程，不能当作普通剪贴板口令的类别。抖音 40.7.0 的 `GetCodeDataProcessStrategy` 将内部扫码结果类型映射为接口参数：
+`carrier_type` 是可选的载体解析类型。一般省略即可，接口会使用默认值 `3`；调用方已经知道所需类型时可传 `4`、`5` 或 `6`。普通剪贴板分享口令使用 `commandTrans`，不传 `carrier_type`：
 
-| `carrier_type` | App 内部扫码结果类型 |
+| `carrier_type` | 用法 |
 | --- | --- |
-| `3`（默认） | 默认分支 |
-| `4` | `121` |
-| `5` | `120` |
-| `6` | `119` |
+| `3`（默认） | 省略参数时使用 |
+| `4`、`5`、`6` | 已知需要指定载体类型时传入 |
 
-APK 确认了这些内部值到接口参数的映射，但没有直接给 `119/120/121` 标注图片或视频等名称。先前把它们写成“图片/视频显式/隐式码”，是把扫码载体场景套到了剪贴板分享口令上，证据不足，现已更正。`/aweme/v2/platform/share/command/trans/` 才是 App 剪贴板口令解析接口，使用 `command`、`support_type`、`clipboard_timestamp`、`patterns` 和 `start_from`，没有 `carrier_type`。调用 `shareCarrierParse` 时，`code_info` 仍原样传入；不要仅因它是口令正文就猜测 `carrier_type`。
+调用 `shareCarrierParse` 时，`code_info` 原样传入；外围字符也原样发送。需要处理外围字符时，先调用 `shareSettings()` 获取 `command_patterns`，由调用方自行决定如何提取正文。
 
 `source_from` 是请求入口标识，默认空字符串，客户端扫码入口使用 `scan`。响应保留上游的 `data.schema`、`share_scene` 和分享者资料；作品 ID 从 schema 的 `item_id` / `aweme_id` 等参数读取。平台返回 `status_code=0` 且 schema 缺省、为 `null` 或空串时，返回 `NOT_FOUND` 错误信封。
 

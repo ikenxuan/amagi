@@ -7,7 +7,7 @@ import { defineAwemeEndpoint, internalParam, type } from '../define'
 export const comments = defineAwemeEndpoint({
   name: 'douyin.appComments',
   route: '/app_fetch_work_comments',
-  doc: { summary: 'App 作品评论列表', description: '无需账号登录；内部使用 cursor 翻页并按 cid 去重，默认目标 20 条。' },
+  doc: { summary: 'App 作品评论列表', description: '获取作品评论列表。' },
   params: zod.object({
     aweme_id: zod.string().min(1, { error: '作品ID不能为空' }).describe('作品 ID'),
     number: zod.coerce.number().int().min(1).optional().describe('目标条数，默认 20'),

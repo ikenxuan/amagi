@@ -7,7 +7,7 @@ import { defineAwemeEndpoint, type } from '../define'
 export const userProfile = defineAwemeEndpoint({
   name: 'douyin.appUserProfile',
   route: '/app_fetch_user_info',
-  doc: { summary: 'App 用户公开资料', description: '无需账号登录；签名服务自动附带游客 ttwid，不使用 Web Cookie。' },
+  doc: { summary: 'App 用户公开资料', description: '获取用户资料。' },
   params: zod.object({
     sec_uid: zod.string().min(1, { error: '用户ID不能为空' }).describe('用户 sec_uid')
   }),

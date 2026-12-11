@@ -7,7 +7,7 @@ import { defineAwemeEndpoint, type } from '../define'
 export const textWork = defineAwemeEndpoint({
   name: 'douyin.appTextWork',
   route: '/app_fetch_text_work',
-  doc: { summary: 'App 文字作品详细信息', description: '返回 App 原始文字作品详情，响应类型由 aweme_type=163 的真实样本生成。' },
+  doc: { summary: 'App 文字作品详细信息', description: '获取文字作品详情。' },
   params: zod.object({
     aweme_id: zod.string().min(1, { error: '作品ID不能为空' }).describe('作品 ID')
   }),
