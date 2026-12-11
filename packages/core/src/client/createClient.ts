@@ -7,7 +7,6 @@ import { checkDouyinLoginState } from '../platforms/douyin/web/loginState'
 import { kuaishouRegistry } from '../platforms/kuaishou/endpoints'
 import { xiaohongshuRegistry } from '../platforms/xiaohongshu/endpoints'
 import { createApi } from './api'
-import type { AmagiClient } from './api-types'
 import { createLegacyClient } from './legacy-client'
 import type { ClientOptions } from './options'
 
@@ -19,7 +18,7 @@ const requests = (...layers: Array<RequestConfig | undefined>): RequestConfig =>
   layers.reduce<RequestConfig>((base, layer) => mergeConfig(base, layer ?? {}), {})
 
 /** 包根客户端：抖音按端选择，其他平台直接调用；工具集中在包根 tools。 */
-export const createClient = (options: ClientOptions = {}): AmagiClient => {
+export const createClient = (options: ClientOptions = {}) => {
   const douyinCookie = options.douyin?.web?.cookie ?? ''
   const douyinWeb = requests(options.request, options.douyin?.request, options.douyin?.web?.request)
   const douyinApp = requests(options.request, options.douyin?.request, options.douyin?.app?.request)
