@@ -397,6 +397,9 @@ importers:
       gsap:
         specifier: 3.15.1
         version: 3.15.1
+      incur:
+        specifier: 0.12.1
+        version: 0.12.1
       lucide-react:
         specifier: 1.48.0
         version: 1.48.0(react@19.3.0)
@@ -515,6 +518,9 @@ packages:
     peerDependenciesMeta:
       '@types/react':
         optional: true
+
+  '@cfworker/json-schema@4.1.8':
+    resolution: {integrity: sha512-VwbbNDbsYFimYnp9xSdm37HwWj8EAomlWWdPB37wzxUF6CREMB5jXvJB2+/EwLiOVmbyotefzWekLWCwVhMM8Q==}
 
   '@code-inspector/core@1.6.6':
     resolution: {integrity: sha512-r7EzrS5391Nhd3zvuJF9EprmBTxL6jZzBztY5WRJs7V17I6vmt2YmJVq4zWIEBWaGF/BAm5bh3Xz0HyxdV6xIA==}
@@ -983,8 +989,16 @@ packages:
     resolution: {integrity: sha512-YdFj5gMRHr0gYNAhTbQDgjLHiEJdIAUYxomhKseUNye7ZGlISQmUoLh2sveFFCiQ7j2YMffT1kgSND0FSfIFjQ==}
     engines: {node: '>=20'}
 
+  '@modelcontextprotocol/core@2.4.0':
+    resolution: {integrity: sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q==}
+    engines: {node: '>=20'}
+
   '@modelcontextprotocol/server@2.1.0':
     resolution: {integrity: sha512-FdvwZU5N03O77Suh35JqjAqq5R1ZTEPFtwu6N4BgBq28qrQtrCnpbLL5U2pwYCuE194jAw0xnlOVmIqhfoYuUQ==}
+    engines: {node: '>=20'}
+
+  '@modelcontextprotocol/server@2.4.0':
+    resolution: {integrity: sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q==}
     engines: {node: '>=20'}
 
   '@next/env@16.3.6':
@@ -1925,6 +1939,10 @@ packages:
     resolution: {integrity: sha512-w5eENfKAkc4CYiLva3nGUhTaJfyi3szmZ3E7+EHlzahOUnbDmB9rAWyzt8GFCXbwxeTuR+1m7lO1PyV/QAid4A==}
     engines: {node: '>=22'}
 
+  '@scalar/openapi-types@0.8.0':
+    resolution: {integrity: sha512-WmaxVSfvY5K/TwcG2B2TU1WOe1As1uc2s7myswtP6dBlcjU3hM08SApxv/jmyGaCE8t4gO5BBhmHY4pDUfmr2g==}
+    engines: {node: '>=22'}
+
   '@scalar/openapi-types@0.9.6':
     resolution: {integrity: sha512-hge0dhllV70dwqgUiucmDY5yZLq91BOV/78lWSqQMTY67x+LHcQplJUZDomfFi5oepROpWDs5iaKMr7ubqDBOA==}
     engines: {node: '>=22'}
@@ -2165,6 +2183,9 @@ packages:
     peerDependenciesMeta:
       csstype:
         optional: true
+
+  '@toon-format/toon@2.3.1':
+    resolution: {integrity: sha512-sWqEMeAJGMda9qRrfPKrX3C4c33CO9SJuvJzzrcBEn5sbDB+k6pSLkDsfN0rVnLQwR97MV3sDgVbcxQNsq8xVw==}
 
   '@types/body-parser@1.19.6':
     resolution: {integrity: sha512-HLFeCYgz89uk22N5Qg3dvGvsv46B8GLvKKo1zKG4NybA8U2DiEO3w9lqGg29t/tfLRJpJ6iQxnVw4OnB7MoM9g==}
@@ -3512,6 +3533,11 @@ packages:
     resolution: {integrity: sha512-NkJQA7oZ4YHQhd2+H3BoRFKF3d/XNsiKpHZCQEMH9pDX27hQQLsTyOocyRgaIVtf8gHX3Nt3LPkR4e5EdtPAGQ==}
     engines: {node: ^22.18.0 || >=24.0.0}
 
+  incur@0.12.1:
+    resolution: {integrity: sha512-y5atxNsiBf2nSBbz2GLtdcn0KZ9fOXQjhepCy+/IAvYpPc6e55ZaQdpWpI9Do2sYUczsAq+RQ8+8NJFrIlT4JA==}
+    engines: {node: '>=22'}
+    hasBin: true
+
   inherits@2.0.4:
     resolution: {integrity: sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==}
 
@@ -4738,6 +4764,9 @@ packages:
     resolution: {integrity: sha512-o5sSPKEkg/DIQNmH43V0/uerLrpzVedkUh8tGNvaeXpfpuwjKenlSox/2O/BTlZUtEe+JG7s5YhEz608PlAHRA==}
     engines: {node: '>=0.6'}
 
+  tokenx@1.6.0:
+    resolution: {integrity: sha512-CKTjk345ajvBAUp5xUI9a5KKN0zU0lBueVHQbCskH1Hp6WkUKsPW2qGCYNs0pxNyfzxfo+IIjdt2W4sMbw/qBw==}
+
   tough-cookie@6.1.0:
     resolution: {integrity: sha512-FTxc8u8Kl2tz0Lat1u8ksvcy8bwHRyEMawwTWybo51JqaC6O7SvfuhAKg+Ld6VqyIe2QRJBzY9HA7y2WyFRT2w==}
     engines: {node: '>=16'}
@@ -5157,6 +5186,8 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.0
 
+  '@cfworker/json-schema@4.1.8': {}
+
   '@code-inspector/core@1.6.6':
     dependencies:
       '@vue/compiler-dom': 3.5.42
@@ -5550,11 +5581,20 @@ snapshots:
       zod: 4.6.5
     optional: true
 
+  '@modelcontextprotocol/core@2.4.0':
+    dependencies:
+      zod: 4.6.5
+
   '@modelcontextprotocol/server@2.1.0':
     dependencies:
       '@modelcontextprotocol/core': 2.1.0
       zod: 4.6.5
     optional: true
+
+  '@modelcontextprotocol/server@2.4.0':
+    dependencies:
+      '@modelcontextprotocol/core': 2.4.0
+      zod: 4.6.5
 
   '@next/env@16.3.6': {}
 
@@ -6236,6 +6276,8 @@ snapshots:
       undici: 7.24.4
       yaml: 2.9.0
 
+  '@scalar/openapi-types@0.8.0': {}
+
   '@scalar/openapi-types@0.9.6': {}
 
   '@scalar/openapi-upgrader@0.2.17':
@@ -6443,6 +6485,8 @@ snapshots:
       - preact
       - react
     optional: true
+
+  '@toon-format/toon@2.3.1': {}
 
   '@types/body-parser@1.19.6':
     dependencies:
@@ -7732,6 +7776,16 @@ snapshots:
       safer-buffer: 2.1.2
 
   import-without-cache@0.4.0: {}
+
+  incur@0.12.1:
+    dependencies:
+      '@cfworker/json-schema': 4.1.8
+      '@modelcontextprotocol/server': 2.4.0
+      '@scalar/openapi-types': 0.8.0
+      '@toon-format/toon': 2.3.1
+      tokenx: 1.6.0
+      yaml: 2.9.1
+      zod: 4.6.5
 
   inherits@2.0.4: {}
 
@@ -9294,6 +9348,8 @@ snapshots:
       tldts-core: 7.5.5
 
   toidentifier@1.0.1: {}
+
+  tokenx@1.6.0: {}
 
   tough-cookie@6.1.0:
     dependencies:

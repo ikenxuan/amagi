@@ -261,14 +261,14 @@ export async function fetchVideoTags(options: { avid: number }, cookie?: string)
 认出「这是 HTML 不是 server 的响应」并告诉你去起后端。`pnpm console` 就是为这件事存在的：
 一条命令起两侧、`build:core` 只跑一遍、任一侧挂掉把另一侧也收掉。
 
-cookie 在控制台右上角的抽屉里配，保存后写进仓库根的 `.env` 并立刻生效（不用重启）。
-`.env.example` 是模板、进 git；`.env` 本身被 gitignore 挡着，而控制台**写之前会先确认
+cookie 在控制台右上角的抽屉里配，保存后写进 `packages/web/.env` 并立刻生效（不用重启）。
+`packages/web/.env.example` 是模板、进 git；`packages/web/.env` 本身被 gitignore 挡着，而控制台**写之前会先确认
 这一点**——`.gitignore` 里没有一条光秃秃的 `.env` 时它拒绝写，因为往一个会被提交的文件里
 写 cookie 是不可撤销的。
 
-也可以直接写 `.env` 或用 shell 环境变量：`AMAGI_COOKIE_DOUYIN` /
+也可以直接写 `packages/web/.env` 或用 shell 环境变量：`AMAGI_COOKIE_DOUYIN` /
 `AMAGI_COOKIE_BILIBILI` / `AMAGI_COOKIE_KUAISHOU` / `AMAGI_COOKIE_XIAOHONGSHU`。
-**进程环境变量压过 `.env`**，所以 shell 里 export 过之后在界面上改那一项不会生效 ——
+**进程环境变量压过 `packages/web/.env`**，所以 shell 里 export 过之后在界面上改那一项不会生效 ——
 抽屉里会标出「来自进程环境变量」。
 
 页面上一个字的 cookie 值都不回显：接口只回「有没有、多长、从哪来」。

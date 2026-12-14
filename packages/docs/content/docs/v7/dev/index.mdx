@@ -113,7 +113,7 @@ pnpm console     # 一条命令起 Node 侧 + 浏览器侧；任一侧退出会�
 ```
 
 左栏搜端点 → 填参（表单由端点声明的 zod schema 派生）→ 发送 → **三栏并排**看请求 / 响应 / 类型
-→ 「留下 / 丢掉」→ 生成类型。cookie 在右上角抽屉里配，保存后写进仓库根的 `.env` 并立刻生效；
+→ 「留下 / 丢掉」→ 生成类型。cookie 在右上角抽屉里配，保存后写进 `packages/web/.env` 并立刻生效；
 页面上一个字都不回显。`--host` / `--port` / `--token` 由 `pnpm console` 原样透传给 server 侧。
 
 需要分两个终端时用 `pnpm console:server`（Node 侧）与 `pnpm console:web`（浏览器侧，Vite 把

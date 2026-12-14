@@ -8,6 +8,7 @@
   "scripts": {
     "build": "vite build",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "cli": "tsx scripts/cli.mts",
     "console": "tsx scripts/console.mts",
     "dev": "pnpm build:core && vite",
     "build:core": "pnpm --filter @ikenxuan/amagi run build",
@@ -27,6 +28,7 @@
     "@react-aria/utils": "3.34.1",
     "ahooks": "3.10.0",
     "gsap": "3.15.1",
+    "incur": "0.12.1",
     "lucide-react": "1.48.0",
     "monaco-editor": "0.56.0",
     "react": "^19.3.0",

@@ -115,7 +115,7 @@ export const highlight = async (code: string, lang: HighlightLang): Promise<stri
  */
 export const highlightCode = async (code: string, lang: HighlightLang): Promise<HighlightedCode> => {
   const shown = code.length > MAX_HIGHLIGHT_CHARS ? code.slice(0, MAX_HIGHLIGHT_CHARS) : code
-  return { html: await highlight(shown, lang), chars: shown.length, totalChars: code.length }
+  return { html: await highlight(shown, lang), source: code, chars: shown.length, totalChars: code.length }
 }
 
 /**

@@ -46,6 +46,9 @@ import type {
   DiscardResult,
   GeneratedResult,
   GenerateResult,
+  PendingResult,
+  PendingSummaryInfo,
+  PendingSummaryResult,
   RequestEntry,
   RequestsResult,
   SaveCookiesResult,
@@ -183,6 +186,28 @@ const sessionOf = (platform: Platform) => {
  * 这个动作）。进程重启即全丢，唯一的补救是 `/api/store` 那条 404。
  */
 const pending = new Map<string, PendingSample>()
+
+const pendingSummaryOf = (pendingId: string, entry: PendingSample): PendingSummaryInfo => {
+  const { outcome } = entry
+  return {
+    pendingId,
+    platform: entry.platform,
+    endpoint: entry.endpoint,
+    path: entry.path,
+    params: entry.sample.metadata.params,
+    ok: outcome.ok,
+    verdict: outcome.verdict,
+    ...(outcome.direction === undefined ? {} : { direction: outcome.direction }),
+    ...(outcome.shapeIndex === undefined ? {} : { shapeIndex: outcome.shapeIndex }),
+    ...(outcome.nextShapeIndex === undefined ? {} : { nextShapeIndex: outcome.nextShapeIndex }),
+    ...(outcome.shapeChanged === undefined ? {} : { shapeChanged: outcome.shapeChanged }),
+    ...(outcome.scrub === undefined ? {} : { scrub: outcome.scrub }),
+    ...(outcome.http === undefined ? {} : { http: outcome.http }),
+    diffCount: outcome.diff?.length ?? 0,
+    breaking: outcome.breaking ?? [],
+    ...(outcome.message === undefined ? {} : { message: outcome.message })
+  }
+}
 
 let idCounter = 0
 const newId = (): string => `${Date.now().toString(36)}${(idCounter++).toString(36)}`
@@ -600,7 +625,7 @@ const cookieStatus = (): CookiesResult => {
       return { platform, envName, hasCookie: value !== '', length: value.length, source }
     }),
     envIsGitIgnored: envIsGitIgnored(),
-    envPath: '.env',
+    envPath: 'packages/web/.env',
     envExists: existsSync(ENV_FILE)
   }
 }
@@ -608,6 +633,30 @@ const cookieStatus = (): CookiesResult => {
 const handle = async (request: IncomingMessage, url: URL): Promise<Reply> => {
   if (url.pathname === '/api/endpoints') return json(endpointList())
   if (url.pathname === '/api/cookies' && request.method !== 'POST') return json(cookieStatus())
+
+  /**
+   * 浏览器里的「最近」队列在 App 内存中，CLI 没有那层状态，所以把待审核条目提供成只读快照。
+   * 样本 JSON 本身仍只留在 server 内存中，后续的 store / discard 继续通过 pendingId 操作。
+   */
+  if (url.pathname === '/api/pending') {
+    if (request.method !== 'GET') return text('这个接口只支持 GET', 405)
+    const requested = url.searchParams.get('pendingId')
+    const selected = [...pending.entries()].reverse().filter(([pendingId]) => requested === null || pendingId === requested)
+    if (url.searchParams.get('summary') === 'true') {
+      return json({ pending: selected.map(([pendingId, entry]) => pendingSummaryOf(pendingId, entry)) } satisfies PendingSummaryResult)
+    }
+    const entries = await Promise.all(
+      selected.map(async ([pendingId, entry]) => ({
+        pendingId,
+        platform: entry.platform,
+        endpoint: entry.endpoint,
+        path: entry.path,
+        params: entry.sample.metadata.params,
+        outcome: await withTypeSource(await withPayloadHighlight({ ...entry.outcome, pendingId }), entry.endpoint)
+      }))
+    )
+    return json({ pending: entries } satisfies PendingResult)
+  }
 
   // 「已有类型」那块面板的数据源：`packages/response-types/` 里**当前提交**的那一份。
   // 界面原先对「这个端点已经有类型了」一无所知，于是人只能靠翻文件树判断自己是不是在重复劳动。
@@ -703,7 +752,14 @@ const handle = async (request: IncomingMessage, url: URL): Promise<Reply> => {
     if (shapeIndex !== undefined && (!Number.isInteger(shapeIndex) || shapeIndex < 0)) {
       return text(`shapeIndex 只能是 0 或正整数，收到的是 ${JSON.stringify(body.shapeIndex)}`, 400)
     }
-    if (direction === undefined && shapeIndex === undefined) return text('要给 direction 或 shapeIndex 之一', 400)
+    const shapeChoice = body.shapeChoice === 'merge' || body.shapeChoice === 'separate' ? body.shapeChoice : undefined
+    if (body.shapeChoice !== undefined && shapeChoice === undefined) {
+      return text(`shapeChoice 只能是 merge / separate，收到的是 ${JSON.stringify(body.shapeChoice)}`, 400)
+    }
+    if (shapeChoice !== undefined && shapeIndex !== undefined) return text('shapeChoice 与 shapeIndex 只能选一个', 400)
+    if (direction === undefined && shapeIndex === undefined && shapeChoice === undefined) {
+      return text('要给 direction、shapeIndex 或 shapeChoice 之一', 400)
+    }
     const pendingId = String(body.pendingId)
     const entry = pending.get(pendingId)
     if (entry === undefined) return text('这份待定样本已经不在了（服务重启过？重录一次）', 404)
@@ -713,6 +769,7 @@ const handle = async (request: IncomingMessage, url: URL): Promise<Reply> => {
       entry,
       ...(direction === undefined ? {} : { direction }),
       ...(shapeIndex === undefined ? {} : { shapeIndex }),
+      ...(shapeChoice === undefined ? {} : { shapeChoice }),
       stored: stored.samples,
       now: new Date()
     })

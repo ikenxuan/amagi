@@ -22,9 +22,9 @@ import { join } from 'node:path'
 
 import { ROOT } from './storage'
 
-/** `.env` 与它的模板。都在仓库根 —— `record-corpus.mts` 那套脚本也读同一份 */
-export const ENV_FILE = join(ROOT, '.env')
-export const ENV_EXAMPLE_FILE = join(ROOT, '.env.example')
+/** Web 控制台的 `.env` 与模板，都属于 `packages/web` 子包 */
+export const ENV_FILE = join(ROOT, 'packages', 'web', '.env')
+export const ENV_EXAMPLE_FILE = join(ROOT, 'packages', 'web', '.env.example')
 
 /** cookie 的环境变量名。`AMAGI_COOKIE_<平台大写>`，与 `record-corpus.mts` 同一条惯例 */
 export const cookieEnvName = (platform: string): string => `AMAGI_COOKIE_${platform.toUpperCase()}`
@@ -32,8 +32,8 @@ export const cookieEnvName = (platform: string): string => `AMAGI_COOKIE_${platf
 /**
  * `.env` 到底被 git 忽略了吗。
  *
- * **写凭证之前必须问这一句。** 判据是 `.gitignore` 里有一条**光秃秃的 `.env`**
- * （不带路径、不带通配）—— 那是唯一能保证「任何层级的 .env 都不进 git」的写法。
+ * **写凭证之前必须问这一句。** 判据是 `.gitignore` 里有一条**光秃秃的 `.env`**，
+ * 它不锚定仓库根，可以忽略 `packages/web/.env`。`/.env` 只匹配根目录文件，不能保护这里。
  * `.env.local` 这类更具体的规则**不算**：它们保不住 `.env` 本身。
  *
  * 故意不去 `git check-ignore` 跑子进程：那要求装了 git 且在仓库里，
@@ -43,7 +43,7 @@ export const cookieEnvName = (platform: string): string => `AMAGI_COOKIE_${platf
 export const envIsGitIgnored = (gitignore: string = join(ROOT, '.gitignore')): boolean => {
   try {
     const lines = readFileSync(gitignore, 'utf8').split('\n')
-    return lines.some((line) => line.trim() === '.env' || line.trim() === '/.env')
+    return lines.some((line) => line.trim() === '.env')
   } catch {
     return false
   }

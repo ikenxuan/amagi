@@ -46,6 +46,7 @@
     "apifox:sync": "node packages/core/scripts/sync-apifox.mjs",
     "gen:types": "pnpm --filter @ikenxuan/amagi-typegen run gen:types",
     "console": "pnpm --filter @ikenxuan/amagi-web run console",
+    "console:cli": "pnpm --silent --filter @ikenxuan/amagi-web run cli",
     "console:web": "pnpm --filter @ikenxuan/amagi-web run dev",
     "console:server": "pnpm --filter @ikenxuan/amagi-web run server",
     "record:corpus": "pnpm --filter @ikenxuan/amagi run record:corpus",

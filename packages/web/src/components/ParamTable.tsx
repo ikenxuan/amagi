@@ -115,7 +115,7 @@ export function ParamTable({
                   <span
                     className="block truncate data-[type=string]:text-success-soft-foreground data-[type=integer]:text-accent-soft-foreground data-[type=number]:text-accent-soft-foreground data-[type=boolean]:text-warning-soft-foreground"
                     data-type={row.field.type}
-                    title={row.field.type ?? 'enum'}
+                    title={Array.isArray(row.field.type) ? row.field.type.join(' | ') : (row.field.type ?? 'enum')}
                     translate="no"
                   >
                     {row.field.type ?? 'enum'}

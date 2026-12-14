@@ -27,7 +27,7 @@ import {
   trimSample
 } from '@ikenxuan/amagi-typegen'
 
-import type { DiffFile, DiffLine, RecordOutcome, ResponseDirection } from '../shared/contract'
+import type { DiffFile, DiffLine, RecordOutcome, ResponseDirection, ShapeChoice } from '../shared/contract'
 
 export type { DiffFile, DiffLine, RecordOutcome }
 
@@ -487,6 +487,8 @@ export interface RebuildOutcomeInput {
   direction?: ResponseDirection
   /** 换形状序号（`_V<n>`）。不传就保持原样 */
   shapeIndex?: number
+  /** 合并或新建形状。与 `shapeIndex` 互斥，具体的新序号由 server 计算 */
+  shapeChoice?: ShapeChoice
   stored: readonly CorpusSample[]
   now: Date
 }
@@ -501,13 +503,19 @@ export interface RebuildOutcomeInput {
 export const rebuildOutcome = (input: RebuildOutcomeInput): { outcome: RecordOutcome; pending: PendingSample } => {
   const { entry, stored, now } = input
   const direction = input.direction ?? entry.sample.metadata.direction
-  const shapeIndex = input.shapeIndex ?? entry.sample.metadata.shapeIndex
+  // 这一发覆盖同参数的旧样本，所以它本身不能占用「分开」要选的序号。
+  const rest = stored.filter((entry_) => entry_.metadata.paramsHash !== entry.sample.metadata.paramsHash)
+  const shapeIndex =
+    input.shapeChoice === 'merge'
+      ? 0
+      : input.shapeChoice === 'separate'
+        ? nextShapeIndexOf(rest, direction)
+        : (input.shapeIndex ?? entry.sample.metadata.shapeIndex)
   const sample: CorpusSample = { ...entry.sample, metadata: { ...entry.sample.metadata, direction, shapeIndex } }
   const json = serializeCorpusSample(sample)
 
   const sidecarFor = entry.sidecar === undefined ? {} : { sidecar: entry.sidecar }
   // 同 `buildOutcome`：这一发覆盖的是同参数哈希那一份，「之后」里不该再有它
-  const rest = stored.filter((entry_) => entry_.metadata.paramsHash !== sample.metadata.paramsHash)
   const before = filesFor({ platform: entry.platform, endpoint: entry.endpoint, samples: stored, now, ...sidecarFor })
   const after = filesFor({ platform: entry.platform, endpoint: entry.endpoint, samples: rest, extra: sample, now, ...sidecarFor })
   const { lines: diff, files: diffFiles } = diffOf(before, after)

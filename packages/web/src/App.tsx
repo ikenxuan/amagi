@@ -445,7 +445,7 @@ export const App = () => {
       cookies.mutate(result.status)
       // 但端点清单里的 `hasCookie` 也变了，那份得重拉
       await endpoints.refreshAsync()
-      toast(`已写进 .env：${result.written} 项${result.removed > 0 ? `，清空 ${result.removed} 项` : ''}`, {
+      toast(`已写进 packages/web/.env：${result.written} 项${result.removed > 0 ? `，清空 ${result.removed} 项` : ''}`, {
         description: '当前进程已生效，不用重启',
         variant: 'success'
       })
@@ -755,7 +755,7 @@ export const App = () => {
                           </p>
                           {cookies.data !== undefined && cookies.data.platforms.every((entry) => !entry.hasCookie) && (
                             <p className="text-warning-soft-foreground text-sm">
-                              还没配置任何 cookie —— 右上角「Cookie」里填，会写进 <code className="font-mono">.env</code>。
+                              还没配置任何 cookie —— 右上角「Cookie」里填，会写进 <code className="font-mono">packages/web/.env</code>。
                             </p>
                           )}
                         </div>
