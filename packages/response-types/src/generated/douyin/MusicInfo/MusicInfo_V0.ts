@@ -4,8 +4,9 @@
 // 文件名里的 `_V<n>` 是**同一判别式取值下的形状序号，不是 API 版本号**：
 // 只有当同一判别式取值下仍然存在无法合并的形状差异时才 +1。
 //
-// 证据：3 份响应（amagi 6.6.0）。参数与说明在 corpus/douyin/musicInfo.requests.json 里
+// 证据：4 份响应（amagi 6.6.0 / 7.0.0-beta.11）。参数与说明在 corpus/douyin/musicInfo.requests.json 里
 //   music_id
+//   music_id  PGC音乐，无用户sec_uid
 //   music_id  变体1
 //   music_id  默认值，id_str
 
@@ -50,10 +51,10 @@ type MusicInfo = {
   author: string
   author_deleted: boolean
   author_position: null
-  author_status: number
-  avatar_large: AvatarLarge
-  avatar_medium: AvatarLarge
-  avatar_thumb: AvatarLarge
+  author_status?: number
+  avatar_large?: AvatarLarge
+  avatar_medium?: AvatarLarge
+  avatar_thumb?: AvatarLarge
   binded_challenge_id: number
   can_background_play: boolean
   collect_stat: number
@@ -90,9 +91,9 @@ type MusicInfo = {
   musician_user_infos: null
   mute_share: boolean
   offline_desc: string
-  original_musician_display_name: string
+  original_musician_display_name?: string
   owner_handle: string
-  owner_id: string
+  owner_id?: string
   owner_nickname: string
   pgc_music_type: number
   play_url: PlayUrl
@@ -105,7 +106,7 @@ type MusicInfo = {
   redirect: boolean
   schema_url: string
   search_impr: SearchImpr
-  sec_uid: string
+  sec_uid?: string
   share_info: ShareInfo
   shoot_duration: number
   show_origin_clip: boolean

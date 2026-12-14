@@ -28,6 +28,15 @@
       "verdict": "ok",
       "sampleHash": "9b90ec577a89",
       "shapeKey": "sk1-78769f6c8ec7fc84"
+    },
+    {
+      "paramsHash": "b792c4e0da19",
+      "label": "PGC音乐，无用户sec_uid",
+      "params": {
+        "music_id": "7699184595854035775"
+      },
+      "recordedAt": "2026-12-14T03:27:34Z",
+      "verdict": "ok"
     }
   ]
 }
