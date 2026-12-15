@@ -321,6 +321,33 @@ describe('nextShapeIndex：「单独建新形状」该落到哪个序号', () =>
     // 再点一次：算出来的仍是 1（自己那份不算在「已占用」里），不会爬到 2
     expect(rebuilt.outcome.nextShapeIndex).toBe(1)
   })
+
+  it('同批中已分开的待定样本会占用序号', () => {
+    const v0 = stored({ result: 1, photo: { photoId: '3xold' } })
+    const first = buildOutcome({
+      ...base,
+      params: { photoId: '3xfirst' },
+      raw: { result: 1, photo: { images: ['i'] } },
+      stored: [v0]
+    })
+    const second = buildOutcome({
+      ...base,
+      params: { photoId: '3xsecond' },
+      raw: { result: 1, photo: { video: { url: 'u' } } },
+      stored: [v0, first.pending!.sample]
+    })
+    const firstSeparate = rebuildOutcome({ entry: first.pending!, shapeChoice: 'separate', stored: [v0], now: NOW })
+    const secondSeparate = rebuildOutcome({
+      entry: second.pending!,
+      shapeChoice: 'separate',
+      stored: [v0],
+      otherPendingSamples: [firstSeparate.pending.sample],
+      now: NOW
+    })
+
+    expect(firstSeparate.pending.sample.metadata.shapeIndex).toBe(1)
+    expect(secondSeparate.pending.sample.metadata.shapeIndex).toBe(2)
+  })
 })
 
 describe('重发同一组参数也看得见 diff', () => {

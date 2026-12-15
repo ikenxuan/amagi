@@ -490,6 +490,8 @@ export interface RebuildOutcomeInput {
   /** 合并或新建形状。与 `shapeIndex` 互斥，具体的新序号由 server 计算 */
   shapeChoice?: ShapeChoice
   stored: readonly CorpusSample[]
+  /** 同端点中其它尚未入库的待定样本，它们已分配的形状也要占序号 */
+  otherPendingSamples?: readonly CorpusSample[]
   now: Date
 }
 
@@ -505,11 +507,15 @@ export const rebuildOutcome = (input: RebuildOutcomeInput): { outcome: RecordOut
   const direction = input.direction ?? entry.sample.metadata.direction
   // 这一发覆盖同参数的旧样本，所以它本身不能占用「分开」要选的序号。
   const rest = stored.filter((entry_) => entry_.metadata.paramsHash !== entry.sample.metadata.paramsHash)
+  const otherPendingSamples = (input.otherPendingSamples ?? []).filter(
+    (sample) => sample.metadata.paramsHash !== entry.sample.metadata.paramsHash
+  )
+  const coexisting = [...rest, ...otherPendingSamples]
   const shapeIndex =
     input.shapeChoice === 'merge'
       ? 0
       : input.shapeChoice === 'separate'
-        ? nextShapeIndexOf(rest, direction)
+        ? nextShapeIndexOf(coexisting, direction)
         : (input.shapeIndex ?? entry.sample.metadata.shapeIndex)
   const sample: CorpusSample = { ...entry.sample, metadata: { ...entry.sample.metadata, direction, shapeIndex } }
   const json = serializeCorpusSample(sample)
@@ -525,7 +531,7 @@ export const rebuildOutcome = (input: RebuildOutcomeInput): { outcome: RecordOut
     direction,
     shapeIndex,
     // 跟着方向重算：换到错误那侧时序号是另一套命名空间（见 `nextShapeIndexOf`）
-    nextShapeIndex: nextShapeIndexOf(rest, direction),
+    nextShapeIndex: nextShapeIndexOf(coexisting, direction),
     diff,
     diffFiles,
     shapeChanged: diff.some((line) => line.shape),

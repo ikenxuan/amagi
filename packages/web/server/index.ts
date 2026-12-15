@@ -765,12 +765,16 @@ const handle = async (request: IncomingMessage, url: URL): Promise<Reply> => {
     if (entry === undefined) return text('这份待定样本已经不在了（服务重启过？重录一次）', 404)
 
     const stored = readSamples(entry.platform, entry.endpoint)
+    const otherPendingSamples = [...pending.entries()]
+      .filter(([id, candidate]) => id !== pendingId && candidate.platform === entry.platform && candidate.endpoint === entry.endpoint)
+      .map(([, candidate]) => candidate.sample)
     const rebuilt = rebuildOutcome({
       entry,
       ...(direction === undefined ? {} : { direction }),
       ...(shapeIndex === undefined ? {} : { shapeIndex }),
       ...(shapeChoice === undefined ? {} : { shapeChoice }),
       stored: stored.samples,
+      otherPendingSamples,
       now: new Date()
     })
     pending.set(pendingId, rebuilt.pending)
