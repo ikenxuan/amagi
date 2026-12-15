@@ -34,13 +34,13 @@ const LIVE = {
 /** 「规则」映射：fetch + 端点短名首字母大写 */
 const regularNameOf = (endpoint: string): string => `fetch${endpoint[0].toUpperCase()}${endpoint.slice(1)}`
 
-describe('client/method-names - 106 个端点一一对应、无遗漏', () => {
-  it('映射表共 106 条', () => {
-    expect(Object.keys(METHOD_NAMES)).toHaveLength(106)
+describe('client/method-names - 101 个端点一一对应、无遗漏', () => {
+  it('映射表共 101 条', () => {
+    expect(Object.keys(METHOD_NAMES)).toHaveLength(101)
   })
 
   it.each([
-    ['douyin', 52],
+    ['douyin', 47],
     ['bilibili', 27],
     ['kuaishou', 14],
     ['xiaohongshu', 13]
@@ -127,9 +127,9 @@ describe('client/method-names - 16 个不规则映射', () => {
     expect(regular).toHaveLength(65)
   })
 
-  it('25 个 App 前缀方法中24个签名通道，WebCookieWork独立使用Web凭据', () => {
+  it('20 个 App 前缀方法中，WebCookieWork 独立使用 Web 凭据', () => {
     const app = Object.entries(METHOD_NAMES).filter(([full]) => full.startsWith('douyin.app'))
-    expect(app).toHaveLength(25)
+    expect(app).toHaveLength(20)
     expect(app.every(([, method]) => method.startsWith('app'))).toBe(true)
     const signed = app.filter(([full]) => full !== 'douyin.appWebCookieWork')
     expect(signed.map(([, method]) => method).sort()).toEqual(Object.keys(douyinFetcher.aweme).sort())

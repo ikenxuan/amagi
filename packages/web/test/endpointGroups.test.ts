@@ -82,7 +82,7 @@ describe('端点目录分组', () => {
   })
 
   it('没有重复或漏项，不修改原数组，也不渲染空分组', () => {
-    const entries = ['appShareCarrierParse', 'appShareSettings', 'appCommandTrans', 'appSearch', 'appComments'].map((name) =>
+    const entries = ['appShareCarrierParse', 'appShareSettings', 'appCommandTrans', 'appFeed', 'appComments'].map((name) =>
       endpoint(name, `douyin/app/endpoints/${name}.ts`)
     )
     const before = entries.map((entry) => entry.name)

@@ -21,9 +21,9 @@ describe('工作台保存与生成', () => {
 
   it('目录 metadata 保留公开注册键，并定位新增与历史特殊文件名', () => {
     const platforms = buildEndpointList({ seeds: { version: 1, platforms: {} }, hasCookie: () => false, storedCount: () => 0 })
-    expect(platforms.flatMap((platform) => platform.endpoints)).toHaveLength(106)
+    expect(platforms.flatMap((platform) => platform.endpoints)).toHaveLength(101)
     const douyin = platforms.find((platform) => platform.platform === 'douyin')!
-    expect(douyin.endpoints).toHaveLength(52)
+    expect(douyin.endpoints).toHaveLength(47)
     for (const [name, file] of [
       ['videoWork', 'web/endpoints/videoWork.ts'],
       ['appVideoWork', 'app/endpoints/videoWork.ts'],

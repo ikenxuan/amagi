@@ -18,7 +18,7 @@ import { unsignRegistry } from '../../helpers/unsign'
  * - 分页专项 9 条（comments 7 + userVideoList 2，与 v6 行为逐条对应）
  * - `danmakuList` 分段：单段 / 多段 / 单段失败 tolerate / 按 offset_time 排序
  * - `search` 的 multi-JSON：粘连响应正确拆分合并 + 无合法块判反爬
- * - 路由唯一性：50 条路径互不重复（修 #47/#48/#54）
+ * - 路由唯一性：47 条路径互不重复（修 #47/#48/#54）
  */
 
 const DY_COOKIE = 'sessionid=test; ttwid=abc'
@@ -997,10 +997,10 @@ describe('Argus 换参重试（retryOn + retryFresh，#188）', () => {
 })
 
 describe('路由唯一性（修 #47/#48/#54）', () => {
-  it('52 条路径互不重复', () => {
+  it('47 条路径互不重复', () => {
     const paths = routePathsOf(douyinRegistry)
-    expect(paths).toHaveLength(52)
-    expect(new Set(paths).size).toBe(52)
+    expect(paths).toHaveLength(47)
+    expect(new Set(paths).size).toBe(47)
     expect(paths).toContain('/fetch_slides_info')
     expect(paths).toContain('/app_fetch_web_cookie_work')
   })

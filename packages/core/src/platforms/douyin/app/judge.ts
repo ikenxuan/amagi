@@ -10,7 +10,6 @@ export const awemeJudge: Judge = (raw, http) => {
     if (data.status_code === 8) return { ok: false, kind: 'auth', code: 'LOGIN_REQUIRED', retryable: false }
     const config = data.business_config as Record<string, unknown> | undefined
     const nil = (data.search_nil_info ?? config?.search_nil_info) as Record<string, unknown> | undefined
-    if (nil?.search_nil_type === 'invalid_type') return { ok: false, kind: 'validation', code: 'PARAM_INVALID', retryable: false }
     if (nil && ['antispam_check', 'verify_check'].includes(String(nil.search_nil_type))) {
       return { ok: false, kind: 'risk', code: 'RISK_CONTROL', retryable: false }
     }

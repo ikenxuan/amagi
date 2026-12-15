@@ -39,7 +39,6 @@ describe('App 类型独立于 Web 响应且隐藏内部参数', () => {
     expectTypeOf<DataOf<typeof awemeRegistry.appMusicInfo>>().toEqualTypeOf<Response.DouyinAppMusicInfoResponse>()
     expectTypeOf<DataOf<typeof awemeRegistry.appMusicAwemeList>>().toEqualTypeOf<Response.DouyinAppMusicAwemeListResponse>()
     expectTypeOf<DataOf<typeof awemeRegistry.appSuggestWords>>().toEqualTypeOf<Response.DouyinAppSuggestWordsResponse>()
-    expectTypeOf<DataOf<typeof awemeRegistry.appDanmakuList>>().toEqualTypeOf<Response.DouyinAppDanmakuListResponse>()
     expectTypeOf<DataOf<typeof awemeRegistry.appEmojiResourceMeta>>().toEqualTypeOf<Response.DouyinAppEmojiResourceMetaResponse>()
     expectTypeOf<DataOf<typeof awemeRegistry.appShortUrl>>().toEqualTypeOf<Response.DouyinAppShortUrlResponse>()
     expectTypeOf<DataOf<typeof awemeRegistry.appFeed>>().toEqualTypeOf<Response.DouyinAppFeedResponse>()
@@ -84,13 +83,6 @@ describe('App 类型独立于 Web 响应且隐藏内部参数', () => {
     expectTypeOf<AppSlidesWorkImageSticker['tag_interaction']['custom_tag']['name']>().toEqualTypeOf<string>()
     expectTypeOf<AppSlidesWorkImageSticker['image_index']>().toEqualTypeOf<number>()
     expectTypeOf<AppSlidesWorkImageSticker['track_info']>().toEqualTypeOf<string>()
-  })
-
-  it('无成功样本的 4 个接口保留宽类型', () => {
-    expectTypeOf<DataOf<typeof awemeRegistry.appUserFavoriteList>>().toBeAny()
-    expectTypeOf<DataOf<typeof awemeRegistry.appUserRecommendList>>().toBeAny()
-    expectTypeOf<DataOf<typeof awemeRegistry.appSearch>>().toBeAny()
-    expectTypeOf<DataOf<typeof awemeRegistry.appLiveRoomInfo>>().toBeAny()
   })
 
   it('分享接口分别声明分享规则和口令解析对象', () => {
