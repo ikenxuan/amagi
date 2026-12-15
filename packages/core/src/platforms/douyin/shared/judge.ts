@@ -232,8 +232,9 @@ const anticrawlerVerdict = (raw: unknown): JudgeVerdict | undefined => {
  * 判定规则：
  * - **`status_code` 存在且非 0 才判失败**：部分抖音接口不返回 `status_code`
  *   （如 `emojiList`），把缺失当成失败会误判。
- * - **`filter_detail.filter_reason` 存在 → `kind: 'forbidden'`**（内容被平台
- *   过滤不可见）。
+ * - **`filter_detail.filter_reason` → `kind: 'forbidden'`**：`private_filter` /
+ *   `status_self_see` 判为 `PRIVATE`，`base_charge_limit_source` 判为
+ *   `SOURCE_RESTRICTED`，其它未知原因判为 `CONTENT_FILTERED`。
  * - **验证码 → `risk` / `CAPTCHA_REQUIRED`**，两条通道都认：响应头
  *   （{@link isDouyinCaptchaHeader}，主通道，排在最前）与响应体
  *   （`verify_center_decision_conf`，排在 `status_code` 之前 —— 落到业务码那一支，
@@ -321,10 +322,23 @@ export const douyinJudge: Judge = (raw, http) => {
     return { ok: false, kind: 'risk', code: 'CAPTCHA_REQUIRED', retryable: false }
   }
 
-  // 内容过滤：filter_detail.filter_reason 存在即内容不可见
+  // filter_reason 说明当前响应被过滤，但只有已知私密原因才能归为 PRIVATE。
   const filterDetail = body.filter_detail as { filter_reason?: unknown } | undefined
-  if (filterDetail && typeof filterDetail.filter_reason === 'string' && filterDetail.filter_reason.length > 0) {
-    return { ok: false, kind: 'forbidden', code: 'PRIVATE', retryable: false }
+  const filterReason = filterDetail?.filter_reason
+  if (typeof filterReason === 'string' && filterReason.length > 0) {
+    let code: JudgeVerdict['code']
+    switch (filterReason) {
+      case 'base_charge_limit_source':
+        code = 'SOURCE_RESTRICTED'
+        break
+      case 'private_filter':
+      case 'status_self_see':
+        code = 'PRIVATE'
+        break
+      default:
+        code = 'CONTENT_FILTERED'
+    }
+    return { ok: false, kind: 'forbidden', code, retryable: false }
   }
 
   // status_code 存在且非 0 才失败；缺失视为成功。

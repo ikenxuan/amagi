@@ -175,7 +175,7 @@ describe('Web Cookie App work preserves the supplied identity', () => {
     {
       body: { status_code: 0, aweme_detail: null, filter_detail: { filter_reason: 'status_exceeded_25_story_ttl' } },
       status: 200,
-      code: 'PRIVATE',
+      code: 'CONTENT_FILTERED',
       headers: {}
     },
     { body: { status_code: 8, status_msg: 'login required' }, status: 200, code: 'LOGIN_REQUIRED', headers: {} },

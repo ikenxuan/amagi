@@ -109,12 +109,26 @@ describe('douyin 失败路径（信封语义，不抛）', () => {
     }
   }, 15_000)
 
-  it('filter_detail.filter_reason → forbidden / PRIVATE（内容不可见）', async () => {
-    const h = constantAdapter({ status_code: 0, filter_detail: { filter_reason: '私密账号' } })
+  it('filter_detail 私密原因 → forbidden / PRIVATE', async () => {
+    const h = constantAdapter({ status_code: 0, filter_detail: { filter_reason: 'private_filter' } })
     const result = await douyinFetcher.fetchVideoWork({ aweme_id: AWEME_ID }, COOKIE, { adapter: h.adapter })
 
     expect(result.success).toBe(false)
-    if (!result.success) expect(result.error.code).toBe('PRIVATE')
+    if (!result.success) expect(result.error).toMatchObject({ kind: 'forbidden', code: 'PRIVATE' })
+  })
+
+  it('filter_detail 来源限制 → forbidden / SOURCE_RESTRICTED', async () => {
+    const h = constantAdapter({ status_code: 0, filter_detail: { filter_reason: 'base_charge_limit_source' } })
+    const result = await douyinFetcher.fetchVideoWork({ aweme_id: AWEME_ID }, COOKIE, { adapter: h.adapter })
+
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error).toMatchObject({
+        kind: 'forbidden',
+        code: 'SOURCE_RESTRICTED',
+        message: '当前请求来源受限，无法获取作品详情'
+      })
+    }
   })
 
   it('参数校验失败 → validation 失败信封（v6 这里抛错）', async () => {

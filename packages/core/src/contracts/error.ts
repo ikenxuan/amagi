@@ -64,6 +64,8 @@ export type AmagiErrorCode =
   | 'NOT_FOUND'
   | 'DELETED'
   | 'PRIVATE'
+  | 'SOURCE_RESTRICTED'
+  | 'CONTENT_FILTERED'
   | 'GEO_RESTRICTED'
   | 'PAID_CONTENT'
   // platform / transport
@@ -193,6 +195,8 @@ export const DEFAULT_ERROR_MESSAGES = {
   NOT_FOUND: '资源不存在',
   DELETED: '资源已删除或已下架',
   PRIVATE: '资源为私密状态',
+  SOURCE_RESTRICTED: '当前请求来源受限，无法获取作品详情',
+  CONTENT_FILTERED: '作品被平台过滤，当前请求无法获取详情',
   GEO_RESTRICTED: '资源受地区限制',
   PAID_CONTENT: '资源为付费内容',
   PLATFORM_ERROR: '平台返回了错误',

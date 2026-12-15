@@ -55,13 +55,18 @@ describe('① status_code 缺失判成功（修 undefined !== 0 误判）', () =
   })
 })
 
-describe('② filter_detail 判 forbidden', () => {
-  it('filter_detail.filter_reason 存在判 forbidden / PRIVATE', () => {
-    const verdict = douyinJudge({ status_code: 0, filter_detail: { filter_reason: '内容不可见' } }, { status: 200 })
+describe('② filter_detail 按 filter_reason 分类 forbidden', () => {
+  it.each([
+    { reason: 'private_filter', code: 'PRIVATE' },
+    { reason: 'status_self_see', code: 'PRIVATE' },
+    { reason: 'base_charge_limit_source', code: 'SOURCE_RESTRICTED' },
+    { reason: 'unrecognized_filter', code: 'CONTENT_FILTERED' }
+  ])('$reason → $code', ({ reason, code }) => {
+    const verdict = douyinJudge({ status_code: 0, filter_detail: { filter_reason: reason } }, { status: 200 })
     expect(verdict.ok).toBe(false)
     if (!verdict.ok) {
       expect(verdict.kind).toBe('forbidden')
-      expect(verdict.code).toBe('PRIVATE')
+      expect(verdict.code).toBe(code)
     }
   })
 
@@ -160,7 +165,7 @@ describe('⑤ 业务码没结论时看 HTTP 状态', () => {
 
   it('业务码已给出结论时不被 HTTP 状态改判', () => {
     // filter_detail 的 forbidden 结论优先于 403 的 risk 结论
-    const verdict = douyinJudge({ status_code: 0, filter_detail: { filter_reason: '内容不可见' } }, { status: 403 })
+    const verdict = douyinJudge({ status_code: 0, filter_detail: { filter_reason: 'private_filter' } }, { status: 403 })
     expect(verdict.ok).toBe(false)
     if (!verdict.ok) expect(verdict.kind).toBe('forbidden')
   })
