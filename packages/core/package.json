@@ -1,6 +1,6 @@
 {
   "name": "@ikenxuan/amagi",
-  "version": "7.0.0-beta.11",
+  "version": "7.0.0-beta.12",
   "description": "抖音、B站的 web 端相关数据接口基于 Node.js 的实现",
   "keywords": [
     "api",
@@ -106,5 +106,5 @@
     "vite": "8.3.1"
   },
   "preferUnplugged": true,
-  "timestamp": "2026-12-15T08:43:51.704Z"
+  "timestamp": "2026-12-15T09:18:40.555Z"
 }
