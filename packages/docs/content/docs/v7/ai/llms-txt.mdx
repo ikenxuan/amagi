@@ -4,7 +4,7 @@ description: 让 AI 助手理解 Amagi 文档
 icon: FileText
 ---
 
-> 让 Claude、Cursor、Windsurf 等 AI 助手能够理解和使用 Amagi 文档
+> 让 Claude、Codex、Windsurf 等 AI 助手能够理解和使用 Amagi 文档
 
 我们提供 [LLMs.txt](https://llmstxt.org/) 文件，让 AI 编码助手能够访问 Amagi 文档。
 
@@ -17,21 +17,15 @@ icon: FileText
 
 ## 集成方式
 
-### Cursor
+### Codex
 
-使用 `@Docs` 功能：
+在 Codex 项目的 `AGENTS.md` 中加入 Amagi 文档入口，Codex 会在处理相关任务时按指引查阅文档：
 
-```
-@Docs https://ikenxuan.github.io/amagi/llms-full.txt
-```
-
-或在聊天中直接引用：
-
-```
-使用 Amagi 文档：https://ikenxuan.github.io/amagi/llms.txt
+```md
+使用 `@ikenxuan/amagi` 时，先阅读 https://ikenxuan.github.io/amagi/llms.txt，并按需打开相关文档页面。
 ```
 
-[了解更多](https://docs.cursor.com/context/@-symbols/@-docs)
+也可以在任务提示中直接提供文档地址。`llms.txt` 提供快速索引，`llms-full.txt` 包含完整文档。
 
 ### Cline (VS Code)
 
