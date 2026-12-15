@@ -1,9 +1,9 @@
-import axios, { AxiosError, type AxiosRequestConfig, type AxiosResponse } from 'axios'
+import axios, { Axios, AxiosError, type AxiosRequestConfig, type AxiosResponse } from 'axios'
 
 import type { AmagiErrorCode, ErrorKind } from '../contracts/error'
 import type { RequestTrace, TraceReason } from '../contracts/meta'
 import { AmagiHeaders, type HeadersInput, type RawResponse, type RequestConfig, type RequestSpec } from '../contracts/request'
-import { bigintSafeParseConfig } from './axiosJson'
+import { bigintSafeParseConfig, transformResponseBigintSafe } from './axiosJson'
 import { decideRetry, DEFAULT_MAX_RETRIES, type RetryPolicy } from './retry'
 import { TraceCollector } from './trace'
 
@@ -155,6 +155,9 @@ export interface HttpClientOptions {
 
 const defaultSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
+// complete 请求已在 buildAxiosConfig 合并并清理全局配置，发送时不得再次注入 axios.defaults。
+const completeAxios = new Axios()
+
 /**
  * 把 axios 的响应头归一化成大小写不敏感容器
  * @param headers - axios 响应头
@@ -241,7 +244,7 @@ export class HttpClient {
       this.publishRequest(started)
 
       try {
-        const res = await axios(config)
+        const res = await (spec.complete ? completeAxios.request(config) : axios(config))
         return this.finish(end({ status: res.status }), res, spec)
       } catch (cause) {
         if (!(cause instanceof AxiosError)) {
@@ -253,7 +256,7 @@ export class HttpClient {
           attempt,
           errno: cause.response ? undefined : cause.code,
           status: cause.response?.status,
-          policy: this.options.retry
+          policy: spec.noRetry ? { maxRetries: 0 } : this.options.retry
         })
 
         if (!decision.retry) {
@@ -342,24 +345,27 @@ export class HttpClient {
    * @returns axios 配置
    */
   private buildAxiosConfig(spec: RequestSpec, perCall?: RequestConfig): AxiosRequestConfig {
-    const headers = new AmagiHeaders(this.options.headers)
-      .merge(this.options.requestConfig?.headers as HeadersInput)
-      .merge(perCall?.headers as HeadersInput)
-      .merge(spec.headers)
+    const headers = spec.complete
+      ? new AmagiHeaders(spec.headers)
+      : new AmagiHeaders(this.options.headers)
+          .merge(this.options.requestConfig?.headers as HeadersInput)
+          .merge(perCall?.headers as HeadersInput)
+          .merge(spec.headers)
 
     for (const name of spec.dropHeaders ?? []) {
       headers.delete(name)
     }
 
     // 无请求体就没有内容类型：浏览器的 GET 不带 content-type，平台基线里的那一条只服务于 POST
-    if (spec.body === undefined) headers.delete('content-type')
+    if (spec.body === undefined && !spec.complete) headers.delete('content-type')
 
     const { headers: _baseHeaders, ...baseRest } = this.options.requestConfig ?? {}
     const { headers: _callHeaders, ...callRest } = perCall ?? {}
     // UA 原样发出：a_bogus 的 UA 摘要、sec-ch-ua、抖音 `browser_name`、小红书 webprofile
     // 指纹都按 ctx.userAgent 算，出口再改写就自相矛盾。2026-10-07 前这里剥掉 ` Edg/x`，
     // 发出的是 Chrome UA，签进 a_bogus 的却是带 Edg 的原 UA。
-    return {
+    const config: AxiosRequestConfig = {
+      ...(spec.complete ? axios.defaults : {}),
       ...baseRest,
       ...callRest,
       ...bigintSafeParseConfig(callRest, baseRest),
@@ -369,6 +375,29 @@ export class HttpClient {
       ...(spec.body === undefined ? {} : { data: spec.body }),
       ...(spec.responseType === undefined ? {} : { responseType: spec.responseType })
     }
+    if (spec.complete) {
+      // 签名覆盖最终 URL 和 body；调用方的 Web 身份与参数不得再次改写它们。
+      for (const key of [
+        'params',
+        'paramsSerializer',
+        'auth',
+        'baseURL',
+        'transformRequest',
+        'transformResponse',
+        'parseReviver',
+        'beforeRedirect',
+        'xsrfCookieName',
+        'xsrfHeaderName',
+        'withXSRFToken'
+      ] as const) {
+        delete config[key]
+      }
+      config.transformRequest = [(body) => body]
+      config.transformResponse = [transformResponseBigintSafe]
+      config.maxRedirects = 0
+      if (spec.body === undefined) delete config.data
+    }
+    return config
   }
 
   /**

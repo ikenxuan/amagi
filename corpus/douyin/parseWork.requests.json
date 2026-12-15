@@ -13,7 +13,7 @@
       "params": {
         "aweme_id": "7464592713841708324"
       },
-      "recordedAt": "2026-09-08T09:58:44Z",
+      "recordedAt": "2026-12-06T18:41:07Z",
       "verdict": "ok",
       "sampleHash": "25aaa0b27242",
       "shapeKey": "sk1-ab9b9f9c97b3fb3e"
@@ -24,10 +24,10 @@
       "params": {
         "aweme_id": "7682731536692579627"
       },
-      "recordedAt": "2026-09-08T09:59:56Z",
+      "recordedAt": "2026-12-06T18:41:08Z",
       "verdict": "ok",
       "sampleHash": "5a05a10190fe",
-      "shapeKey": "sk1-5115ac90e14da024"
+      "shapeKey": "sk1-4e5ce2d068ec23e1"
     },
     {
       "paramsHash": "a40eae4c5487",
@@ -35,10 +35,10 @@
       "params": {
         "aweme_id": "7465625555229003066"
       },
-      "recordedAt": "2026-09-09T04:22:41Z",
+      "recordedAt": "2026-12-06T18:41:08Z",
       "verdict": "ok",
       "sampleHash": "a40eae4c5487",
-      "shapeKey": "sk1-ffd3cf27cd58346a"
+      "shapeKey": "sk1-964129b0963b8bcb"
     },
     {
       "paramsHash": "75f26297465e",
@@ -46,10 +46,10 @@
       "params": {
         "aweme_id": "7613245291227090185"
       },
-      "recordedAt": "2026-09-09T05:31:26Z",
+      "recordedAt": "2026-12-06T18:41:09Z",
       "verdict": "ok",
       "sampleHash": "75f26297465e",
-      "shapeKey": "sk1-2bb68f40a7be0cde"
+      "shapeKey": "sk1-93aa9c4e43471a3e"
     },
     {
       "paramsHash": "850825ff9546",
@@ -57,10 +57,10 @@
       "params": {
         "aweme_id": "7591875747808560613"
       },
-      "recordedAt": "2026-09-09T10:28:50Z",
+      "recordedAt": "2026-12-06T18:41:09Z",
       "verdict": "ok",
       "sampleHash": "850825ff9546",
-      "shapeKey": "sk1-7aa0f55d60f4c4ab"
+      "shapeKey": "sk1-3a7364605352fe35"
     },
     {
       "paramsHash": "bb3dd9b9a6ad",
@@ -68,10 +68,22 @@
       "params": {
         "aweme_id": "7682745595106266409"
       },
-      "recordedAt": "2026-09-09T10:46:38Z",
+      "recordedAt": "2026-12-06T18:41:10Z",
       "verdict": "ok",
       "sampleHash": "bb3dd9b9a6ad",
-      "shapeKey": "sk1-9649467a6eb33d14"
+      "shapeKey": "sk1-1cc351b10aaff509"
+    },
+    {
+      "paramsHash": "244d7b14f86a",
+      "label": "web-mobile 响应",
+      "params": {
+        "request_mode": "web-mobile",
+        "aweme_id": "7465625555229003066"
+      },
+      "recordedAt": "2026-12-06T16:21:23Z",
+      "verdict": "ok",
+      "sampleHash": "244d7b14f86a",
+      "shapeKey": "sk1-3f5d3c5f3e64a1d6"
     }
   ]
 }

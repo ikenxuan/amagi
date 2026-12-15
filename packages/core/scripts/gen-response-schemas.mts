@@ -30,7 +30,7 @@ import { PLATFORMS } from '../src/contracts/platform'
 import type { Platform } from '../src/contracts/platform'
 import type { ResponseSchema, ResponseSchemaMap, ResponseSchemas } from '../src/contracts/response-schema'
 import { bilibiliRegistry } from '../src/platforms/bilibili/endpoints'
-import { douyinRegistry } from '../src/platforms/douyin/endpoints'
+import { douyinRegistry } from '../src/platforms/douyin/registry'
 import { kuaishouRegistry } from '../src/platforms/kuaishou/endpoints'
 import { xiaohongshuRegistry } from '../src/platforms/xiaohongshu/endpoints'
 
@@ -152,6 +152,38 @@ const buildAliasIndex = (): Map<string, { orig: string; file: string }> => {
   return map
 }
 /**
+ * 注册表键 → 端点声明文件。
+ *
+ * 抖音按 web / app 分目录、注册表键还保留历史前缀（app*、guest*），其余平台
+ * 仍是「键名即文件名」的平铺结构。
+ * @param platform - 平台目录名
+ * @param endpoint - 注册表键
+ * @returns 端点声明文件的绝对路径
+ */
+const endpointSourcePath = (platform: Platform, endpoint: string): string => {
+  if (platform !== 'douyin') return join(CORE, 'src/platforms', platform, 'endpoints', `${endpoint}.ts`)
+  const base = join(CORE, 'src/platforms', 'douyin')
+  const web = join(base, 'web', 'endpoints', `${endpoint}.ts`)
+  if (existsSync(web)) return web
+  if (endpoint.startsWith('guest')) {
+    const name = endpoint.slice('guest'.length)
+    return join(base, 'web', 'endpoints', 'guest', `${name[0]!.toLowerCase()}${name.slice(1)}.ts`)
+  }
+  // 这些 App 合同的注册键与内部文件名不只相差 app 前缀；WebCookie 保留公开凭据语义。
+  const appFile =
+    endpoint === 'appEmojiResourceMeta'
+      ? 'emojiResource'
+      : endpoint === 'emojiResourceMeta'
+        ? 'emojiResourceGuest'
+        : endpoint === 'appWebCookieWork'
+          ? 'cookieWork'
+          : undefined
+  if (appFile) return join(base, 'app', 'endpoints', `${appFile}.ts`)
+  const name = endpoint.startsWith('app') ? `${endpoint[3]!.toLowerCase()}${endpoint.slice(4)}` : endpoint
+  return join(base, 'app', 'endpoints', `${name}.ts`)
+}
+
+/**
  * 扫描端点文件里的 `response: type<X>()`。
  * @param endpointFile - 端点声明文件
  * @returns 类型名；`any` 或没写返回 null
@@ -172,7 +204,7 @@ const responseTypeOf = (endpointFile: string): string | null => {
  * - 跨端点：`EmojiList_V0` 这类几乎每个平台都有
  * - **同端点的多个叶子之间**：`DynamicTypeAV` / `DynamicTypeDraw` … 各自声明一份同名辅助类型
  *   （`Data` / `Item`）。只用 operationId 做前缀会让它们互相覆盖，所以前缀细到叶子。
- * 点号在 JSON Pointer 里不需要转义，只 `/` 和 `~` 需要。
+ * 泛型等类型名可能含 OpenAPI 组件名不允许的字符；定义键与引用统一编码，避免断链。
  * @param raw - 生成器对单个叶子类型的输出
  * @param prefix - `<operationId>.<叶子类型名>`
  * @param into - 共享的 definitions 容器（就地写入）
@@ -187,22 +219,28 @@ const flattenInto = (raw: ResponseSchema, prefix: string, into: ResponseSchemaMa
     definitions?: ResponseSchemaMap
     $schema?: string
   }
+  const componentKey = (name: string): string =>
+    `${prefix}.${name.replace(/[^A-Za-z0-9._-]/g, (character) => `_${character.charCodeAt(0).toString(16)}_`)}`
   const rewrite = (node: unknown): unknown => {
     if (Array.isArray(node)) return node.map(rewrite)
     if (node && typeof node === 'object') {
       const out: Record<string, unknown> = {}
       for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
-        out[k] =
-          k === '$ref' && typeof v === 'string' && v.startsWith('#/definitions/')
-            ? `#/components/schemas/${prefix}.${v.slice('#/definitions/'.length)}`
-            : rewrite(v)
+        if (k === '$ref' && typeof v === 'string' && v.startsWith('#/definitions/')) {
+          // 生成器在引用中对泛型名做 URI 编码，definitions 的键仍是原始类型名。
+          // 先还原 URI / JSON Pointer，再与定义键使用相同的 OpenAPI 命名规则。
+          const name = decodeURIComponent(v.slice('#/definitions/'.length)).replace(/~1/g, '/').replace(/~0/g, '~')
+          out[k] = `#/components/schemas/${componentKey(name)}`
+        } else {
+          out[k] = rewrite(v)
+        }
       }
       return out
     }
     return node
   }
   for (const [name, def] of Object.entries(definitions)) {
-    const key = `${prefix}.${name}`
+    const key = componentKey(name)
     const next = rewrite(def) as ResponseSchema
     // **撞名必须炸，不能覆盖**。2026-09-15 踩过：前缀只到 operationId 时，同一端点的
     // 多个叶子各有一份 `Data` / `Item`，后者静默盖掉前者 —— 引用全都解析得通、
@@ -259,7 +297,7 @@ export const buildResponseSchemas = (): ResponseSchemas => {
   for (const platform of PLATFORMS) {
     const index = buildDeclIndex(join(GENERATED, platform))
     for (const short of Object.keys(REGISTRIES[platform])) {
-      const endpointFile = join(CORE, 'src/platforms', platform, 'endpoints', `${short}.ts`)
+      const endpointFile = endpointSourcePath(platform, short)
       let typeName: string | null
       try {
         typeName = responseTypeOf(endpointFile)

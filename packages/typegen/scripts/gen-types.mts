@@ -13,9 +13,9 @@
 //
 // 两处与 gen-openapi 不同，都是因为这里是「一棵目录树」而不是单文件：
 //
-// 1. `--check` 还要认出**多出来的文件**。端点删掉、判别式取值改名之后，旧文件会留在树里，
-//    而只比对「生成的每个文件内容对不对」是发现不了的 —— 那种残留文件会被下游 import，
-//    然后描述一个已经不存在的响应。
+// 1. `--check` 按有本地样本的端点比对内容和残留文件，barrel 则根据完整产物树自检。
+//    响应样本不进 git，因此缺少某个端点的本地样本时，只能跳过该端点的内容比对。
+//    有样本的端点仍会检查判别式取值改名等变化留下的旧文件。
 // 2. 写盘前**先清空输出目录**，理由同上。清的是整棵 generated/ 树，所以那底下不能放手写文件。
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -31,6 +31,7 @@ import {
   type JsonValue,
   parseDocSidecar,
   parseRequestCollection,
+  pascal,
   planCorpusTypes,
   reconcileBarrels,
   type RequestCollection
@@ -144,17 +145,16 @@ const sampleCount = endpoints.reduce((sum, entry) => sum + entry.samples.length,
 
 const committed = new Map(listFiles(OUT_DIR).map((path) => [path, normalize(readFileSync(join(OUT_DIR, path), 'utf8'))]))
 
-// 破坏性变更：与**已提交的**产物比。**有证据时**两种模式都报 —— 生成时报是为了让人当场看见
-// 「这次加的样本把某个字段变没了」，而不是等 CI 或等下游编译红了才回头找。
-//
-// 零样本时一处都不报：那时 `plan.files` 里只剩一个 `export {}` 的空壳 barrel（没有样本就没有
-// 端点文件），拿已提交的整棵树跟它比，得到的是「每个文件都不再产出了」—— 那是「手上没有证据」
-// 的假象，不是发现。而「产物在 git 里、样本不在」正是 CI / 新克隆的常态，于是这段会每跑一次
-// 喷一次、恒定为噪音；读日志的人学会忽略它之后，真有破坏性变更时这条提醒就已经没人看了。
-//
-// 它**不改退出码**：平台真删了字段时这些告警全是对的，拦住反而是错的。
-// 这道提醒要解决的是「悄无声息」，不是「不许发生」。
-const breaking: BreakingChange[] = sampleCount === 0 ? [] : detectBreakingChanges(committed, plan.files)
+// 样本按端点留在本机，检查范围由这些端点决定。相同端点下的旧变体仍属于检查范围。
+const sampledDirectories = new Set(
+  endpoints.filter((entry) => entry.samples.length > 0).map(({ platform, endpoint }) => `${platform}/${pascal(endpoint)}`)
+)
+const hasLocalSamples = (path: string): boolean => sampledDirectories.has(path.split('/').slice(0, 2).join('/'))
+const sampledCommitted = new Map([...committed].filter(([path]) => hasLocalSamples(path)))
+
+// 检查模式只比较有本地证据的端点。全量生成会重建整棵树，仍须报告所有将被删除的产物。
+// 破坏性变更用于提醒下游适配，退出码由后面的产物一致性检查决定。
+const breaking: BreakingChange[] = sampleCount === 0 ? [] : detectBreakingChanges(check ? sampledCommitted : committed, plan.files)
 if (breaking.length > 0) {
   const red = breaking.filter((change) => change.breaksReaders)
   console.warn(`\n💥 破坏性变更 ${red.length} 处（另有 ${breaking.length - red.length} 处不影响下游读取）：`)
@@ -197,39 +197,37 @@ const findBarrelProblems = (expected: ReadonlyMap<string, string>): string[] => 
   return problems
 }
 
-if (check && sampleCount === 0) {
-  // 没有样本就没有可比的对象。此时**既不报一致也不报失败**：
-  // 报一致是假绿灯（产物里有 24 个文件，而这一轮什么都没生成出来）；
-  // 报失败会把「这台机器上没录过样本」当成错误，而那是 CI 上的常态。
-  console.log('corpus/ 里没有样本，跳过一致性比对 —— 样本是运行时内容、不进 git，这条只在本地有样本时能验')
-  console.log(`已提交的产物：${committed.size} 个文件（本次没有可比的证据）`)
-  console.log('破坏性变更也一并没查：拿空计划去比只会把每个文件都报成「不再产出」，那是同一个「没有证据」，不是发现')
-  // 但「barrel 与产物树是否一致」在这里验得了 —— 树自己就是 barrel 的全部输入。
-  // 这次事故恰好只落在这一类里：一致性比对短路了、`tsc` 认 `export {}`、体积门禁只数行数，
-  // 四处都没说话（见 findBarrelProblems）
+if (check) {
+  if (sampleCount === 0) {
+    console.log('corpus/ 里没有样本，跳过一致性比对 —— 样本是运行时内容、不进 git，这条只在本地有样本时能验')
+    console.log(`已提交的产物：${committed.size} 个文件（本次没有可比的证据）`)
+    console.log('破坏性变更也一并没查：拿空计划去比只会把每个文件都报成「不再产出」，那是同一个「没有证据」，不是发现')
+  } else {
+    const checkedPaths = paths.filter(hasLocalSamples)
+    const stale = [...sampledCommitted.keys()].filter((path) => !plan.files.has(path))
+    const missing = checkedPaths.filter((path) => !committed.has(path))
+    const changed = checkedPaths.filter((path) => committed.has(path) && committed.get(path) !== plan.files.get(path))
+    if (stale.length === 0 && missing.length === 0 && changed.length === 0) {
+      console.log(`生成的响应类型与 corpus 一致：${checkedPaths.length} 个文件（${sampledDirectories.size} 个有本地样本的端点）`)
+    } else {
+      for (const path of missing) console.error(`缺文件：${path}`)
+      for (const path of changed) console.error(`内容不一致：${path}`)
+      for (const path of stale) console.error(`多余的残留文件：${path}（该端点的本地样本已不再生成此文件）`)
+      console.error('在响应类型控制台重新生成对应端点并提交')
+      process.exitCode = 1
+    }
+    const skippedCount = [...committed.keys()].filter((path) => !isBarrelPath(path) && !hasLocalSamples(path)).length
+    if (skippedCount > 0) console.log(`另有 ${skippedCount} 个端点文件缺少本地样本，跳过内容比对`)
+  }
+
+  // 所有检查模式都根据完整产物树验证 barrel，包含本机没有响应样本的端点。
   const expected = reconcileBarrels(OUT_DIR)
   const barrelProblems = findBarrelProblems(expected)
   if (barrelProblems.length === 0) {
     console.log(`barrel 自检：${expected.size} 个 barrel 与产物树一致`)
   } else {
     for (const problem of barrelProblems) console.error(`❌ ${problem}`)
-    console.error('barrel 是产物树的派生物：跑 pnpm gen:types 重新生成并提交（不要手改 packages/response-types/src/generated/）')
-    process.exitCode = 1
-  }
-} else if (check) {
-  const existing = [...committed.keys()]
-  const stale = existing.filter((path) => !plan.files.has(path))
-  const missing = paths.filter((path) => !existing.includes(path))
-  const changed = paths.filter((path) => existing.includes(path) && committed.get(path) !== plan.files.get(path))
-  if (stale.length === 0 && missing.length === 0 && changed.length === 0) {
-    console.log(`生成的响应类型与 corpus 一致：${paths.length} 个文件`)
-  } else {
-    // 三类分开报：残留文件是最容易被忽略的一类 —— 它描述的是一个已经不存在的响应，
-    // 而只比对「生成的文件内容对不对」永远发现不了它
-    for (const path of missing) console.error(`缺文件：${path}`)
-    for (const path of changed) console.error(`内容不一致：${path}`)
-    for (const path of stale) console.error(`多余的残留文件：${path}（corpus 里已经没有对应样本）`)
-    console.error('跑 pnpm gen:types 重新生成并提交（不要手改产物）')
+    console.error('barrel 是产物树的派生物：通过响应类型控制台重新生成端点以同步导出，并提交产物')
     process.exitCode = 1
   }
 } else {

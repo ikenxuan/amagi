@@ -4,8 +4,7 @@
 // 文件名里的 `_V<n>` 是**同一判别式取值下的形状序号，不是 API 版本号**：
 // 只有当同一判别式取值下仍然存在无法合并的形状差异时才 +1。
 //
-// 证据：6 份响应（amagi 6.6.0）。参数与说明在 corpus/douyin/parseWork.requests.json 里
-//   aweme_id
+// 证据：5 份响应（amagi 7.0.0-beta.11）。参数与说明在 corpus/douyin/parseWork.requests.json 里
 //   aweme_id  单个视频
 //   aweme_id  合辑作品
 //   aweme_id  图集作品
@@ -13,8 +12,7 @@
 //   aweme_id  视频带游戏卡片推广
 
 export type ParseWork_V0 = {
-  aweme_detail: AwemeDetail | null
-  filter_detail?: FilterDetail
+  aweme_detail: AwemeDetail
   log_pb: LogPb
   status_code: number
   [property: string]: any
@@ -28,7 +26,7 @@ type AwemeDetail = {
   authentication_token: string
   author: Author
   author_mask_tag: number
-  author_user_id: number
+  author_user_id: string | number
   aweme_acl?: AwemeAcl
   aweme_control: AwemeControl
   aweme_id: string
@@ -49,7 +47,7 @@ type AwemeDetail = {
   clip_paging?: ClipPaging
   collect_stat: number
   collection_corner_mark: number
-  comment_gid: number
+  comment_gid: string
   comment_list: null
   comment_permission_info: CommentPermissionInfo
   commerce_config_data: null
@@ -66,6 +64,7 @@ type AwemeDetail = {
   distribute_circle: DistributeCircle
   diversion_bar_info: unknown[]
   douplus_user_type: number
+  douyin_p_c_video_extra?: string
   douyin_pc_video_extra_seo: string
   duet_aggregate_in_music_tab: boolean
   duration: number
@@ -91,7 +90,6 @@ type AwemeDetail = {
   geofencing_regions: null
   group_id: string
   guide_scene_info: { [property: string]: any }
-  history_progress_rate?: string
   horizontal_type?: number
   hybrid_label: null
   image_album_music_info: ImageAlbumMusicInfo
@@ -104,7 +102,7 @@ type AwemeDetail = {
   img_bitrate: unknown[] | null
   impression_data: ImpressionData
   incentive_item_type: number
-  interaction_stickers: null
+  interaction_stickers: WorkInteractionSticker[] | null
   is_24_story: number
   is_25_story: number
   is_ads: boolean
@@ -132,6 +130,7 @@ type AwemeDetail = {
   label_top_text: null
   libfinsert_task_id: string
   long_video: null
+  luna_video_candidate_status?: string
   main_arch_common?: string
   mark_largely_following: boolean
   media_type: number
@@ -192,6 +191,8 @@ type AwemeDetail = {
   vtag_search?: VtagSearch
   xigua_base_info: XiguaBaseInfo
   [property: string]: any
+  ip_attribution?: string
+  city?: string
 }
 
 type AnchorInfo = {
@@ -231,12 +232,15 @@ type ArticleInfo = {
   article_id: string
   article_title: string
   article_type: number
+  business_id: string
+  client_data: string
   container_lynx_url: string
   detail_lynx_url: string
   fe_data: string
   has_more: boolean
   is_cartoon: number
   read_time: number
+  search_article_lynx_url: string
   [property: string]: any
 }
 
@@ -457,10 +461,10 @@ type FeedCommentConfig = {
 }
 
 type FollowShootClipInfo = {
-  clip_from_platform?: number
-  clip_from_user?: number
-  clip_video_all?: number
-  origin_clip_id?: number
+  clip_from_platform?: string
+  clip_from_user?: string
+  clip_video_all?: string
+  origin_clip_id?: string
   [property: string]: any
 }
 
@@ -534,6 +538,7 @@ type Image = {
   video?: Video
   width: number
   [property: string]: any
+  interaction_stickers?: WorkInteractionSticker[] | null
 }
 
 type Video = {
@@ -584,6 +589,7 @@ type PlayAddr = {
   file_cs: string
   file_hash: string
   height: number
+  res_enum: number
   uri: string
   url_key: string
   url_list: string[]
@@ -641,7 +647,7 @@ type Music = {
   end_time: number
   external_song_info: unknown[]
   extra: string
-  id: number
+  id: string
   id_str: string
   is_audio_url_with_cookie: boolean
   is_commerce_music: boolean
@@ -708,7 +714,7 @@ type SearchImpr = {
 
 type Song = {
   artists: null
-  id: number
+  id: string
   id_str: string
   [property: string]: any
 }
@@ -869,6 +875,7 @@ type Video2 = {
   is_long_video?: number
   is_source_HDR?: number
   meta: string
+  misc_download_addrs?: string
   origin_cover: AvatarThumb
   play_addr: PlayAddr3
   play_addr_265?: PlayAddr
@@ -915,6 +922,7 @@ type PlayAddr2 = {
   file_cs?: string
   file_hash: string
   height: number
+  res_enum: number
   uri: string
   url_key: string
   url_list: string[]
@@ -969,6 +977,7 @@ type PlayAddr3 = {
   file_cs?: string
   file_hash?: string
   height: number
+  res_enum?: number
   uri: string
   url_key?: string
   url_list: string[]
@@ -1060,16 +1069,20 @@ type XiguaBaseInfo = {
   [property: string]: any
 }
 
-type FilterDetail = {
-  aweme_id: string
-  detail_msg: string
-  filter_reason: string
-  icon: string
-  notice: string
-  [property: string]: any
-}
-
 type LogPb = {
   impr_id: string
   [property: string]: any
+}
+
+// 作品/图片级贴字：仅JSON结构，不渲染、不下载媒体。
+type WorkInteractionSticker = {
+  image_index?: number
+  tag_interaction?: WorkStickerTag | null
+  track_info?: string
+  [property: string]: unknown
+}
+type WorkStickerTag = {
+  title?: string
+  custom_tag?: { name?: string } | null
+  [property: string]: unknown
 }

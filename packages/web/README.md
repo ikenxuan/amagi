@@ -78,6 +78,94 @@ pnpm console:web      # 浏览器侧（Vite dev server，把 /api/* 代理到上
 （指向 `src/index.ts`）在 Node 与 tsx 下默认不启用，所以它得先构建出 `dist`。
 `packages/docs` 的 `dev` / `build` / `typecheck` 三个 script 也都是这么开头的。
 
+## 无浏览器环境用 CLI
+
+`packages/web` 的 Node server 已经包含录制、判定、脱敏、响应方向与形状选择、样本保存、请求集合、类型生成、已生成类型读取、样本结构查看和样本对比。CLI 只是这套 HTTP API 的终端适配层，所以它与浏览器控制台共享同一套业务逻辑。
+
+CLI 需要 Node.js `>=22`。它面向 AI Agent，默认输出使用低 token 的 Agent-friendly TOON。TTY 中的数据输出遵循 Incur 的 `agent-only` 策略，管道、MCP 和显式格式请求仍会返回结构化结果。
+
+先让 server 常驻，再在另一个终端运行 CLI：
+
+```bash
+pnpm console:server
+pnpm console:cli --help
+pnpm console:cli endpoints list --json
+```
+
+默认连接 `http://127.0.0.1:7345`。也可以用 `--url` 或环境变量 `AMAGI_CONSOLE_URL` 指向别的 server，用 `--token` 或 `AMAGI_CONSOLE_TOKEN` 传远程 server 的口令。全局选项可以放在命令前或命令后：
+
+```bash
+pnpm console:cli --url http://127.0.0.1:7356 endpoints list --json
+```
+
+`--json` 输出适合脚本和 AI 工具继续处理。`--schema` 返回当前命令的输入和输出 Schema，`--llms` 输出完整的 Markdown 命令说明。Incur 还提供 `--mcp`、`mcp add` 和 `skills add`，可以把 CLI 注册为 stdio MCP server 或生成 Agent Skill。MCP 使用 progressive discovery，Agent 先搜索命令目录，再按需读取单个命令的 Schema，最后调用对应工具，避免一次加载所有命令参数。
+
+CLI 返回 JSON 响应正文和 TypeScript 源码，不携带浏览器专用的 Shiki HTML。CLI 不返回 cookie 值，只返回是否存在、长度和来源。
+
+命令树对应 Web 控制台的业务动作：
+
+```text
+endpoints list|search|show
+record one|batch
+pending list|show|update|store|discard
+cookies status|set|clear
+requests list|get|groups|upsert|remove
+types generate|show
+samples inspect|compare
+```
+
+常用录制流程如下：
+
+```bash
+pnpm console:cli endpoints show bilibili videoInfo --json
+pnpm console:cli record one bilibili videoInfo --params '{"bvid":"BV1xx411c7mD"}'
+pnpm console:cli record one bilibili videoInfo --params-file params.json --save --generate
+pnpm console:cli record one bilibili videoInfo --params - --json < params.json
+pnpm console:cli record batch bilibili videoInfo --save
+```
+
+`record one` 默认只预览结果，会回传 `pendingId`。参数来源按以下优先级合并，当前端点 schema 中对应的首个配置 seed 值、`--request-hash` 指向的请求集合预设、`--params` 或 `--params-file` 的显式参数。`--omit` 会在发送前移除可选字段，必填字段不能省略。无参数端点会使用空对象参数。
+
+`--save` 保存样本，`--share "说明"` 同时保存样本和请求参数，`--generate` 保存这次待审核样本并生成该端点的类型。`--direction success|error` 可以在录制后声明响应方向，`--shape-index <n>` 选择类型形状序号，`--shape-choice merge|separate` 选择合并现有形状或新建形状。批量录制使用端点的配置 seed 矩阵。
+
+待定样本也可以拆成多条命令处理：
+
+```bash
+pnpm console:cli pending list --json
+pnpm console:cli pending show <pendingId> --json
+pnpm console:cli pending update <pendingId> --direction success --shape-choice merge
+pnpm console:cli pending store <pendingId>
+pnpm console:cli pending store <pendingId> --share "公开视频样本"
+pnpm console:cli pending discard <pendingId>
+```
+
+`pending list` 只返回队列摘要，不会为每条样本重新生成类型声明和语法高亮。`pending show` 会返回完整响应、脱敏样本、类型声明、类型 diff 和 HTTP 收据。`samples inspect <pendingId> --raw` 查看原始响应，默认查看脱敏样本。也可以对本地 JSON 做结构树查看：
+
+```bash
+pnpm console:cli samples inspect --payload '{"code":0,"data":{"id":1}}' --json
+pnpm console:cli samples inspect --payload-file response.json --json
+```
+
+待定样本放在 server 的进程内存中，录制、修改方向、保存或丢弃需要连接同一个常驻 server。server 重启后这些 `pendingId` 会失效。请求集合和类型产物会写入仓库，`cookies status` 显示存在状态、长度和来源，凭证值留在 server 与 `packages/web/.env` 内：
+
+```bash
+pnpm console:cli cookies status --json
+pnpm console:cli cookies set bilibili --value-file bilibili.cookie
+pnpm console:cli cookies clear bilibili --json
+pnpm console:cli requests list bilibili videoInfo --json
+pnpm console:cli requests get bilibili videoInfo <paramsHash> --json
+pnpm console:cli requests groups bilibili videoInfo --json
+pnpm console:cli requests upsert bilibili videoInfo --params '{}' --label "公开视频" --verdict ok --json
+pnpm console:cli requests remove bilibili videoInfo <paramsHash> --json
+pnpm console:cli types show bilibili videoInfo --json
+pnpm console:cli types generate bilibili videoInfo --pending-id <pendingId> --json
+pnpm console:cli samples compare bilibili videoInfo <leftHash> <rightHash> --json
+```
+
+`requests upsert` 必须显式传 `--params` 或 `--params-file`，即使端点没有参数也要传 `--params '{}'`。paramsHash 由 server 根据参数计算，CLI 不要求 Agent 自己计算哈希。`types generate` 可以用重复的 `--pending-id` 先保存指定的待定样本，再生成端点类型。`samples compare` 会返回字段级差异和两份独立的 TypeScript 声明。
+
+完整命令可以运行 `pnpm console:cli --help` 查看。CLI 通过调用一个常驻 server 工作，server 的生命周期、端口、绑定地址和口令由调用者控制，多个命令共享同一个 pending 样本队列。主题、面板拖拽、URL 状态和剪贴板属于浏览器交互，没有对应的 CLI 业务命令。
+
 ### 端口被占用时
 
 不会只说一句「被占用了」——它会查出占用者 PID，并给一条能直接粘贴执行的命令
@@ -93,12 +181,12 @@ node 注入 `--inspect`，这种进程收到终止信号后会先打一句
 
 检查跑在 `build:core` **之前**：构建要几秒、刷几十行日志，而端口被占是必然失败的。
 
-## cookie 在界面里配，写进 `.env`
+## cookie 在界面里配，写进 `packages/web/.env`
 
-右上角「Cookie」抽屉里填，保存后写进仓库根的 `.env` 并**立刻对当前进程生效**，不用重启。
-`.env.example` 是模板（进 git），`.env` 本身被 gitignore 挡着。
+右上角「Cookie」抽屉里填，保存后写进 `packages/web/.env` 并**立刻对当前进程生效**，不用重启。
+`packages/web/.env.example` 是模板（进 git），`packages/web/.env` 本身被 gitignore 挡着。首次配置可从仓库根运行 `cp packages/web/.env.example packages/web/.env`。
 
-也可以直接写 `.env` 或用 shell 的环境变量 —— 与 `record-corpus.mts` 同一条既有惯例：
+也可以直接写 `packages/web/.env`。`record-corpus.mts` 只读取 shell 提供的环境变量，不读取这个文件：
 
 ```bash
 AMAGI_COOKIE_DOUYIN=...
@@ -107,14 +195,14 @@ AMAGI_COOKIE_KUAISHOU=...
 AMAGI_COOKIE_XIAOHONGSHU=...
 ```
 
-**进程环境变量压过 `.env`**（所有 dotenv 实现的一致行为）。所以 shell 里 export 过之后，
+**进程环境变量压过 `packages/web/.env`**（所有 dotenv 实现的一致行为）。所以 shell 里 export 过之后，
 在界面上改那一项不会生效 —— 抽屉里会标出「来自进程环境变量」并说清这件事。
 
 三条纪律：
 
 - **值一个字都不回给前端。** 接口只回「有没有、多长、从哪来」。长度有用
   （`sessionid=…` 少一截时看得出来），值本身在页面上没有任何用途、只是多一个泄漏面。
-- **写之前先确认 `.env` 真被 git 忽略。** 判据是 `.gitignore` 里有一条光秃秃的 `.env`；
+- **写之前先确认 `packages/web/.env` 真被 git 忽略。** 判据是仓库根 `.gitignore` 里有一条光秃秃的 `.env`；
   找不到就拒绝写并说清原因（server 端拦，curl 也绕不过去）—— 往一个会被提交的文件里写
   cookie 是不可撤销的。
 - **重写时保留文件里其它的行**（包括注释）。`.env` 是人手改的文件，整体覆盖会吃掉别人写的东西。
@@ -259,6 +347,7 @@ server/     Node 侧。依赖 core（注册表 + 执行管线）与 typegen（�
 
 scripts/
   console.mts   `pnpm console` 的父进程：起两个子进程、同生共死、输出加前缀
+  cli.mts       无浏览器 CLI：调用常驻 Node server
 
 shared/     两边唯一共享的东西
   contract.ts   线上契约。**一个 import 都没有，必须保持这样**（见下）

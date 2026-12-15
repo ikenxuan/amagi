@@ -34,10 +34,10 @@ type MusicInfo = {
   author: string
   author_deleted: boolean
   author_position: null
-  author_status: number
-  avatar_large: AvatarLarge
-  avatar_medium: AvatarMedium
-  avatar_thumb: AvatarThumb
+  author_status?: number
+  avatar_large?: AvatarLarge
+  avatar_medium?: AvatarMedium
+  avatar_thumb?: AvatarThumb
   binded_challenge_id: number
   can_background_play: boolean
   collect_stat: number
@@ -64,7 +64,7 @@ type MusicInfo = {
   is_video_self_see: boolean
   luna_info: LunaInfo
   lyric_short_position: null
-  matched_pgc_sound: MatchedPgcSound
+  matched_pgc_sound?: MatchedPgcSound
   mid: string
   music_chart_ranks: null
   music_collect_count: number
@@ -73,9 +73,9 @@ type MusicInfo = {
   musician_user_infos: null
   mute_share: boolean
   offline_desc: string
-  original_musician_display_name: string
+  original_musician_display_name?: string
   owner_handle: string
-  owner_id: string
+  owner_id?: string
   owner_nickname: string
   pgc_music_type: number
   play_url: Playurl
@@ -88,7 +88,7 @@ type MusicInfo = {
   redirect: boolean
   schema_url: string
   search_impr: SearchImpr
-  sec_uid: string
+  sec_uid?: string
   share_info: ShareInfo
   shoot_duration: number
   song: Song

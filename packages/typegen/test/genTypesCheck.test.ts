@@ -21,14 +21,14 @@
  */
 
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it, onTestFinished } from 'vitest'
 
-import { createCorpusSample } from '../src/index'
+import { createCorpusSample, planCorpusTypes } from '../src/index'
 
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url))
 const SCRIPT = 'packages/typegen/scripts/gen-types.mts'
@@ -47,14 +47,16 @@ const BANNER = [
 ].join('\n')
 
 /** 自洽的两层 barrel：根 `index.ts` + `<平台>/index.ts` */
-const barrelsFor = (platform: string, prefix: string, endpoint: string): Record<string, string> => ({
+const barrelsFor = (platform: string, prefix: string, ...endpoints: string[]): Record<string, string> => ({
   'index.ts': `${BANNER}\n\nexport type * from './${platform}'\n`,
   [`${platform}/index.ts`]: [
     BANNER,
     '',
-    `export type { ${endpoint} as ${prefix}${endpoint}Response } from './${endpoint}'`,
-    `export type { ${endpoint}Success as ${prefix}${endpoint}ResponseSuccess } from './${endpoint}'`,
-    `export type { ${endpoint}Error as ${prefix}${endpoint}ResponseError } from './${endpoint}'`,
+    ...endpoints.flatMap((endpoint) => [
+      `export type { ${endpoint} as ${prefix}${endpoint}Response } from './${endpoint}'`,
+      `export type { ${endpoint}Success as ${prefix}${endpoint}ResponseSuccess } from './${endpoint}'`,
+      `export type { ${endpoint}Error as ${prefix}${endpoint}ResponseError } from './${endpoint}'`
+    ]),
     ''
   ].join('\n')
 })
@@ -84,7 +86,7 @@ const tree = (committed: Record<string, string>): string => {
 }
 
 /** 往临时树里塞一份真样本：路径与序列化都走录制器自己那套，不手搓文件名 */
-const record = (root: string, platform: string, endpoint: string): void => {
+const record = (root: string, platform: string, endpoint: string) => {
   const result = createCorpusSample({
     platform,
     endpoint,
@@ -98,6 +100,7 @@ const record = (root: string, platform: string, endpoint: string): void => {
   const full = join(root, result.path)
   mkdirSync(dirname(full), { recursive: true })
   writeFileSync(full, result.json, 'utf8')
+  return result.sample
 }
 
 /** 跑临时树里那份脚本。`--import tsx` 从仓库根解析 —— tsx 是根的 devDependency，临时树里没有 */
@@ -114,6 +117,23 @@ const consistentTree = (): Record<string, string> => ({
   'kuaishou/Foo/Foo_V0.ts': generated('Foo')
 })
 
+/** 两个端点的产物都在，本机只录过 VideoWork。端点内容由真实生成器派生，导出清单独立声明。 */
+const partialCorpusTree = (): string => {
+  const root = tree({ ...consistentTree(), ...barrelsFor('kuaishou', 'Kuaishou', 'Foo', 'VideoWork') })
+  const sample = record(root, 'kuaishou', 'videoWork')
+  const plan = planCorpusTypes({
+    endpoints: [{ platform: 'kuaishou', endpoint: 'videoWork', samples: [sample] }],
+    now: new Date('2026-09-02T00:00:00Z')
+  })
+  for (const [path, source] of plan.files) {
+    if (!path.startsWith('kuaishou/VideoWork/')) continue
+    const full = join(root, OUT, path)
+    mkdirSync(dirname(full), { recursive: true })
+    writeFileSync(full, source, 'utf8')
+  }
+  return root
+}
+
 describe('gen-types.mts --check', () => {
   it('零样本时不报破坏性变更，并说清为什么没报', () => {
     const { status, stdout, stderr } = check(tree(consistentTree()))
@@ -127,12 +147,46 @@ describe('gen-types.mts --check', () => {
     expect(status).toBe(0)
   }, 30_000)
 
-  it('有样本时照旧报 —— 这道判据没把门禁关掉', () => {
-    const root = tree({ 'kuaishou/Foo/Foo_V0.ts': generated('Foo') })
-    record(root, 'kuaishou', 'videoWork')
-    const { stderr } = check(root)
+  it('部分样本只校验已录制端点，并保留其他端点的导出', () => {
+    const { status, stdout, stderr } = check(partialCorpusTree())
+    expect(stderr).not.toContain('💥')
+    expect(stderr).not.toContain('残留')
+    expect(stdout).toContain('barrel 自检：2 个 barrel 与产物树一致')
+    expect(status).toBe(0)
+  }, 30_000)
+
+  it('部分样本也检查没有本地样本的端点是否仍在 barrel 中', () => {
+    const root = partialCorpusTree()
+    writeFileSync(join(root, OUT, 'kuaishou/index.ts'), barrelsFor('kuaishou', 'Kuaishou', 'VideoWork')['kuaishou/index.ts']!, 'utf8')
+    const { status, stderr } = check(root)
+    expect(stderr).toContain('❌ 内容不一致：kuaishou/index.ts')
+    expect(status).toBe(1)
+  }, 30_000)
+
+  it('部分样本仍拦住已录制端点的内容漂移', () => {
+    const root = partialCorpusTree()
+    writeFileSync(join(root, OUT, 'kuaishou/VideoWork/VideoWork_V0.ts'), generated('VideoWork_V0'), 'utf8')
+    const { status, stderr } = check(root)
+    expect(stderr).toContain('内容不一致：kuaishou/VideoWork/VideoWork_V0.ts')
+    expect(status).toBe(1)
+  }, 30_000)
+
+  it('部分样本仍拦住已录制端点缺失的产物', () => {
+    const root = partialCorpusTree()
+    unlinkSync(join(root, OUT, 'kuaishou/VideoWork/VideoWork_V0.ts'))
+    const { status, stderr } = check(root)
+    expect(stderr).toContain('缺文件：kuaishou/VideoWork/VideoWork_V0.ts')
+    expect(status).toBe(1)
+  }, 30_000)
+
+  it('有样本的端点仍检查残留变体并报告破坏性变更', () => {
+    const root = partialCorpusTree()
+    writeFileSync(join(root, OUT, 'kuaishou/VideoWork/VideoWork_V1.ts'), generated('VideoWork_V1'), 'utf8')
+    const { status, stderr } = check(root)
     expect(stderr).toContain('💥 破坏性变更')
-    expect(stderr).toContain('kuaishou/Foo/Foo_V0.ts 整个不产了')
+    expect(stderr).toContain('kuaishou/VideoWork/VideoWork_V1.ts 整个不产了')
+    expect(stderr).toContain('多余的残留文件：kuaishou/VideoWork/VideoWork_V1.ts')
+    expect(status).toBe(1)
   }, 30_000)
 
   it('零样本：树自洽时 barrel 自检通过', () => {

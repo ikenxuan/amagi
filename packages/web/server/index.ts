@@ -46,6 +46,9 @@ import type {
   DiscardResult,
   GeneratedResult,
   GenerateResult,
+  PendingResult,
+  PendingSummaryInfo,
+  PendingSummaryResult,
   RequestEntry,
   RequestsResult,
   SaveCookiesResult,
@@ -184,6 +187,28 @@ const sessionOf = (platform: Platform) => {
  */
 const pending = new Map<string, PendingSample>()
 
+const pendingSummaryOf = (pendingId: string, entry: PendingSample): PendingSummaryInfo => {
+  const { outcome } = entry
+  return {
+    pendingId,
+    platform: entry.platform,
+    endpoint: entry.endpoint,
+    path: entry.path,
+    params: entry.sample.metadata.params,
+    ok: outcome.ok,
+    verdict: outcome.verdict,
+    ...(outcome.direction === undefined ? {} : { direction: outcome.direction }),
+    ...(outcome.shapeIndex === undefined ? {} : { shapeIndex: outcome.shapeIndex }),
+    ...(outcome.nextShapeIndex === undefined ? {} : { nextShapeIndex: outcome.nextShapeIndex }),
+    ...(outcome.shapeChanged === undefined ? {} : { shapeChanged: outcome.shapeChanged }),
+    ...(outcome.scrub === undefined ? {} : { scrub: outcome.scrub }),
+    ...(outcome.http === undefined ? {} : { http: outcome.http }),
+    diffCount: outcome.diff?.length ?? 0,
+    breaking: outcome.breaking ?? [],
+    ...(outcome.message === undefined ? {} : { message: outcome.message })
+  }
+}
+
 let idCounter = 0
 const newId = (): string => `${Date.now().toString(36)}${(idCounter++).toString(36)}`
 
@@ -217,7 +242,17 @@ const recordOne = async (
   // 而只量最后一发会把「等了 4 秒」说成「312ms」。`performance.now()` 而不是 `Date.now()`：
   // 后者会被系统对时往回拨，那时这个数字会是负的
   const startedAt = performance.now()
-  const captured = await captureRaw({ def, platform, cookie: cookieOf(platform), params, clientId: 'amagi-web' })
+  const captured = await captureRaw({
+    def,
+    platform,
+    cookie: cookieOf(platform),
+    params,
+    clientId: 'amagi-web',
+    douyinApp: {
+      signerBaseUrl: process.env.AMAGI_DOUYIN_APP_SIGNER_BASE_URL ?? readEnvFile().AMAGI_DOUYIN_APP_SIGNER_BASE_URL ?? '',
+      sessionFile: process.env.AMAGI_DOUYIN_APP_SESSION_FILE ?? readEnvFile().AMAGI_DOUYIN_APP_SESSION_FILE
+    }
+  })
   const durationMs = Math.round(performance.now() - startedAt)
   /**
    * **`compute` 端点：值是本地算出来的，没有响应可入库。**
@@ -251,7 +286,7 @@ const recordOne = async (
   if (captured.raw === undefined) {
     return {
       ok: false,
-      verdict: { kind: 'reject', reason: '一发请求都没打出去' },
+      verdict: { kind: 'reject', reason: captured.http.status === 0 ? '未收到业务响应' : '没有可入库的成功业务响应' },
       // **失败这条路上也回收据。** 耗时在这里是真信息（「立刻就红」是端点没注册或参数没过校验，
       // 「转了 30 秒才红」是超时或风控在拖），而 `bytes: 0` 正是「一发都没打出去」那句话的数字版。
       // `status` 不写死 0 而是照搬 `captureRaw` 量到的那个：还有一格是「请求成功但没有捕获到
@@ -473,10 +508,10 @@ const storePendingFor = (platform: Platform, endpoint: string): string[] => {
   return written
 }
 
-const generateOne = (platform: Platform, endpoint: string): GenerateResult => {
+const generateOne = (platform: Platform, endpoint: string, savedOnly = false): GenerateResult => {
   // 先落盘再读：这一发不进 corpus 的话，生成出来的类型描述的是「上一次那些样本」，
   // 而人刚看过的 diff 说的是「加上这一发之后」—— 两者不一致是这条路上最容易骗人的地方
-  const stored = storePendingFor(platform, endpoint)
+  const stored = savedOnly ? [] : storePendingFor(platform, endpoint)
   const { samples, errors } = readSamples(platform, endpoint)
   const { sidecar, issues } = readDocSidecar(platform, endpoint)
   // 请求集合也要喂进去：溯源块里那句说明来自它（`plan.ts` 的 `renderProvenance`）。
@@ -590,7 +625,7 @@ const cookieStatus = (): CookiesResult => {
       return { platform, envName, hasCookie: value !== '', length: value.length, source }
     }),
     envIsGitIgnored: envIsGitIgnored(),
-    envPath: '.env',
+    envPath: 'packages/web/.env',
     envExists: existsSync(ENV_FILE)
   }
 }
@@ -598,6 +633,30 @@ const cookieStatus = (): CookiesResult => {
 const handle = async (request: IncomingMessage, url: URL): Promise<Reply> => {
   if (url.pathname === '/api/endpoints') return json(endpointList())
   if (url.pathname === '/api/cookies' && request.method !== 'POST') return json(cookieStatus())
+
+  /**
+   * 浏览器里的「最近」队列在 App 内存中，CLI 没有那层状态，所以把待审核条目提供成只读快照。
+   * 样本 JSON 本身仍只留在 server 内存中，后续的 store / discard 继续通过 pendingId 操作。
+   */
+  if (url.pathname === '/api/pending') {
+    if (request.method !== 'GET') return text('这个接口只支持 GET', 405)
+    const requested = url.searchParams.get('pendingId')
+    const selected = [...pending.entries()].reverse().filter(([pendingId]) => requested === null || pendingId === requested)
+    if (url.searchParams.get('summary') === 'true') {
+      return json({ pending: selected.map(([pendingId, entry]) => pendingSummaryOf(pendingId, entry)) } satisfies PendingSummaryResult)
+    }
+    const entries = await Promise.all(
+      selected.map(async ([pendingId, entry]) => ({
+        pendingId,
+        platform: entry.platform,
+        endpoint: entry.endpoint,
+        path: entry.path,
+        params: entry.sample.metadata.params,
+        outcome: await withTypeSource(await withPayloadHighlight({ ...entry.outcome, pendingId }), entry.endpoint)
+      }))
+    )
+    return json({ pending: entries } satisfies PendingResult)
+  }
 
   // 「已有类型」那块面板的数据源：`packages/response-types/` 里**当前提交**的那一份。
   // 界面原先对「这个端点已经有类型了」一无所知，于是人只能靠翻文件树判断自己是不是在重复劳动。
@@ -693,17 +752,29 @@ const handle = async (request: IncomingMessage, url: URL): Promise<Reply> => {
     if (shapeIndex !== undefined && (!Number.isInteger(shapeIndex) || shapeIndex < 0)) {
       return text(`shapeIndex 只能是 0 或正整数，收到的是 ${JSON.stringify(body.shapeIndex)}`, 400)
     }
-    if (direction === undefined && shapeIndex === undefined) return text('要给 direction 或 shapeIndex 之一', 400)
+    const shapeChoice = body.shapeChoice === 'merge' || body.shapeChoice === 'separate' ? body.shapeChoice : undefined
+    if (body.shapeChoice !== undefined && shapeChoice === undefined) {
+      return text(`shapeChoice 只能是 merge / separate，收到的是 ${JSON.stringify(body.shapeChoice)}`, 400)
+    }
+    if (shapeChoice !== undefined && shapeIndex !== undefined) return text('shapeChoice 与 shapeIndex 只能选一个', 400)
+    if (direction === undefined && shapeIndex === undefined && shapeChoice === undefined) {
+      return text('要给 direction、shapeIndex 或 shapeChoice 之一', 400)
+    }
     const pendingId = String(body.pendingId)
     const entry = pending.get(pendingId)
     if (entry === undefined) return text('这份待定样本已经不在了（服务重启过？重录一次）', 404)
 
     const stored = readSamples(entry.platform, entry.endpoint)
+    const otherPendingSamples = [...pending.entries()]
+      .filter(([id, candidate]) => id !== pendingId && candidate.platform === entry.platform && candidate.endpoint === entry.endpoint)
+      .map(([, candidate]) => candidate.sample)
     const rebuilt = rebuildOutcome({
       entry,
       ...(direction === undefined ? {} : { direction }),
       ...(shapeIndex === undefined ? {} : { shapeIndex }),
+      ...(shapeChoice === undefined ? {} : { shapeChoice }),
       stored: stored.samples,
+      otherPendingSamples,
       now: new Date()
     })
     pending.set(pendingId, rebuilt.pending)
@@ -876,7 +947,7 @@ const handle = async (request: IncomingMessage, url: URL): Promise<Reply> => {
     if (platform === undefined) return text(`platform 不认识：${JSON.stringify(body.platform)}`, 400)
     const endpoint = String(body.endpoint)
     if (endpointDef(platform, endpoint) === undefined) return text('没有这个端点', 404)
-    return json(generateOne(platform, endpoint))
+    return json(generateOne(platform, endpoint, body.savedOnly === true))
   }
 
   if (url.pathname === '/api/record-batch') {

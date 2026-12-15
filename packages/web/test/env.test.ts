@@ -14,7 +14,8 @@ import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { cookieEnvName, envIsGitIgnored, patchEnvFile, readEnvFile } from '../server/env'
+import { cookieEnvName, ENV_EXAMPLE_FILE, ENV_FILE, envIsGitIgnored, patchEnvFile, readEnvFile } from '../server/env'
+import { ROOT } from '../server/storage'
 
 const dirs: string[] = []
 
@@ -36,6 +37,13 @@ describe('cookieEnvName', () => {
   })
 })
 
+describe('环境文件路径', () => {
+  it('Web 控制台从 web 子包读取环境文件与模板', () => {
+    expect(ENV_FILE).toBe(join(ROOT, 'packages', 'web', '.env'))
+    expect(ENV_EXAMPLE_FILE).toBe(join(ROOT, 'packages', 'web', '.env.example'))
+  })
+})
+
 describe('envIsGitIgnored：写凭证之前的那道闸', () => {
   it('认一条光秃秃的 `.env`', () => {
     const file = scratch('.gitignore')
@@ -43,10 +51,10 @@ describe('envIsGitIgnored：写凭证之前的那道闸', () => {
     expect(envIsGitIgnored(file)).toBe(true)
   })
 
-  it('`/.env` 也认（同样能挡住仓库根那一份）', () => {
+  it('只有 `/.env` 时判 false，因为它不保护 packages/web/.env', () => {
     const file = scratch('.gitignore')
     writeFileSync(file, '/.env\n', 'utf8')
-    expect(envIsGitIgnored(file)).toBe(true)
+    expect(envIsGitIgnored(file)).toBe(false)
   })
 
   it('**只有 `.env.local` 这类更具体的规则时判 false** —— 它保不住 `.env` 本身', () => {
@@ -65,7 +73,7 @@ describe('envIsGitIgnored：写凭证之前的那道闸', () => {
     expect(envIsGitIgnored(scratch('does-not-exist'))).toBe(false)
   })
 
-  it('本仓库自己的 `.gitignore` 确实有那条规则', () => {
+  it('本仓库自己的 `.gitignore` 确实保护 web 子包里的环境文件', () => {
     // 这条不只是测函数，也在**测仓库的配置**：哪天有人把那行改成 `.env.local`
     // 或加了路径前缀，这里会红 —— 而那正是「控制台开始拒绝保存 cookie」的时刻
     expect(envIsGitIgnored()).toBe(true)

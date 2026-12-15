@@ -141,9 +141,10 @@ describe('四种 kind 都渲得出来且彼此可分辨', () => {
     for (const label of ['只有左边有', '只有右边有', '类型不同', '可选性不同']) expect(html).toContain(label)
   })
 
-  it('记号（`+` / `-` / `~` / `?`）四个也各不相同，而且对读屏隐藏 —— 那一串是噪音', () => {
-    const marks = FOUR.map((diff) => /aria-hidden="true"[^>]*>([^<]*)</.exec(rowOf(html, diff.path))?.[1])
-    expect(new Set(marks)).toEqual(new Set(['-', '+', '~', '?']))
+  it('四种差异使用不同的 Lucide 图标，装饰图标对读屏隐藏', () => {
+    const icons = FOUR.map((diff) => /class="[^"]*lucide-([a-z-]+)/.exec(rowOf(html, diff.path))?.[1])
+    expect(new Set(icons)).toEqual(new Set(['minus', 'plus', 'arrow-left-right', 'circle-help']))
+    for (const diff of FOUR) expect(rowOf(html, diff.path)).toMatch(/<svg[^>]*aria-hidden="true"/)
   })
 
   it('`kind` 的原串也照渲 —— 人要靠它对上契约里那四个取值', () => {
@@ -366,7 +367,7 @@ describe('两块面板真的挂进了界面', () => {
     expect(requestPane).toContain('<CollectionDrawer')
     // 抽屉里装的仍然是同一张表（那一侧才是「集合」这块内容真正的家）
     expect(readFileSync(new URL('../src/components/RequestTable.tsx', import.meta.url), 'utf8')).toMatch(
-      /<Drawer\.Body>[\s\S]{0,400}?<RequestTable/
+      /<Drawer\.Body\b[^>]*>[\s\S]{0,400}?<RequestTable/
     )
   })
 
@@ -415,8 +416,9 @@ describe('两块面板真的挂进了界面', () => {
    */
   it('触发钮上那枚样本数 Chip 去掉了（真身与占位两处），但 `stored` 仍然递给「对比」那一页', () => {
     // 真身：`<Button>` 到 `</Button>` 之间只有「仓库」两个字
-    const trigger = /<Button className="ml-auto shrink-0"[\s\S]*?<\/Button>/.exec(repoDrawer)
+    const trigger = /<Button\b[\s\S]*?<\/Button>/.exec(repoDrawer)
     if (trigger === null) throw new Error('RepoDrawer.tsx 里找不到那颗触发按钮 —— 这条用例的判据没了')
+    expect(trigger[0]).toContain('仓库')
     expect(trigger[0]).not.toContain('Chip')
     expect(trigger[0]).not.toContain('stored')
     // 占位那颗：连 `stored` 这个参数一起没了（它只是为了那枚 Chip 才被传进去的）

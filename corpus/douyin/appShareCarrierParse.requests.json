@@ -1,0 +1,33 @@
+{
+  "$comment": [
+    "请求集合。人可读、进 git —— 其他贡献者拿它就能重放这些请求来调试。",
+    "值是真值（不脱敏）。所以只放公开内容：公开作品、公开账号、搜索关键词。",
+    "凭证永不进这里（cookie 走 .env）。"
+  ],
+  "version": 2,
+  "endpoint": "douyin/appShareCarrierParse",
+  "requests": [
+    {
+      "paramsHash": "d9424e92ba5a",
+      "label": "匿名兑换长文章口令，保留规则完整匹配片段；item_id=7580675484447558953",
+      "params": {
+        "code_info": "ǚfejhi0svxYb9➝"
+      },
+      "recordedAt": "2026-12-05T16:02:19Z",
+      "verdict": "ok",
+      "sampleHash": "d9424e92ba5a",
+      "shapeKey": "sk1-51574a8a82ed41bc"
+    },
+    {
+      "paramsHash": "24ce3db78df5",
+      "label": "匿名游客的分享口令",
+      "params": {
+        "code_info": "dzS1T5bJ3Zb9"
+      },
+      "recordedAt": "2026-12-05T21:49:20Z",
+      "verdict": "ok",
+      "sampleHash": "24ce3db78df5",
+      "shapeKey": "sk1-51574a8a82ed41bc"
+    }
+  ]
+}

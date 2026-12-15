@@ -54,6 +54,7 @@ export type ExecuteStage = 'validate' | 'compute' | 'prepare' | 'build' | 'sign'
  * 发的正是换完的值。空 cookie（匿名请求）不写 Cookie 头。
  */
 const attachCookie = (spec: RequestSpec, cookie: string): RequestSpec => {
+  if (spec.complete) return spec
   if (!cookie) return spec
   const headers = new AmagiHeaders(spec.headers)
   if (headers.has('cookie')) return spec
@@ -155,7 +156,7 @@ const defaultSleep = (ms: number): Promise<void> => new Promise((resolve) => set
  *
  * 取 4 沿用参考实现的取值（它那边的理由是 WAF → VMP 连发不止一次）。本仓只自动解
  * WAF 一种形态，连发几次我们**没有线上观测**（游客流量撞不到挑战，见
- * `platforms/douyin/anticrawler/solver.ts`），所以这是个保守上界而非实测值。
+ * `platforms/douyin/web/anticrawler/solver.ts`），所以这是个保守上界而非实测值。
  */
 export const SOLVE_ROUNDS = 4
 
@@ -443,6 +444,7 @@ export const execute = async <TParams extends zod.ZodType, TData>(
       )
     }
     const params = parsed.data as zod.infer<TParams>
+    const preserveIdentity = typeof def.preserveIdentity === 'function' ? def.preserveIdentity(params) : def.preserveIdentity === true
 
     if (def.compute) {
       stage = 'compute'
@@ -463,7 +465,7 @@ export const execute = async <TParams extends zod.ZodType, TData>(
     // 最终生效的那份负责；Cookie 头在 send 时才从 ctx.cookie 现取，build 与
     // secsdk（uifid）也读它 —— 所以放在 prepare 之后、build 之前。实现侧吞异常
     // （审计永不为调用增加失败），这里不再包一层。
-    if (options.ensureCookie) {
+    if (!preserveIdentity && options.ensureCookie) {
       const upgraded = await options.ensureCookie(ctx.cookie, ctx.userAgent)
       if (upgraded !== undefined && upgraded !== ctx.cookie) ctx.cookie = upgraded
     }
@@ -493,7 +495,7 @@ export const execute = async <TParams extends zod.ZodType, TData>(
       refresh?: (progress: StageState) => Promise<RequestSpec>,
       progress: StageState = { stage: 'send' }
     ): Promise<PartOutcome> => {
-      const maxAttempts = (def.retryOn?.length ?? 0) > 0 ? DEFAULT_MAX_RETRIES + 1 : 1
+      const maxAttempts = !preserveIdentity && (def.retryOn?.length ?? 0) > 0 ? DEFAULT_MAX_RETRIES + 1 : 1
       let lastError: AmagiError | undefined
       let current = spec
       // 反爬解算已用掉的轮次。它不吃 retryOn 的额度，所以循环上限按「重试额度 +
@@ -524,7 +526,7 @@ export const execute = async <TParams extends zod.ZodType, TData>(
         replayingSolved = false
 
         progress.stage = stage = 'send'
-        const res = await ctx.send(attachCookie(current, ctx.cookie), sendReason)
+        const res = await ctx.send(attachCookie(preserveIdentity ? { ...current, noRetry: true } : current, ctx.cookie), sendReason)
 
         // 平台旁观者：只读、不影响判定（抖音在这里回收响应头里的 webid）。
         // 它自己吞异常，这里不再包一层 —— 抛出来就该被单一 catch 归因为 internal
@@ -553,7 +555,7 @@ export const execute = async <TParams extends zod.ZodType, TData>(
         // 重放**，不 sleep。要人手的形态（滑块）解算器恒返回 undefined，于是落到
         // 下面的 retryOn / 失败分支，信封原样交出去 —— 错不会被吞掉。
         // 解出的 cookie 与当刻相同时**不重放**：那说明没有任何进展，再发一次只会死循环
-        if (error.kind === 'risk' && options.solveChallenge && solveRounds < SOLVE_ROUNDS) {
+        if (!preserveIdentity && error.kind === 'risk' && options.solveChallenge && solveRounds < SOLVE_ROUNDS) {
           const solved = options.solveChallenge(
             decoded,
             { status: res.status, headers: res.headers },
@@ -593,7 +595,7 @@ export const execute = async <TParams extends zod.ZodType, TData>(
         //
         // 为什么仍然收口：两种 body 判出来的码**完全相同**（都是 `ANTIBOT_PAGE`）——
         // 真首页那条走 `contracts/error.ts` 的 `verdictFromNonJsonBody`，Argus 那条走
-        // `platforms/douyin/judge.ts` 自己的 `isDouyinArgusBody`，但 `JudgeVerdict` 上
+        // `platforms/douyin/shared/judge.ts` 自己的 `isDouyinArgusBody`，但 `JudgeVerdict` 上
         // 没有任何能把两者分开的字段。想把判据收窄成「这一发的失败是不是解算相关」，
         // 就得先给 Argus 一条自己的错误码或给 verdict 加来源标记，那是跨平台契约改动。
         // 而两边的量级差得很远：真首页那条是**每次**裸打首页都要白发 3 次、白等 7 秒
@@ -636,19 +638,33 @@ export const execute = async <TParams extends zod.ZodType, TData>(
     // 翻页分支必须在首次 build / sign **之前**：不然会白签一次名，
     // 而快手那类带可变状态的签名器会因此被推进一格
     if (def.paginate) {
+      const runPage = async (pageParams: zod.infer<TParams>, pageReason: TraceReason): Promise<PartOutcome> => {
+        stage = 'build'
+        const pageBuilt = def.build?.(pageParams, ctx)
+        const pageSpecs = Array.isArray(pageBuilt) ? pageBuilt : [pageBuilt as RequestSpec]
+        if (pageSpecs.length !== 1) throw new Error(`分页端点 ${def.name} 的 build 必须只返回一个请求`)
+
+        stage = 'sign'
+        // 每页都重新签名：签名器在这里被再调一次，不是复用首页的结果
+        const pageSpec = signer ? await signer(pageSpecs[0], ctx) : pageSpecs[0]
+        return runSpec(pageSpec, pageReason, refreshFor(pageParams, 0))
+      }
       const paged = await runPaginated(
         def.paginate,
         params,
-        async (pageParams, pageReason) => {
-          stage = 'build'
-          const pageBuilt = def.build?.(pageParams, ctx)
-          const pageSpecs = Array.isArray(pageBuilt) ? pageBuilt : [pageBuilt as RequestSpec]
-          if (pageSpecs.length !== 1) throw new Error(`分页端点 ${def.name} 的 build 必须只返回一个请求`)
-
-          stage = 'sign'
-          // 每页都重新签名：签名器在这里被再调一次，不是复用首页的结果
-          const pageSpec = signer ? await signer(pageSpecs[0], ctx) : pageSpecs[0]
-          return runSpec(pageSpec, pageReason, refreshFor(pageParams, 0))
+        (pageParams, pageReason) => {
+          const page = runPage(pageParams, pageReason)
+          return def.partial === 'tolerate'
+            ? page.then(
+                (outcome) => outcome,
+                (cause): PartOutcome => {
+                  // 只容忍可识别的签名/传输故障，协议、参数和解析缺陷仍明确失败。
+                  if ((stage !== 'sign' && stage !== 'send') || (!(cause instanceof EndpointError) && !(cause instanceof TransportError)))
+                    throw cause
+                  return { ok: false, error: classifyThrown(cause, stage) }
+                }
+              )
+            : page
         },
         { sleep, tolerate: def.partial === 'tolerate' }
       )

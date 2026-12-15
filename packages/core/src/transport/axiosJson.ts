@@ -39,7 +39,7 @@ const hasNativeAxiosTransform = (): boolean => {
 }
 
 /** 默认的 JSON transform；显式指定的 text/binary 模式与自定义 transform 仍以其为准。 */
-const transformResponseBigintSafe: AxiosResponseTransformer = function (data: unknown): unknown {
+export const transformResponseBigintSafe: AxiosResponseTransformer = function (data: unknown): unknown {
   if (
     typeof data !== 'string' ||
     data.length === 0 ||

@@ -83,7 +83,7 @@ export const CookieDrawer = ({ status, onSave, busy }: CookieDrawerProps) => {
                 从浏览器开发者工具里复制**整条** <code className="font-mono">Cookie</code> 请求头 ——
                 整条，不要只挑几个字段，平台的风控会看那些看起来无关的（
                 <code className="font-mono">ttwid</code> / <code className="font-mono">odin_tt</code> 这类）。 保存后写进{' '}
-                <code className="font-mono">{status?.envPath ?? '.env'}</code>，并立刻对当前进程生效，不用重启。
+                <code className="font-mono">{status?.envPath ?? 'packages/web/.env'}</code>，并立刻对当前进程生效，不用重启。
               </p>
 
               <Separator />

@@ -287,7 +287,7 @@ describe('「用哪一组参数」那个下拉', () => {
     expect(value).toBe('222')
   })
 
-  it('报得出一共有几组进了 git', () => {
-    expect(render(undefined)).toContain('进 git 的那 2 组')
+  it('报得出一共有几组已保存记录', () => {
+    expect(render(undefined)).toContain('已保存 2 组')
   })
 })

@@ -4,7 +4,7 @@
 // 文件名里的 `_V<n>` 是**同一判别式取值下的形状序号，不是 API 版本号**：
 // 只有当同一判别式取值下仍然存在无法合并的形状差异时才 +1。
 //
-// 证据：1 份响应（amagi 6.6.0）。参数与说明在 corpus/douyin/comments.requests.json 里
+// 证据：1 份响应（amagi 7.0.0-beta.11）。参数与说明在 corpus/douyin/comments.requests.json 里
 //   aweme_id  默认值
 
 export type Comments_V0 = {
@@ -15,7 +15,6 @@ export type Comments_V0 = {
   extra: Extra
   fast_response_comment: FastResponseComment
   folded_comment_count: number
-  general_comment_config: { [property: string]: any }
   has_more: number
   hotsoon_filtered_count: number
   log_pb: LogPb
@@ -105,7 +104,7 @@ type ReplyComment = {
   create_time: number
   decorated_emoji_info: null
   digg_count: number
-  image_list: null
+  image_list: ReplyCommentImage[] | null
   ip_label: string
   is_author_digged: boolean
   is_folded: boolean
@@ -162,6 +161,7 @@ type User = {
   endorsement_info_list: null
   enterprise_verify_reason: string
   familiar_visitor_user: null
+  follow_area: null
   follow_status: number
   follower_list_secondary_information_struct: null
   follower_status: number
@@ -225,7 +225,7 @@ type Sticker = {
   animate_url: CropUrl
   author_sec_uid: string
   height: number
-  id: number
+  id: string | number
   id_str: string
   origin_package_id: number
   static_url: CropUrl
@@ -236,17 +236,12 @@ type Sticker = {
 
 type TextExtra = {
   end: number
-  hashtag_id?: string
-  hashtag_name?: string
-  search_extra?: string
-  search_hide_words?: number
-  search_query_id?: string
-  search_rank?: number
-  search_text?: string
-  sec_uid?: string
+  hashtag_id: string
+  hashtag_name: string
+  sec_uid: string
   start: number
   type: number
-  user_id?: string
+  user_id: string
   [property: string]: any
 }
 
@@ -277,6 +272,7 @@ type User2 = {
   endorsement_info_list: null
   enterprise_verify_reason: string
   familiar_visitor_user: null
+  follow_area: null
   follow_status: number
   follower_list_secondary_information_struct: null
   follower_status: number
@@ -341,4 +337,21 @@ type FastResponseComment = {
 type LogPb = {
   impr_id: string
   [property: string]: any
+}
+
+// 证据补充：二级 CID 7714564170880107283 的两张图片（非 corpus 样本）。
+// 普通 Web 二级可返回 thumb_url；移动/App 可缺 thumb_url、download_url。
+type ReplyCommentImage = {
+  crop_url: ReplyCommentImageResource
+  download_url?: ReplyCommentImageResource
+  medium_url: ReplyCommentImageResource
+  origin_url: ReplyCommentImageResource
+  thumb_url?: ReplyCommentImageResource
+}
+
+type ReplyCommentImageResource = {
+  height: number
+  uri: string
+  url_list: string[]
+  width: number
 }

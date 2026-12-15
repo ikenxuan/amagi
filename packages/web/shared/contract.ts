@@ -19,7 +19,8 @@ export type JsonValue = null | boolean | number | string | JsonValue[] | { [key:
 
 /** JSON Schema 里前端认的那几个关键字。宽松放行其余字段 */
 export interface FieldSchema {
-  type?: string
+  /** JSON Schema permits a union of primitive types, for example `string | null`. */
+  type?: string | string[]
   enum?: JsonValue[]
   const?: JsonValue
   description?: string
@@ -132,6 +133,13 @@ export interface SaveCookiesResult {
 export interface HighlightedCode {
   /** shiki 渲出来的 HTML（`<pre class="shiki">…`）。双主题变量，配色由 CSS 选，见 `CodeBlock.tsx` */
   html: string
+  /**
+   * 高亮前的原始文本。
+   *
+   * 浏览器只需要 `html`，命令行与 AI 工具需要可直接保存、复制和继续处理的源码。
+   * 这是可选字段，为了让旧 server 返回的结果仍然能被旧浏览器消费。
+   */
+  source?: string
   /** `html` 里实际渲了多少个字符 */
   chars: number
   /**
@@ -211,6 +219,9 @@ export interface DiffFile {
 
 /** 响应方向。由开发者声明，不从响应内容推断 */
 export type ResponseDirection = 'success' | 'error'
+
+/** 类型形状的选择。`separate` 的具体序号由 server 根据现有样本分配 */
+export type ShapeChoice = 'merge' | 'separate'
 
 /** 一次录制的结果 */
 export interface RecordOutcome {
@@ -343,6 +354,47 @@ export interface RecordOutcome {
   breaking?: string[]
   /** 一发都没打出去时的错误文案 */
   message?: string
+}
+
+/** server 进程内仍待审核的一份样本。用于无浏览器环境下查看和继续处理最近结果。 */
+export interface PendingSampleInfo {
+  pendingId: string
+  platform: string
+  endpoint: string
+  /** 待写入的样本路径 */
+  path: string
+  /** 请求参数由调用者提供，不含 server cookie */
+  params: Record<string, JsonValue>
+  outcome: RecordOutcome
+}
+
+/** `GET /api/pending` 的结果 */
+export interface PendingResult {
+  pending: PendingSampleInfo[]
+}
+
+/** `GET /api/pending?summary=true` 的轻量结果，供 CLI 列队列时避免生成高亮与类型声明 */
+export interface PendingSummaryInfo {
+  pendingId: string
+  platform: string
+  endpoint: string
+  path: string
+  params: Record<string, JsonValue>
+  ok: boolean
+  verdict: RecordOutcome['verdict']
+  direction?: ResponseDirection
+  shapeIndex?: number
+  nextShapeIndex?: number
+  shapeChanged?: boolean
+  scrub?: RecordOutcome['scrub']
+  http?: RecordOutcome['http']
+  diffCount: number
+  breaking: string[]
+  message?: string
+}
+
+export interface PendingSummaryResult {
+  pending: PendingSummaryInfo[]
 }
 
 /** `/api/record-batch` 的结果 */

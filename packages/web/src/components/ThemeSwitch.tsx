@@ -15,15 +15,17 @@
  */
 
 import { ToggleButton, ToggleButtonGroup, useTheme } from '@heroui/react'
+import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
 import { useEffect } from 'react'
 
 import { type ThemeIntent, themeColorOf, themeIntentOf } from '../lib/theme'
+import { ACTION_CONTENT } from '../lib/workbenchStyles'
 
 /** 三档的中文标签。数组顺序就是界面顺序：浅 → 深 → 跟随 */
-const OPTIONS: readonly { id: ThemeIntent; label: string }[] = [
-  { id: 'light', label: '浅色' },
-  { id: 'dark', label: '深色' },
-  { id: 'system', label: '跟随' }
+const OPTIONS: readonly { id: ThemeIntent; label: string; icon: LucideIcon }[] = [
+  { id: 'light', label: '浅色', icon: Sun },
+  { id: 'dark', label: '深色', icon: Moon },
+  { id: 'system', label: '跟随', icon: Monitor }
 ]
 
 export const ThemeSwitch = () => {
@@ -56,7 +58,8 @@ export const ThemeSwitch = () => {
       }}
     >
       {OPTIONS.map((option) => (
-        <ToggleButton key={option.id} id={option.id}>
+        <ToggleButton key={option.id} id={option.id} className={ACTION_CONTENT}>
+          <option.icon size={14} aria-hidden="true" />
           {option.label}
         </ToggleButton>
       ))}

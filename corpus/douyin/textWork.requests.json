@@ -13,10 +13,22 @@
       "params": {
         "aweme_id": "7580675484447558953"
       },
-      "recordedAt": "2026-09-12T02:32:10Z",
+      "recordedAt": "2026-12-06T18:41:12Z",
       "verdict": "ok",
       "sampleHash": "490f9d7f6362",
-      "shapeKey": "sk1-48d4758b3cf97be7"
+      "shapeKey": "sk1-f54373b7d2fe5459"
+    },
+    {
+      "paramsHash": "7daa635318cf",
+      "label": "web-mobile 响应",
+      "params": {
+        "aweme_id": "7580675484447558953",
+        "request_mode": "web-mobile"
+      },
+      "recordedAt": "2026-12-06T16:22:23Z",
+      "verdict": "ok",
+      "sampleHash": "7daa635318cf",
+      "shapeKey": "sk1-3dd5d24c7003772b"
     }
   ]
 }

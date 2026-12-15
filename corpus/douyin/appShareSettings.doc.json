@@ -1,0 +1,8 @@
+{
+  "discriminantPath": false,
+  "paths": {
+    "": "匿名获取的 App 分享口令匹配规则。",
+    "command_patterns": "服务端下发的正则表达式；调用方可用它识别口令正文和外围字符，解析接口按原样接收调用方输入。",
+    "status_code": "平台状态码；0 表示成功。"
+  }
+}

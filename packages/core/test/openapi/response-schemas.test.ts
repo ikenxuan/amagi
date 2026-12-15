@@ -39,7 +39,52 @@ const endpoint = (name: string): ResponseSchema => {
   return resolveNode(schema)
 }
 
+const assertReferencesResolve = (node: unknown, location: string): void => {
+  if (Array.isArray(node)) {
+    node.forEach((item, index) => assertReferencesResolve(item, `${location}[${index}]`))
+    return
+  }
+  if (!node || typeof node !== 'object') return
+
+  const object = node as Record<string, unknown>
+  if (typeof object.$ref === 'string') {
+    const prefix = '#/components/schemas/'
+    expect(object.$ref.startsWith(prefix), location).toBe(true)
+    const name = object.$ref.slice(prefix.length)
+    expect(schemas.definitions[name], `${location} -> ${object.$ref}`).toBeDefined()
+  }
+  for (const [key, value] of Object.entries(object)) assertReferencesResolve(value, `${location}.${key}`)
+}
+
 describe('生成类型进入实际生成的响应 schema', () => {
+  it('组件名只使用 OpenAPI 允许的字母、数字、点、下划线和连字符', () => {
+    for (const name of [...Object.keys(schemas.byEndpoint), ...Object.keys(schemas.definitions)]) {
+      expect(name).toMatch(/^[A-Za-z0-9._-]+$/)
+    }
+  })
+
+  it('所有生成的本地 schema 引用都能解析', () => {
+    for (const [name, schema] of Object.entries(schemas.byEndpoint)) assertReferencesResolve(schema, `byEndpoint.${name}`)
+    for (const [name, schema] of Object.entries(schemas.definitions)) assertReferencesResolve(schema, `definitions.${name}`)
+  })
+
+  it('slidesInfo 的 Record 泛型字段能解析成可扩展对象', () => {
+    const slides = endpoint('douyin_slidesInfo')
+    for (const name of ['extra', 'log_pb']) {
+      expect(property(slides, name)).toEqual({ type: 'object', additionalProperties: {} })
+    }
+  })
+
+  it('匿名口令接口声明 schema、分享场景与分享规则', () => {
+    const carrier = property(endpoint('douyin_appShareCarrierParse'), 'data')
+    expect(property(carrier, 'schema').type).toBe('string')
+    expect(property(carrier, 'share_scene').type).toBe('string')
+    expect(property(property(carrier, 'share_user_info'), 'user_id').type).toBe('string')
+    const patterns = property(endpoint('douyin_appShareSettings'), 'command_patterns')
+    expect(patterns.type).toBe('array')
+    expect(resolveNode(patterns.items as ResponseSchema).type).toBe('string')
+  })
+
   it.each([
     'douyin_mixAweme',
     'douyin_musicAwemeList',

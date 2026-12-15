@@ -228,11 +228,12 @@ describe('候选列表渲出来的是过滤后那几行', () => {
     expect(html).toContain('role="listbox"')
   })
 
-  it('**对比数字是 `tabular-nums`、截断的 flex 子项有 `min-w-0`、省略号是真的那一个**（Web Interface Guidelines）', () => {
+  it('数字对齐，长标题可换行并最多显示两行，flex 子项允许收缩', () => {
     const html = renderOptions(ALL)
     expect(html).toContain('tabular-nums')
     expect(html).toContain('min-w-0')
-    expect(html).toContain('truncate')
+    expect(html).toContain('line-clamp-2')
+    expect(html).toContain('wrap-anywhere')
     expect(html).not.toContain('...')
   })
 })
@@ -372,7 +373,7 @@ describe('选中之后走的是现有那条状态线', () => {
 
   it("**没有新造一套状态**：它与左栏共用 `useUrlParam('endpoint')` 那一个 `setSelected`", () => {
     // 两处 `onSelect` 都落在同一个 setter 上 —— 一个给左栏、一个给跳转器
-    expect([...APP.code.matchAll(/onSelect=\{\(p, e\) => setSelected\(`\$\{p\}\/\$\{e\}`\)\}/g)]).toHaveLength(2)
+    expect([...APP.code.matchAll(/onSelect=\{\(p, e\) => \{\s*setSelected\(`\$\{p\}\/\$\{e\}`\)/g)]).toHaveLength(2)
     // 而这个组件自己不碰 URL，也不存第二份选中态（否定断言落在**去注释**那份上 —— 见 `codeOf`）
     expect(JUMPER.code).not.toContain('useUrlParam')
     expect(JUMPER.code).not.toContain('history.')
