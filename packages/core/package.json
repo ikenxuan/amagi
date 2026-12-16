@@ -26,40 +26,34 @@
     "README.md"
   ],
   "type": "module",
-  "main": "dist/default/index.cjs",
+  "main": "dist/default/index.mjs",
   "module": "dist/default/index.mjs",
   "types": "dist/default/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/default/index.d.ts",
       "development": "./src/index.ts",
-      "import": "./dist/default/index.mjs",
-      "require": "./dist/default/index.cjs"
+      "import": "./dist/default/index.mjs"
     },
     "./express": {
       "types": "./dist/exports/express.d.ts",
-      "import": "./dist/exports/express.mjs",
-      "require": "./dist/exports/express.cjs"
+      "import": "./dist/exports/express.mjs"
     },
     "./axios": {
       "types": "./dist/exports/axios.d.ts",
-      "import": "./dist/exports/axios.mjs",
-      "require": "./dist/exports/axios.cjs"
+      "import": "./dist/exports/axios.mjs"
     },
     "./compat": {
       "types": "./dist/exports/compat.d.ts",
-      "import": "./dist/exports/compat.mjs",
-      "require": "./dist/exports/compat.cjs"
+      "import": "./dist/exports/compat.mjs"
     },
     "./signing": {
       "types": "./dist/exports/signing.d.ts",
-      "import": "./dist/exports/signing.mjs",
-      "require": "./dist/exports/signing.cjs"
+      "import": "./dist/exports/signing.mjs"
     },
     "./sign-steps": {
       "types": "./dist/exports/sign-steps.d.ts",
-      "import": "./dist/exports/sign-steps.mjs",
-      "require": "./dist/exports/sign-steps.cjs"
+      "import": "./dist/exports/sign-steps.mjs"
     }
   },
   "publishConfig": {
@@ -106,5 +100,5 @@
     "vite": "8.3.1"
   },
   "preferUnplugged": true,
-  "timestamp": "2026-12-15T15:50:24.335Z"
+  "timestamp": "2026-12-16T17:56:08.022Z"
 }

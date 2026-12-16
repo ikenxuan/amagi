@@ -1,7 +1,4 @@
-import { createRequire } from 'node:module'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
+import packageJson from '../package.json' with { type: 'json' }
 import type { AmagiClient } from './client/api-types'
 // 新门面与旧兼容装配共用同一套 registry/runtime。
 import type { ClientOptions } from './client/createClient'
@@ -35,14 +32,7 @@ const getVersion = (): string => {
     return __VERSION__
   }
   // 开发环境：从 package.json 读取版本号
-  try {
-    const __dirname = dirname(fileURLToPath(import.meta.url))
-    const require = createRequire(import.meta.url)
-    const pkg = require(resolve(__dirname, '../package.json'))
-    return pkg.version ?? '0.0.0'
-  } catch {
-    return '0.0.0'
-  }
+  return packageJson.version ?? '0.0.0'
 }
 
 const VERSION = getVersion()
