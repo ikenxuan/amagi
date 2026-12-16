@@ -30,7 +30,7 @@ afterEach(() => {
 describe('App 会话保存到实际安装的 amagi 包内', () => {
   it.each([
     ['npm / Yarn node_modules', ['node_modules', '@ikenxuan', 'amagi'], 'dist/default/index.mjs'],
-    ['pnpm', ['node_modules', '.pnpm', '@ikenxuan+amagi@7.0.0', 'node_modules', '@ikenxuan', 'amagi'], 'dist/default/index.cjs'],
+    ['pnpm', ['node_modules', '.pnpm', '@ikenxuan+amagi@7.0.0', 'node_modules', '@ikenxuan', 'amagi'], 'dist/default/index.mjs'],
     ['Yarn PnP unplugged', ['.yarn', 'unplugged', 'amagi-npm-7.0.0', 'node_modules', '@ikenxuan', 'amagi'], 'dist/chunk.mjs'],
     ['workspace source', ['packages', 'core'], 'src/platforms/douyin/app/guest/storage.ts']
   ] as const)('%s：通过包名与模块位置定位 data，不依赖消费项目目录', (_name, segments, entry) => {

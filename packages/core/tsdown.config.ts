@@ -10,9 +10,6 @@ export default defineConfig({
     'exports/*': 'src/exports/*.ts'
   },
   format: {
-    cjs: {
-      dts: false
-    },
     esm: {}
   },
   dts: {
@@ -21,9 +18,9 @@ export default defineConfig({
       declarationMap: false
     }
   },
-  outExtensions({ format }) {
+  outExtensions() {
     return {
-      js: format === 'es' ? '.mjs' : '.cjs',
+      js: '.mjs',
       dts: '.d.ts'
     }
   },
