@@ -1,8 +1,6 @@
 import type { NextFunction, Request, Response, Router } from 'express'
 import express from 'express'
 
-import { buildOpenApiSpec } from './openapi'
-
 /** 开启 `openapi` 后 `/docs` 的去处：文档站的生成式端点参考（其 playground 直连本机服务） */
 export const GENERATED_REFERENCE_URL = 'https://ikenxuan.github.io/amagi/docs/v7/usage/api/http'
 
@@ -16,7 +14,9 @@ export const GENERATED_REFERENCE_URL = 'https://ikenxuan.github.io/amagi/docs/v7
  * @param app - Express 应用
  */
 export const mountOpenApiSpec = (app: express.Application): void => {
-  app.get('/openapi.json', (_req, res) => {
+  app.get('/openapi.json', async (_req, res) => {
+    // 首次请求规范时才加载并解压响应 schema，后续请求复用 ESM 模块缓存。
+    const { buildOpenApiSpec } = await import('./openapi')
     res.json(buildOpenApiSpec())
   })
 }
