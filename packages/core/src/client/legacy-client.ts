@@ -216,6 +216,7 @@ export const createLegacyClient = (options: LegacyClientOptions = {}) => {
       const current = makeSessionCtx(platform, restored.cookie)
       return createLoginSession(strategy, {
         bus,
+        started: true,
         initialCtx: { ...restored, send: current.send, requestConfig: current.requestConfig }
       })
     }

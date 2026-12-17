@@ -164,6 +164,36 @@ describe('包根公开 API', () => {
     expect(seen[0]).toMatchObject({ timeout: 3000, headers: { 'x-channel': 'channel' } })
   })
 
+  it('B站恢复会话后的首个 next 轮询序列化的二维码', async () => {
+    const seen: URL[] = []
+    const adapter: AxiosAdapter = async (config) => {
+      const url = new URL(config.url!)
+      seen.push(url)
+      return {
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+        data: url.pathname.endsWith('/generate')
+          ? { code: 0, data: { url: 'https://mock/qr/1', qrcode_key: 'T1' } }
+          : { code: 0, data: { code: 86101 } }
+      }
+    }
+    const client = amagi({ request: { adapter } })
+    const session = client.bilibili.auth.qrcode()
+
+    expect((await session.start()).ok).toBe(true)
+    const restored = client.bilibili.auth.resume(session.serialize())
+    const result = await restored.next()
+
+    expect(result.ok && result.state.phase).toBe('pending')
+    expect(seen.map((url) => url.pathname)).toEqual(['/x/passport-login/web/qrcode/generate', '/x/passport-login/web/qrcode/poll'])
+    expect(seen[1].searchParams.get('qrcode_key')).toBe('T1')
+    if (result.ok && result.state.phase === 'pending') {
+      expect(result.state.qrcode).toMatchObject({ content: 'https://mock/qr/1', token: 'T1' })
+    }
+  })
+
   it('网络配置按全局、平台、端、调用合并，App 不继承 Web Cookie', async () => {
     const seen: Array<{ url: string; timeout?: number; params?: unknown; headers: Record<string, unknown> }> = []
     const adapter: AxiosAdapter = async (config) => {

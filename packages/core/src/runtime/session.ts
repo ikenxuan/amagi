@@ -56,8 +56,9 @@ export const createLoginSession = (strategy: QrcodeLoginStrategy, options: Sessi
 
   /** 引擎内部的会话状态 */
   let ctx: SessionCtx = options.initialCtx ?? strategy.deserialize('') // 空 blob 得到初始 ctx（策略保证）
-  let currentState: LoginState | undefined
-  let started = false
+  const initialState: LoginState | undefined = options.started && ctx.qrcode ? { phase: 'pending', qrcode: ctx.qrcode } : undefined
+  let currentState: LoginState | undefined = initialState
+  let started = initialState !== undefined
   let finished = false
   let pendingChallenge: LoginChallenge | undefined
   /** 最近一次 poll 给出的间隔 */
@@ -300,6 +301,8 @@ export type WatchOutcome = { ok: true; credential: Credential } | { ok: false; e
 export interface SessionEngineOptions {
   /** 事件总线。不传则不发事件 */
   bus?: EventBus
+  /** 初始上下文已取过二维码（恢复会话时使用） */
+  started?: boolean
   /** 时钟，测试可注入 */
   now?: () => number
   /** 睡眠函数，测试可注入 */
