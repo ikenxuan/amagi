@@ -209,7 +209,6 @@ build:core → docs:api → check:includes → check:sidebar → next build → 
 | 路径 | 状态 | 由什么重新生成 |
 | ---- | ---- | -------------- |
 | `packages/core/dist/` | gitignore | `pnpm build:core` |
-| `packages/docs/.source/` | gitignore | `fumadocs-mdx`（docs 的 postinstall） |
 | `packages/docs/content/docs/v7/usage/api/http/` | gitignore | `pnpm docs:api`（80 个端点页 + 索引） |
 | `packages/docs/content/docs/v7/usage/api/sdk/` | gitignore | `pnpm docs:api`（4 个平台页） |
 | `packages/docs/content/docs/v7/usage/api/types/` | gitignore | `pnpm docs:api`（8 页，TypeDoc 抽 JSON 后的渲染产物） |

@@ -1,11 +1,11 @@
 /**
  * 页脚的「最后更新」一行。
  *
- * 数据来自框架的 `lastModified()` 插件（`source.config.ts`）：它读**本地 git 历史**，
- * 所以仓库不能是 shallow clone —— Vercel 上要设 `VERCEL_DEEP_CLONE=true`，
- * 否则每页都会显示克隆那一刻的时间。
+ * 数据来自 collection 的 `lastModified: true`（`lib/source.ts`）：它读**本地
+ * git 历史**，所以仓库不能是 shallow clone —— Vercel 上要设
+ * `VERCEL_DEEP_CLONE=true`，否则每页都会显示克隆那一刻的时间。
  *
- * 刻意不用框架的 `PageLastUpdate`（`fumadocs-ui/layouts/notebook/page`）：
+ * 刻意不用框架的 `PageLastUpdate`（`fumadocs-ui/layouts/spacious/page`）：
  * 它内部是 `useState('')` + `useEffect(() => setDate(value.toLocaleDateString()))`，
  * 于是首帧渲染的是**空字符串** —— 对预渲染的静态页来说就是一段内容闪现。
  * 这里按固定格式直接渲染，服务端与客户端结果一致，没有中间态。

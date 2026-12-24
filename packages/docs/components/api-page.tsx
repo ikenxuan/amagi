@@ -2,6 +2,8 @@
 
 import { createOpenAPIPage } from 'fumadocs-openapi/ui'
 
+import { highlighter } from '@/lib/highlighter'
+
 /**
  * 生成页里的 `<OpenAPIPage />`（端点卡片：参数表 + 响应样例 + 多语言代码示例 + playground）。
  *
@@ -9,5 +11,5 @@ import { createOpenAPIPage } from 'fumadocs-openapi/ui'
  * 用户本地的 amagi 服务（`lib/openapi.ts` 没有配 proxyUrl）。
  */
 export const OpenAPIPage = createOpenAPIPage({
-  shikiOptions: { themes: { light: 'github-light', dark: 'github-dark' } }
+  highlighter
 })

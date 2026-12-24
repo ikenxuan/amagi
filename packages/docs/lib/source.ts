@@ -1,16 +1,26 @@
 import { llms, type InferPageType, loader } from 'fumadocs-core/source'
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons'
-import { docs } from 'fumadocs-mdx:collections/server'
-import { openapiPlugin } from 'fumadocs-openapi/server'
+import { defineDocs } from 'fumadocs-mdx/macro'
 
+import { openapi } from '@/lib/openapi'
 import { siteUrl, withBase } from '@/lib/site'
 
+const docs = defineDocs({
+  dir: 'content/docs',
+  docs: {
+    // 懒加载：每页正文各出一个 chunk，由 `page.data.load()` 现取。
+    // 不开的话所有编译产物会并成一个巨大模块，构建期内存峰值不可接受。
+    async: true,
+    // 页脚的「最后更新」读本地 git 历史；仓库不能是 shallow clone。
+    lastModified: true
+  }
+})
+
 // See https://fumadocs.dev/docs/headless/source-api for more info
-export const source = loader({
+export const source = loader(docs.toFumadocsSource(), {
   baseUrl: '/docs',
-  source: docs.toFumadocsSource(),
-  // openapiPlugin 给生成的端点页在侧边栏加 HTTP 方法徽标（全部是 GET）
-  plugins: [lucideIconsPlugin(), openapiPlugin()]
+  // openapi.loaderPlugin() 给生成的端点页在侧边栏加 HTTP 方法徽标（全部是 GET）
+  plugins: [lucideIconsPlugin(), openapi.loaderPlugin()]
 })
 
 // 站点对外地址与「拼绝对地址」的唯一入口都在 `lib/site.ts`：静态站挂在
@@ -63,8 +73,8 @@ export function getPageImage(page: InferPageType<typeof source>) {
  * （端点卡片由客户端渲染）。直接吐 processed 文本会把 59 段 JSX 灌进
  * llms-full.txt，对读它的模型毫无用处 —— 这里换成一行人话 + 方法 + 页面地址。
  *
- * 其余页面取 `getText('processed')`（由 `source.config.ts` 的
- * `includeProcessedMarkdown` 产出）。它不是写作者手写的原文，而是**渲染后的
+ * 其余页面取 `getText('processed')`（`defineDocs` 默认启用
+ * `includeProcessedMarkdown`）。它不是写作者手写的原文，而是**渲染后的
  * Markdown**：标题带 `[#锚点]` 后缀（`remarkHeading` 的产物，上游自己的
  * llms.txt 也是这个形态）、内容里没有 JSX。要拿真正未经处理的原文只有
  * `getText('raw')`，那条路要读磁盘、还把 frontmatter 一起带出来。

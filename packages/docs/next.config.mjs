@@ -1,5 +1,3 @@
-import { resolve } from 'node:path'
-
 import { codeInspectorPlugin } from 'code-inspector-plugin'
 import { createMDX } from 'fumadocs-mdx/next'
 
@@ -59,12 +57,6 @@ const config = {
   // 那两件事现在都由导出后脚本干，数据与理由都在 `scripts/post-export.mjs`：
   //   - 旧链接 → 生成带 `<meta http-equiv="refresh">` 的静态页
   //   - `/docs/*.mdx` → 把 `llms.mdx/docs/**` 的产物复制一份到那个地址下
-
-  webpack(config, { dir, webpack }) {
-    // 带冒号的 specifier 会先按 URI 处理，绕过 tsconfig paths。
-    config.plugins.push(new webpack.NormalModuleReplacementPlugin(/^fumadocs-mdx:collections\/server$/, resolve(dir, '.source/server.ts')))
-    return config
-  },
 
   turbopack: {
     rules: codeInspectorPlugin({

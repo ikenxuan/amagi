@@ -1,7 +1,14 @@
-import { highlight } from 'fumadocs-core/highlight'
+import { highlight, type HighlightOptions } from 'fumadocs-core/highlight'
 import { transformerTwoslash } from 'fumadocs-twoslash'
 import { Popup, PopupContent, PopupTrigger } from 'fumadocs-twoslash/ui'
 import Link from 'next/link'
+
+import { highlighter } from '@/lib/highlighter'
+
+const homeHighlighter = highlighter.override({
+  transformers: [transformerTwoslash({ explicitTrigger: false })]
+})
+const twoslashComponents = { Popup, PopupContent, PopupTrigger } as unknown as HighlightOptions['components']
 
 export default async function HomePage() {
   const codeExample = `import amagi from '@ikenxuan/amagi'
@@ -21,27 +28,11 @@ client.startServer(4567)`
 
   const html = await highlight(codeExample, {
     lang: 'ts',
-    themes: { light: 'github-light', dark: 'github-dark' },
-    // `defaultColor: false` 不能省：Shiki 双主题默认把 **亮色**烤进每个 token 的
-    // 行内 `style="color:#24292E"`，只把暗色留成 `--shiki-dark` 变量。而 fumadocs 的
-    // 暗色规则是样式表里的 `.dark .shiki code span { color: var(--shiki-dark) }` ——
-    // 行内样式压死它，于是深色模式下整块代码仍用亮色配色，`#24292E` / `#032F62`
-    // 这些近黑的 token 直接看不见。关掉之后 Shiki 只发 `--shiki-light` /
-    // `--shiki-dark` 两个变量，切换才由 CSS 说话。
-    //
-    // 为什么 MDX 里的代码块没这毛病：`rehypeCode` 做的是
-    // `{ ...rehypeCodeDefaultOptions, ...options }` 的**平铺浅合并**，
-    // `defaultColor: false` 在 source.config.ts 只覆盖 `themes` 时活了下来；
-    // 而 `highlight()` 走的是 `applyDefaultThemes`，它一见到调用方给了 `themes`
-    // 就**整个默认对象原样丢掉**（fumadocs-core/dist/utils-*.js），
-    // 连 `defaultColor: false` 一起丢 —— 两条路的默认值合并语义不一样。
-    defaultColor: false,
-    transformers: [transformerTwoslash({ explicitTrigger: false })],
-    components: {
-      Popup,
-      PopupContent,
-      PopupTrigger
-    }
+    // v17 默认使用 Highlights，GitHub Light / Dark 已输出为 `--shiki-*`
+    // CSS 变量；首页只额外启用无触发词 Twoslash，供示例悬浮查看类型。
+    highlighter: homeHighlighter,
+    // Twoslash 会生成 `Popup*` 自定义 HAST 标签，不属于标准 HTML intrinsic 类型。
+    components: twoslashComponents
   })
   return (
     <main className="flex flex-1 flex-col">

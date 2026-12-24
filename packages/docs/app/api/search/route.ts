@@ -7,9 +7,8 @@ import { source } from '@/lib/source'
  *
  * 从 `GET` 换成 `staticGET`：静态站上没有服务端，搜索索引在构建期导出成一个
  * 文件，浏览器下载它、在本地算（`fumadocs-core/search/client/orama-static` 的
- * `staticClient`）。客户端那一半配在 `app/layout.tsx` 的 `RootProvider` 上
- * （`search.options.type === 'static'`）—— 框架的默认搜索弹窗认这个值，
- * 所以不必自己写弹窗。
+ * `useStaticSearch()`）。客户端那一半在 `components/search-dialog.tsx` 中显式
+ * 使用该 hook，并由 `app/layout.tsx` 的 `RootProvider` 注册自定义搜索弹窗。
  *
  * `revalidate = false` 是必需的：索引只在构建期算一次。
  *

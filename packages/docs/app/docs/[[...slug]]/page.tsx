@@ -1,9 +1,9 @@
-import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/notebook/page'
+import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/spacious/page'
 // 框架自带的「复制 Markdown / 打开于 ChatGPT 等」两个按钮
 // （上游 `(framework)/integrations/llms.mdx#page-actions`）。从前这里是
 // `components/ai/page-actions.tsx` —— 一份从官方模板抄来又扩过 provider 的
 // 214 行实现，而框架早就把同样两个组件发出来了
-import { MarkdownCopyButton, ViewOptionsPopover } from 'fumadocs-ui/layouts/notebook/page'
+import { MarkdownCopyButton, ViewOptionsPopover } from 'fumadocs-ui/layouts/spacious/page'
 import { createRelativeLink } from 'fumadocs-ui/mdx'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -23,10 +23,11 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   const page = source.getPage(params.slug)
   if (!page) notFound()
 
-  // 正文与 TOC 走懒加载（`source.config.ts` 的 `async: true`）：每页各成一个
-  // chunk，浏览器只下当前页那份。不 await 的话 121 篇会一并进第一个 chunk。
-  // `lastModified` 同批出来（框架 `lastModified()` 插件读的 git 历史）
-  const { body: MDX, toc, lastModified } = await page.data.load()
+  // 正文与 TOC 走懒加载（`lib/source.ts` 的 `async: true`）：每页各成一个
+  // chunk，浏览器只下当前页那份。不 await 的话所有页面会一并进第一个 chunk。
+  // 最后修改时间由 collection 的 `lastModified: true` 直接挂在 page.data 上。
+  const { body: MDX, toc } = await page.data.load()
+  const lastModified = page.data.lastModified
   const gitConfig = {
     user: 'ikenxuan',
     repo: 'amagi',
@@ -39,13 +40,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   const generated = page.data._openapi !== undefined || page.path.startsWith('v7/usage/api/sdk/') || page.path === 'v7/changelog/index.mdx'
 
   return (
-    <DocsPage
-      toc={toc}
-      full={page.data.full}
-      tableOfContent={{
-        style: 'clerk'
-      }}
-    >
+    <DocsPage toc={toc} full={page.data.full}>
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       {!generated && (

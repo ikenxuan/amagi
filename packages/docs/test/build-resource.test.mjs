@@ -14,7 +14,7 @@ assert.ok(buildStage, 'The regression fixture must use the docs build command')
 const buildArgs = buildStage[1].trim().split(/\s+/).filter(Boolean)
 
 const examples = [
-  "import amagi from '@ikenxuan/amagi'\nconst client = amagi()\nconsole.log(client.bilibili.fetcher)",
+  "import amagi from '@ikenxuan/amagi'\nconst client = amagi()\nconsole.log(client.bilibili.videoInfo)",
   '// @errors: 2322\nconst value: string = 1\nconsole.log(value)',
   'const value = { answer: 42 }\nvalue.answer\n//    ^?',
   'const view = <span>synthetic fixture</span>'
@@ -38,16 +38,23 @@ export default { ...resolved, turbopack: { ...resolved.turbopack, root: ${JSON.s
     )
     write(
       'source.config.ts',
-      `import { defineDocs } from 'fumadocs-mdx/config'
-export { default } from '../../source.config'
-export const docs = defineDocs({ dir: 'content/docs', docs: { async: true } })
+      `export { default } from '../../source.config'
+`
+    )
+    write(
+      'lib/source.ts',
+      `import { defineDocs } from 'fumadocs-mdx/macro'
+
+const docs = defineDocs({ dir: 'content/docs', docs: { async: true } })
+
+export { docs }
 `
     )
     write('mdx-components.js', 'export function useMDXComponents(components) { return components }\n')
     write('app/layout.js', 'export default function Layout({ children }) { return <html><body>{children}</body></html> }\n')
     write(
       'app/page.js',
-      `import { docs } from 'fumadocs-mdx:collections/server'
+      `import { docs } from '../lib/source'
 ${examples.map((_, i) => `import Page${i} from '../content/docs/page${i}.mdx'`).join('\n')}
 export default function Page() { return <main>{[typeof docs, ${examples.map((_, i) => `typeof Page${i}`).join(',')}].join(',')}</main> }
 `
@@ -90,7 +97,11 @@ require('node:module').syncBuiltinESMExports()
 test('the docs build shares a native Twoslash compiler across MDX modules', () => {
   const result = buildFixture(false)
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`)
-  assert.equal(result.stdout.split('[twoslash-native-api]').length - 1, 1, 'MDX modules must not each retain a native compiler')
+  const nativeCompilers = result.stdout.split('[twoslash-native-api]').length - 1
+  assert.ok(nativeCompilers > 0, 'Twoslash must compile the synthetic examples')
+  // fumadocs-twoslash 4.0.8 releases the native compiler after each batch; Next's
+  // server/client build passes should share it within a pass instead of starting one per module.
+  assert.ok(nativeCompilers <= 2, `MDX modules must share a native compiler per build pass (started ${nativeCompilers})`)
 })
 
 test('the docs build rejects unannotated Twoslash type errors', () => {
