@@ -4,7 +4,7 @@ description: 2026-09-25 发布的 v7 第五个 beta —— 移除 chalk 子路�
 icon: Tag
 ---
 
-这一版有一个面向库使用者的**破坏性变更** —— 移除 `./chalk` 子路径导出；其余改动集中在端点契约层的类型收窄，影响的是**新增端点的贡献者**，日常调用 fetcher 的代码无需改动。
+本版移除 `./chalk` 子路径导出，属于破坏性变更。其余改动是端点契约的类型收窄，影响新增端点的贡献者；日常 fetcher 调用无需修改。
 
 ## 安装
 
@@ -19,17 +19,11 @@ icon: Tag
 @ikenxuan/amagi@beta
 ```
 
-<Callout type="tip" title="正在使用 AI 进行开发？">
-  对 Codex、Claude Code 这类 AI 编程助手说一句「帮我把 `@ikenxuan/amagi` 升级到最新版」，
-  它会自动比对你当前的版本与这一版的差异，并把必要的改动应用到代码里。
-  了解更多请参阅[Agent Skills](/docs/v7/ai)。
-</Callout>
-
 ## 破坏性变更：移除 `./chalk` 子路径导出
 
-`import chalk from '@ikenxuan/amagi/chalk'` 这个子路径，连同 core 对 `chalk` 的依赖一起被移除了。它本来只是 `export * from 'chalk'` 的透传，既没转发 default（`import chalk` 拿不到东西、只能具名导入），也没有任何测试覆盖 —— 是这一版清理未用依赖时一并摘掉的。
+本版移除 `import chalk from '@ikenxuan/amagi/chalk'` 对应的子路径与 core 的 `chalk` 依赖。该入口此前仅通过 `export * from 'chalk'` 转发具名导出，不转发 default，也没有测试覆盖，因此在清理未使用依赖时移除。
 
-**迁移**：需要终端颜色请自己装 —— `pnpm add chalk`，从 `chalk` 包直接导入。amagi 本身不依赖任何日志 / 颜色库：日志通过[事件系统](/docs/v7/usage/advanced/events)暴露，监听器自己决定怎么上色。
+**迁移**：需要终端颜色时，运行 `pnpm add chalk` 并直接从 `chalk` 导入。amagi 不依赖日志或颜色库，日志通过[事件系统](/docs/v7/usage/advanced/events)暴露，由监听器决定如何着色。
 
 其余透传入口不动：`./axios` 与 `./express` 保留（core 自身就依赖它们），抖音签名与验证工具在 `./signing`（自 beta.1 起）。当前公开导出面详见[公开 API 表面](/docs/v7/dev/internals/surface)。
 
@@ -37,7 +31,7 @@ icon: Tag
 
 端点声明的 `sign` 字段从宽 `string` 收窄到**本平台签名器表推导出的名字联合** —— 抖音是 `'a-bogus' | 'x-bogus'`、B站 `'wbi' | 'qtparam'`、快手 `'hxfalcon'`、小红书是 `xhs-*` 那七个。名字写错（如 `'a-bogas'`）**编译期即报错**，不必等运行时查表抛「未注册的签名器」。
 
-实现方式是每个平台一个专属的 `defineDouyinEndpoint` / `defineBilibiliEndpoint` 等，运行时仍是恒等函数、其余行为与通用 `defineEndpoint` 完全一致。**对库使用者无感**，只影响写端点声明的人。
+各平台通过专属的 `defineDouyinEndpoint`、`defineBilibiliEndpoint` 等函数实现类型收窄。它们在运行时仍是恒等函数，其余行为与通用 `defineEndpoint` 一致，只影响端点声明，不影响库调用方。
 
 ## 端点契约：分页收尾迁到 `paginate.merge`（#197）
 
@@ -55,7 +49,7 @@ icon: Tag
 - **文档站移除 twoslash**：代码块的类型标注基础设施 twoslash 撤掉，整站构建的内存占用大幅下降（此前是构建内存的绝对大头）。
 - **字体本地化**：文档站字体改为本地自托管，构建不再联网抓 Google 字体，离线也能跑完整站构建。
 
-这些都不进 npm 包，对库使用者零影响。
+文档站的这些调整不进入 npm 包，不影响 SDK 调用。
 
 ## 升级
 

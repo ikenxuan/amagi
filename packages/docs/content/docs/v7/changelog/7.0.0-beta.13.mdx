@@ -4,7 +4,7 @@ description: ESM-only 发布，细分抖音作品过滤原因，修复扫码会�
 icon: Tag
 ---
 
-这一版将 `@ikenxuan/amagi` 改为仅发布 ESM，并修复恢复扫码登录会话后首次 `next()` 重新申请二维码的问题。抖音作品过滤会返回更具体的错误码，启用 OpenAPI 的服务也会按需加载压缩后的响应 schema。
+本版将 `@ikenxuan/amagi` 改为仅发布 ESM，并修复恢复扫码登录会话后首次调用 `next()` 会重新申请二维码的问题。抖音作品过滤会返回更具体的错误码；启用 OpenAPI 的服务也会按需加载压缩后的响应 schema。
 
 ## 安装
 
@@ -19,31 +19,13 @@ icon: Tag
 @ikenxuan/amagi@beta
 ```
 
-<Callout type="tip" title="正在使用 AI 进行开发？">
-  对 Codex、Claude Code 这类 AI 编程助手说一句「帮我把 `@ikenxuan/amagi` 升级到最新版」，
-  它会自动比对你当前的版本与这一版的差异，并把必要的改动应用到代码里。
-  了解更多请参阅[Agent Skills](/docs/v7/ai)。
-</Callout>
-
 ## 破坏性变更：仅发布 ESM
 
-从这一版开始，包及其子路径导出只提供 ESM 入口，不再生成 CommonJS 文件，也不再提供 `require` 条件。使用 `import` 的 ESM 项目不需要调整；CommonJS 项目需要改用动态 `import()`，或将项目切换为 ESM。
-
-```js
-// CommonJS 项目中异步加载
-async function main() {
-  const { default: amagi } = await import('@ikenxuan/amagi')
-  const client = amagi()
-}
-
-void main()
-```
-
-如果当前运行环境不支持在 CommonJS 中使用动态 `import()`，请将应用配置为 ESM 后使用静态 `import`。
+从这一版开始，包及其子路径只提供 ESM 导出，不再生成 CommonJS 文件或提供 `require` 条件。CommonJS 项目需迁移到 ESM，改用 `import`；原有 ESM 项目无需调整导入方式。
 
 ## 扫码登录：恢复后继续轮询原二维码
 
-`resume(blob)` 恢复的会话现在会保留已启动状态。调用恢复会话的首个 `next()` 会轮询序列化数据中的二维码 token，继续推进原会话；不会重新申请二维码。此修复覆盖四个平台共用的登录会话引擎，详情见 [Issue #208](https://github.com/ikenxuan/amagi/issues/208)。
+`resume(blob)` 恢复的会话现在会保留已启动状态。恢复后首次调用 `next()` 时，会轮询序列化数据中的二维码 token 并继续推进原会话，不再重新申请二维码。此修复适用于四个平台共用的登录会话引擎，详情见 [Issue #208](https://github.com/ikenxuan/amagi/issues/208)。
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -67,11 +49,11 @@ const state = await session.next() // 轮询 blob 中保存的二维码
 
 ## OpenAPI：按需加载响应 schema
 
-开启服务端 OpenAPI 后，响应 schema 会存放在压缩的动态代码块中。只有请求 `/openapi.json` 时才加载并解压该数据，之后由 ESM 模块缓存复用。这缩小了常规发布入口的代码体积，OpenAPI 规范内容与接口保持一致。
+开启服务端 OpenAPI 后，响应 schema 会以压缩形式存放在动态代码块中。仅在请求 `/openapi.json` 时加载并解压这些数据，之后由 ESM 模块缓存复用。这减小了常规发布入口的代码体积，OpenAPI 规范内容与接口保持一致。
 
 ## 升级
 
-- **CommonJS 项目**：检查主包与子路径导入，移除 `require('@ikenxuan/amagi')`，按上文改用动态 `import()` 或切换为 ESM。
+- **CommonJS 项目**：移除 `require()` 导入，将项目迁移到 ESM 并使用 `import`。
 - **扫码登录调用方**：跨进程恢复后可直接调用 `next()` 继续轮询原二维码，无需重新开始会话。
 - **抖音作品调用方**：检查 `PRIVATE` 分支；来源受限和其它过滤原因现在分别返回 `SOURCE_RESTRICTED` 与 `CONTENT_FILTERED`。
 - 使用 ESM 的其他调用方无需为本版调整 API 调用方式。

@@ -4,14 +4,13 @@ description: amagi 提供的各平台工具函数
 icon: Wrench
 ---
 
-# 工具集
-
-除了成套的接口方法，amagi 还单独提供了各平台的一些底层工具：签名计算、URL 拼接、AV/BV 号互转、弹幕解析。这些平时用不到，只有在需要自行拼接接口、或单独使用其中某个算法时才会用到。
+除了业务接口，`tools` 还提供签名计算、URL 构造、AV/BV 转换和弹幕解析等底层工具。通常直接调用 SDK 接口即可；自行构造请求或单独使用算法时，再调用这些工具。
 
 ## 各平台的工具
 
 <Tabs items={['B站', '抖音', '快手', '小红书']}>
   <Tab value="B站">
+
 ```ts twoslash
 import { tools } from '@ikenxuan/amagi'
 
@@ -48,6 +47,7 @@ B站还支持官方协议的 Cookie 续期：`client.bilibili.auth.refresh({ coo
 
   </Tab>
   <Tab value="抖音">
+
 ```ts twoslash
 import { tools } from '@ikenxuan/amagi'
 
@@ -113,6 +113,7 @@ if (login.state === 'login') {
 游客握手会向抖音首页发两次请求：第一次拿服务端下发的 `__ac_nonce`，`__ac_signature` 在本地纯算（不下载、不执行页面脚本），第二次带上这一对换游客 Cookie。只有显式调用 `mintGuestCookie`，或允许 `resolve` 的游客回退时才进入这条路径。游客缓存默认仅在内存中，自定义请求配置和传输不会复用共享磁盘凭据。
   </Tab>
   <Tab value="快手">
+
 ```ts twoslash
 // URL 构造器位于 tools
 import { tools } from '@ikenxuan/amagi'
@@ -150,7 +151,9 @@ const signed = tools.kuaishou.sign.signLiveApiRequest(
 - `auth.profile({})` 获取当前账号资料，仍需登录，游客注册不会产生账号身份。
 
 </Tab>
+
 <Tab value="小红书">
+
 ```ts twoslash
 import { tools } from '@ikenxuan/amagi'
 

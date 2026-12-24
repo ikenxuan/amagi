@@ -4,8 +4,6 @@ description: a_bogus / X-Bogus / secsdk / 访客令牌 —— 四个验证器，
 icon: Music2
 ---
 
-# 抖音签名验证
-
 下面这个验证器跑的就是 `@ikenxuan/amagi/signing` **本身** —— 与 oracle 测试、与线上签名同一份代码。它有意的没有自带一份解码逻辑：这个页面存在的意义是证明**实现**还是对的，如果页面自己实现一遍，它证明的只是页面自己。
 
 <SignVerifier platform="douyin" />
@@ -19,11 +17,11 @@ icon: Music2
 | `x-secsdk-web-signature` | 点赞、收藏等敏感操作 | 确定性 MD5 | 重算比对 |
 | `verify_fp` / `msToken` / `ttwid` | cookie 与 query 附参 | 随机骨架 / 平台签发 | 骨架校验；真伪辨不了 |
 
-## a_bogus：盐值判定的故事
+## a_bogus：盐值判定
 
-`a_bogus` 的签名算法里藏着盐值等常量，它们会随抖音更新 `bdms.js` 而变。`packages/core` 里数据接口那份 `a_bogus` 曾经用盐值 `cus`，而真实值是 `dhzx` —— 它来自 2024-08 一份公开流传的片段，此后再没被算法层面的改动碰过。同一个仓库里 2026-09 新写的 passport 版本用的却是 `dhzx`：**正确的值一直就在旁边，但没有任何测试能把这件事暴露出来。**
+`a_bogus` 使用盐值等常量，抖音更新 `bdms.js` 时这些常量可能变化。`packages/core` 中数据接口使用的 `a_bogus` 曾采用 `cus`，该值来自 2024-08 流传的公开片段。2026-09 新增的 passport 版本使用正确值 `dhzx`，但现有测试无法发现两者之间的差异。
 
-它是被这样发现的：拿一份真实浏览器产出的 `a_bogus`，把两个候选盐值分别代进摘要，看哪个能重现签名里封住的三个字节。
+验证方法是使用真实浏览器生成的 `a_bogus`，分别代入两个候选盐值，比较摘要中封存的三个字节：
 
 ```
 query       observed=(19, 103, 137)   dhzx_predicted=(19, 103, 137)   MATCH
@@ -32,9 +30,9 @@ query       observed=(19, 103, 137)   cus_predicted=(105, 123, 88)    MISMATCH
 
 这就是验证器「盐值」那一行做的事 —— 不需要网络、不需要 cookie、不依赖抖音是否接受了你的请求。
 
-### 两个把验证工具自己坑到的假设
+### 两个有误的验证假设
 
-这两个都是拿线上真实捕获验出来的，而且都不在算法里，在验证侧的假设里：
+以下两个假设均已由线上捕获验证为错误。问题在验证逻辑，算法本身没有变化：
 
 <Callout type="warn" title="一、UA 链的密钥来自签名自己报的 detect_flags">
   UA 链的 RC4 密钥是三字节，其中一字节是 `detect_flags`。这个值**随页面（bdms bundle）变**——

@@ -4,8 +4,7 @@ description: 2026-09-21 发布的 v7 第四个 beta —— 修复发版脚本的
 icon: Tag
 ---
 
-又是一版只动发版链路、**库使用者无需改动**的补丁，和 [beta.3](/docs/v7/changelog/7.0.0-beta.3) 同日发出。
-beta.3 换上的自研发版脚本首次实跑就暴露一个 git 状态问题，这一版把它修掉。
+本版与 [beta.3](/docs/v7/changelog/7.0.0-beta.3) 同日发布，仅修复新发版脚本的 Git 状态问题，库使用者无需改动。
 
 ## 安装
 
@@ -20,22 +19,15 @@ beta.3 换上的自研发版脚本首次实跑就暴露一个 git 状态问题�
 @ikenxuan/amagi@beta
 ```
 
-<Callout type="tip" title="正在使用 AI 进行开发？">
-  对 Codex、Claude Code 这类 AI 编程助手说一句「帮我把 `@ikenxuan/amagi` 升级到最新版」，
-  它会自动比对你当前的版本与这一版的差异，并把必要的改动应用到代码里。
-  了解更多请参阅[Agent Skills](/docs/v7/ai)。
-</Callout>
-
 ## 修复：发版脚本的幻影暂存
 
-beta.3 的 `pnpm run release` 把 git 操作交给了 bumpp。bumpp 的提交是「带路径提交」
-（`git commit -- <文件>`），git 对这种 partial commit 会把钩子放进一个临时索引里跑 ——
-pre-commit 钩子改写的 timestamp 进了提交，但真实暂存区停留在提交前的快照，
-worktree 与 index 就此脱节（beta.3 发版后出现的 `MM package.json` 幻影状态）。
+beta.3 的 `pnpm run release` 通过 bumpp 执行 Git 操作。bumpp 使用带路径的提交
+（`git commit -- <文件>`），Git 会在临时索引中运行钩子。
+pre-commit 更新的 timestamp 因而进入提交，却未同步到真实暂存区，导致工作区与索引不一致，表现为发版后的 `MM package.json`。
 
-改法：bumpp 只用来交互式选版本和改文件（`commit` / `tag` / `push` 全关），
-git 步骤在 `scripts/release.ts` 里手工编排 —— 全量 `add` → 普通提交 → 打 tag → 推送分支与 tag。
-顺带把版本取消时的早退也补上（bumpp 未写文件就直接退出）。
+现在 bumpp 只负责交互式选择版本和修改文件，关闭其 `commit` / `tag` / `push`。
+`scripts/release.ts` 依次执行全量 `add`、普通提交、打 tag、推送分支与 tag。
+用户取消版本选择且 bumpp 未写入文件时，脚本会直接退出。
 
 ## 修复：openapi 产物版本号跟随发版
 

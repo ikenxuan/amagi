@@ -1,34 +1,29 @@
 ---
 title: 新增接口
-description: v7 中新增一个平台接口只需一份端点声明
+description: 编写端点声明、登记注册表与方法名，生成类型并验证新接口
 icon: FilePlus
 ---
 
-# 新增接口
+v7 将参数类型、校验、请求构造、签名、路由和返回类型集中在一份端点声明中。新增接口时，先用对应的 `defineXxxEndpoint` 编写声明，再登记注册表和方法名，无需像 v6 那样分别维护这些内容。
 
-v7 起，给平台加一个数据接口只剩一个**实质步骤**：在 `endpoints/` 下新建一份端点声明（用该平台的 `defineXxxEndpoint`，如抖音 `defineDouyinEndpoint`）。参数类型、运行时校验、请求构造、签名、HTTP 路由、fetcher 方法、返回类型全部由声明派生 —— 不再有 v6 那种「改 8 步、动 11–15 个文件」的流程。
-
-实现之前建议先读两处真实代码，建立直观认识：
+开始前可先查看这两处实现：
 
 - 端点声明模板：`packages/core/src/platforms/douyin/web/endpoints/videoWork.ts`
 - 注册表汇总：`packages/core/src/platforms/douyin/web/endpoints/index.ts`
 
 ## 第 1 步：新建端点声明文件
 
-在 `packages/core/src/platforms/<平台>/endpoints/` 下新建 `<短名>.ts`；抖音按协议放到 `douyin/web/endpoints/` 或 `douyin/app/endpoints/`，Web 游客接口放到 `douyin/web/endpoints/guest/`。文件名只保留业务名，不重复平台或通道前缀。用对应的 `defineXxxEndpoint` 声明端点：其他平台从 `./define` 导入，抖音从通道目录的 `define.ts` 导入。抖音 `videoWork` 的真实声明长这样：
+在 `packages/core/src/platforms/<平台>/endpoints/` 下新建 `<短名>.ts`。抖音端点按协议放在 `douyin/web/endpoints/` 或 `douyin/app/endpoints/`；Web 游客接口放在 `douyin/web/endpoints/guest/`。文件名只写业务名，不加平台或通道前缀。
+
+使用对应的 `defineXxxEndpoint`：其他平台从 `./define` 导入，抖音从所属通道目录的 `define.ts` 导入。抖音 `videoWork` 的声明如下：
 
 <include lang="ts" meta='title="packages/core/src/platforms/douyin/web/endpoints/videoWork.ts"'>../../../../../core/src/platforms/douyin/web/endpoints/videoWork.ts</include>
 
 <Callout type="info">
-  **为什么是 `defineDouyinEndpoint` 而不是通用 `defineEndpoint`？** 平台专属的这层只做一件事：把
-  `sign` 的字符串分支从宽 `string` 收窄到**本平台签名器表推导出的名字联合** —— 抖音是
-  `'a-bogus' | 'x-bogus'`、B站 `'wbi' | 'qtparam'`、快手 `'hxfalcon'`、小红书是 `xhs-*` 那七个。
-  名字写错（如 `'a-bogas'`）**编译期即报错**，不必等运行时查表抛 `未注册的签名器`。运行时它仍是恒等
-  函数，其余行为与 `defineEndpoint` 完全一致 —— 但直接 import 通用 `defineEndpoint` 会绕过这道收窄，
-  所以端点文件从对应的 `define.ts` 一次性取 `defineXxxEndpoint` 与 `type`。
+  `defineXxxEndpoint` 会把 `sign` 收窄为本平台签名器表推导出的联合类型：抖音为 `'a-bogus' | 'x-bogus'`，B站为 `'wbi' | 'qtparam'`，快手为 `'hxfalcon'`，小红书为七个 `xhs-*` 名称。名称写错（例如 `'a-bogas'`）会在编译期报错，无需等到运行时抛出 `未注册的签名器`。该函数运行时仍是恒等函数，其余行为与 `defineEndpoint` 相同；直接导入通用 `defineEndpoint` 则不会收窄 `sign`。因此端点文件应从对应的 `define.ts` 导入 `defineXxxEndpoint` 和 `type`。
 </Callout>
 
-换成你的接口时，逐个替换这些字段（`name` / `route` / `doc` / `params` 四个是**必填**，缺一个编译或 CI 就会拦下来）：
+按新接口替换以下字段。`name`、`route`、`doc` 和 `params` 为必填项：
 
 | 声明字段 | 做什么 | 取值来源 |
 | -------- | ------ | -------- |
@@ -39,81 +34,96 @@ v7 起，给平台加一个数据接口只剩一个**实质步骤**：在 `endpo
 | `build`  | 按参数构造请求描述 | URL 构造放在同目录 `api.ts` 的纯函数里 |
 | `sign`   | 签名声明 | 平台签名器表里的名字（`defineXxxEndpoint` 已把它收窄到本平台签名器名联合，写错名字编译期即报错）；不签名的接口写 `false` |
 
-还有一处登记：在 `packages/core/test/types/response-mapping.test-d.ts` 里加一行 —— 补样本 + `pnpm gen:types` 之后，`packages/core/test/contracts/response-source.test.ts` 会红，并直接告诉你这一行该换成什么。
+还要在 `packages/core/test/types/response-mapping.test-d.ts` 中添加一行类型映射。补充样本并运行 `pnpm gen:types` 后，`packages/core/test/contracts/response-source.test.ts` 的失败信息会提示应替换的内容。
 
-`doc` 在类型上是可选的（已有端点一个不改也能编译），但**新增端点必写**：`packages/core/test/contracts/endpoint-doc.test.ts` 拿四个注册表逐个断言 `doc.summary` 非空、≤40 字、不以句号结尾、同平台内不重复 —— 漏一个 CI 直接红。
+`doc` 在类型上可选，因此已有端点可以暂时不改；新增端点必须填写。`packages/core/test/contracts/endpoint-doc.test.ts` 会检查四个平台的 `doc.summary` 非空、不超过 40 字、不以句号结尾，且同平台内不重复。
 
 ### 响应类型：**在 Web 控制台录一份样本**
 
-历史做法是「抓一次响应 → 贴进第三方 JSON→TS 在线工具 → 把结果拷回仓库 → **把 JSON 扔掉**」。转换那一步本来就只占十分钟，真正贵的是「重新取得证据」和「确认没漏变体」—— 而证据每次都被扔掉了。后果是：改一个字段要重新抓一遍；想知道某个字段为什么是可选的，没人答得上来；发现新变体全靠碰巧遇到。
+响应类型应基于实际样本生成并保留样本。过去常把响应复制到 JSON→TS 工具后丢弃原始 JSON。转换本身只需十分钟，但字段可选性和响应变体因此缺少可追溯证据，修改类型时还得重新抓取响应。
 
-现在这件事有工具：**本地 Web 控制台**（`packages/web`，Vite + React + Tailwind + HeroUI）。一条命令起两侧：
+可用本地 Web 控制台（`packages/web`，Vite + React + Tailwind + HeroUI）录制样本。一条命令启动服务端和浏览器端：
 
 ```bash
 pnpm console   # Node 侧（默认只监听 127.0.0.1:7345）+ 浏览器侧（Vite 把 /api/* 代理过去）
 ```
 
-要分两个终端跑就 `pnpm console:server` 与 `pnpm console:web` —— **两个都得起**，只起浏览器侧时每个请求都会失败。
+也可以在两个终端分别运行 `pnpm console:server` 和 `pnpm console:web`。两侧都要启动；只启动浏览器端时请求会失败。
 
-cookie 从环境变量读（`AMAGI_COOKIE_DOUYIN` / `AMAGI_COOKIE_BILIBILI` / `AMAGI_COOKIE_KUAISHOU` / `AMAGI_COOKIE_XIAOHONGSHU`），页面上一个字都不回显。
+Cookie 从环境变量读取（`AMAGI_COOKIE_DOUYIN`、`AMAGI_COOKIE_BILIBILI`、`AMAGI_COOKIE_KUAISHOU`、`AMAGI_COOKIE_XIAOHONGSHU`）；页面不会显示 Cookie 值。
 
-界面上一趟走完：左栏搜到你的新端点 → 填参（表单由端点的 zod schema 派生，一个都不手写）→ 点「发送」，或者「批量 N 组」按参数矩阵录一轮 → **同屏看响应体与它的类型声明**（三栏并排：请求 / 响应 / 类型；「类型」栏还有「已提交」「diff」「对比」三页）→ 「留下 / 丢掉」 → 「生成类型」。产物落在 `packages/response-types/src/generated/`（独立包，core 当 devDep 装、透给下游），全量重新生成仍然是 `pnpm gen:types`；随后运行 `pnpm test:types` 验证生成的类型。core 构建、类型检查和类型测试都会先重建 `packages/response-types/dist/`。
+操作流程：搜索端点、填写参数、发送请求或按参数矩阵批量录制，然后在三栏视图中检查请求、响应和类型。类型栏包含「已提交」「diff」「对比」三个页面。确认样本后选择保留或丢弃，再生成类型。表单由端点的 zod schema 派生，不需要手写。
 
-**中间那个「人看一眼」不是形式。** 录制与入库分开两步，因为「这份该不该留」无法自动判断：错误页与风控页都是合法 JSON，混进去会让业务字段全变成可选可 null，而**没有任何测试会红**；两份同形样本对类型的贡献又是零 —— 那两份 B站 `comments` 只差一个 `number` 参数，2.57 MB 换来零收益。
+生成类型写入独立包 `packages/response-types/src/generated/`，由 core 以 devDependency 引入并向下游提供。全量重建使用 `pnpm gen:types`，之后运行 `pnpm test:types` 验证。core 构建、类型检查和类型测试都会先重建 `packages/response-types/dist/`。
+
+录制和入库分开，是因为系统无法可靠判断样本是否应保留。错误页和风控页也是合法 JSON；若误存，业务字段可能全部变成可选或可空，而且不会触发测试失败。响应形状相同的样本也不会扩展类型，例如那两份 B站 `comments` 样本只差 `number` 参数，占 2.57 MB，但没有增加类型信息。
 
 <Callout type="info">
-  **样本留在本地，不进 git**（`.gitignore` 掉了 `corpus/**/*.json`，例外只有人写的
-  `seeds.json` 与 `*.doc.json`）。它是重新生成类型的输入，不是可提交的证据 ——
-  三条理由、代价，以及产物文件头那个**溯源块**（几份样本、参数哈希、录制日期、amagi 版本）
-  见[贡献指南](/docs/v7/dev/contributing)的「响应样本留在本地，不进 git」一节。
+  样本只保存在本地，不提交到 git。`.gitignore` 忽略 `corpus/**/*.json`，仅保留人工维护的
+  `seeds.json`、`*.doc.json` 和 `*.requests.json`。样本用于重新生成类型；产物文件头会记录样本数量、参数哈希、录制日期和 amagi 版本。
+  设计原因见[贡献指南](/docs/v7/dev/contributing)的「响应样本留在本地，不进 git」一节。
 
-  脱敏由 `packages/typegen` 的 `scrubSample` 自动做，但**脱敏清单要人看**：`suspects`
-  是「像密钥但没有规则匹配上」的路径。批量录制 `pnpm record:corpus` 还在，降级成辅助 ——
-  它录出来的东西还是得一份一份在控制台里过。命令全貌见[贡献指南的「corpus 工作流」](/docs/v7/dev/contributing#corpus-工作流)。
+  `packages/typegen` 的 `scrubSample` 会自动脱敏，但仍需人工检查脱敏清单中的 `suspects`，这些路径看起来像凭证，却没有匹配到现有规则。
+  `pnpm record:corpus` 可批量录制样本；录制结果仍需在控制台逐份审核。命令说明见[贡献指南的「corpus 工作流」](/docs/v7/dev/contributing#corpus-工作流)。
 </Callout>
 
 <Callout type="warn">
-  样本**尚未覆盖所有端点**，而且大多只有一份：不透明 ID（`aweme_id` / `sec_uid` /
-  `bvid`）没法生成、只能来自 `corpus/seeds.json` 或依赖图，而多数平台的种子还没填。
-  所以尚未录到成功样本的端点先声明 `response: type<any>()`；录制并生成后换成对应的生成类型令牌 ——
-  生成树与手写树是**并存**的两棵，前缀刻意不同名（生成 `BilibiliEmojiList_V0` /
-  手写 `BiliEmojiList`），调用处一眼可辨读的是哪棵。
+  样本尚未覆盖所有端点，多数端点也只有一份。不透明 ID（`aweme_id`、`sec_uid`、`bvid`）只能来自 `corpus/seeds.json` 或依赖图；多数平台还没有配置完整种子。
+  没有成功样本的端点暂时使用 `response: type<any>()`，录制样本并生成类型后再替换为生成的类型令牌。生成类型和手写类型会并存，名称前缀不同，例如生成类型为 `BilibiliEmojiList_V0`，手写类型为 `BiliEmojiList`。
 
-  录样本不是替代手写类型，是让下一次改这个类型的人有据可查。
+  录制样本不会取代手写类型，而是为后续修改提供依据。
 </Callout>
 
-一份端点声明的字段大致按「调一次接口」的流程往下写（`①`–`⑧` 对应[项目架构](/docs/v7/dev/architecture)的管线图）—— 除必填四项外都可选、按需添：
+端点声明的字段按请求流程排列。`①`–`⑧` 对应[项目架构](/docs/v7/dev/architecture)中的管线图；除四个必填字段外，其余字段按需添加：
 
 <Steps>
 
 <Step>
+
 ### 必填骨架
+
 `name` / `route` / `params` / `doc`（见上表），其余全部可选。
+
 </Step>
 
 <Step>
+
 ### ② `prepare`（可选）
+
 发请求前换游客 cookie、取密钥；多数端点不写。
+
 </Step>
 
 <Step>
+
 ### ③ `build` → ④ `sign`
+
 `build` 按参数拼请求（**返回数组 = 多个请求并发**）；`sign` 写签名器名 / `false`（不签）/ 一次性函数。
+
 </Step>
 
 <Step>
+
 ### ⑥ `decode` → ⑦ `judge`（可选）
-⑤ 是框架发请求。非 JSON 响应（protobuf / 多段 JSON / HTML）在 `decode` 解；`judge` 覆盖平台默认判定。
+
+⑤ 由框架发送请求。非 JSON 响应（protobuf、多段 JSON、HTML）在 `decode` 中解析；`judge` 用于覆盖平台默认判定。
+
 </Step>
 
 <Step>
+
 ### ⑧ 收尾整形（可选，三选一）
-`normalize`（通用兜底）/ `aggregate`（同构分段并发）/ `paginate.merge`（翻页），最多写一个 —— `aggregate` 与 `normalize` 同时写会**编译报错**。
+
+使用 `normalize`（通用整形）、`aggregate`（同构分段并发）或 `paginate.merge`（翻页），最多选择一个。`aggregate` 与 `normalize` 同时填写会导致编译错误。
+
 </Step>
 
 <Step>
+
 ### `response`
+
 响应类型令牌 `type<T>()`，**data 的类型只从这里来**。
+
 </Step>
 
 </Steps>
@@ -122,33 +132,33 @@ cookie 从环境变量读（`AMAGI_COOKIE_DOUYIN` / `AMAGI_COOKIE_BILIBILI` / `A
 
 ## 第 2 步：登记进 registry
 
-在平台注册表汇总文件（`endpoints/index.ts`）里把新声明登记进去。抖音分别在 `web/endpoints/index.ts` 和 `app/endpoints/index.ts` 登记，再由平台根目录的 `registry.ts` 汇总：
+在平台的注册表汇总文件（`endpoints/index.ts`）中登记新声明。抖音分别在 `web/endpoints/index.ts` 和 `app/endpoints/index.ts` 登记，再由平台根目录的 `registry.ts` 汇总：
 
 <include lang="ts" meta='title="packages/core/src/platforms/douyin/web/endpoints/index.ts"'>../../../../../core/src/platforms/douyin/web/endpoints/index.ts#docs-registry</include>
 
-登记后还有三件机械事：
+登记后还需完成以下三项：
 
-1. **把声明与响应类型加进该文件尾部的 re-export 列表**（照抄现有行）。
-2. **去 `client/method-names.ts` 加一条映射。** 这是必需的，不只对不规则名 —— 见下面「方法名」那条。
-3. **同步被锁死的计数判据。** 当前总数是 **104**（抖音 50（Web 25 + App 25，App 含 1 个历史免签资源接口）、B站 27、快手 14、小红书 13），它在这些地方被写死，逐一改到位：
+1. 将声明和响应类型加入文件末尾的 re-export 列表。
+2. 在 `client/method-names.ts` 中添加映射。每个新端点都要登记，包括符合默认命名规则的端点。
+3. 更新测试中的端点计数。当前共有 101 个端点：抖音 47 个（Web 26、App 21，其中 App 含 1 个历史免签资源接口）、B站 27 个、快手 14 个、小红书 13 个。新增端点后更新以下断言：
 
    | 文件 | 要改什么 |
    | ---- | -------- |
-   | `test/contracts/endpoint-doc.test.ts` | 逐平台数 + 合计 104 |
+   | `test/contracts/endpoint-doc.test.ts` | 逐平台数 + 合计 101 |
    | `test/client/method-names.test.ts` | 映射表条数、逐平台数，以及「不规则 N 条 / 其余 N 条是规则映射」两条 —— 你的新方法名落在哪一边决定改哪个 |
    | `test/openapi/spec.test.ts` | `paths` 条数，以及「N 个端点带响应类型」 |
    | `test/server/openapi-route.test.ts` | `paths` 条数（三处） |
    | `test/platforms/<平台>/endpoints.test.ts` | 该平台 registry 的端点数 + **路由清单** |
    | `test/types/response-mapping.test-d.ts` | 该平台的 `describe` 标题与新增一行类型断言 |
    | `test/contract/__snapshots__/fetcher-surface.test.ts.snap` | 四组方法名快照，跑 `vitest -u` 更新 |
-   | `test/contracts/endpoint-paginate.test.ts` | **声明了 `paginate` 才要改** —— 分页端点总数（当前 22） |
+   | `test/contracts/endpoint-paginate.test.ts` | **声明了 `paginate` 才要改**：分页端点总数（当前 20） |
    | `test/openapi/response-schemas.test.ts` | **新端点的响应类型进了生成树才要改** —— `it.each` 的抽样验收清单 |
 
-   文档站里也写着这些数字：`content/docs/v7/dev/internals/registry.mdx`（规模、派生物表、可选槽位使用量）与本页。
+端点数量也记录在 `content/docs/v7/dev/internals/registry.mdx` 和本页，新增端点时一并更新。
 
 ## 这一步之后：全部自动派生
 
-登记完成即接口可用，以下东西**不需要你维护**：
+登记完成后，以下内容由注册表和声明自动派生，无需单独维护：
 
 - **fetcher 方法。** `client.douyin.web.xxx` / `client.douyin.app.xxx` 与静态 `douyinFetcher.fetchXxx` 都从 registry 派生（Proxy 懒加载，方法集合自动跟随注册表），参数与返回类型由声明推导，自动走 v7 信封。
 - **校验。** 参数 schema 即校验，校验失败返回 `success: false` 信封（不再 `throw`）。
@@ -158,9 +168,9 @@ cookie 从环境变量读（`AMAGI_COOKIE_DOUYIN` / `AMAGI_COOKIE_BILIBILI` / `A
 
 ### 方法名：规则名也要登记
 
-历史 Fetcher 方法名默认按「`fetch` + 端点短名首字母大写」派生，只有 16 个不规则名（`parseWork`、`searchContent`、`convertAvToBv` 等）**需要**那张映射表才能拼出来。
+历史 Fetcher 方法名默认按「`fetch` + 端点短名首字母大写」生成。16 个不规则名（如 `parseWork`、`searchContent`、`convertAvToBv`）需要在映射表中指定。
 
-但**每个新端点都必须在 `client/method-names.ts` 里登记一行**，规则名也一样。兜底规则救不了你，因为有两处会红：
+每个新端点都必须在 `client/method-names.ts` 中登记，包括符合默认规则的方法名。漏登记会导致以下检查失败：
 
 - `packages/docs/scripts/generate-docs.ts` 在映射表里查不到短名时直接抛，于是 `pnpm build:docs` 失败 —— 而它是 CI 必需检查；
 - `test/client/method-names.test.ts` 把映射表的方法名集合与**活 fetcher 的键**逐条比对，活 fetcher 多一个方法即失败。
@@ -182,23 +192,23 @@ cookie 从环境变量读（`AMAGI_COOKIE_DOUYIN` / `AMAGI_COOKIE_BILIBILI` / `A
 pnpm typecheck     # 类型检查（含文档站的三道静态门）
 pnpm lint          # 代码检查
 pnpm format:check  # 格式检查（oxfmt 只读版）
-pnpm test          # vitest：端点用例 + fetcher 表面快照 + registry 结构锁 + doc.summary 钉子
+pnpm test          # vitest：端点用例、fetcher 表面快照、registry 结构检查和 doc.summary 校验
 pnpm openapi       # 重新生成 openapi.json（**必须提交**）
-pnpm openapi:check # 已提交的 openapi.json 与四个 registry 逐字节一致
+pnpm openapi:check # 检查响应 schema 是否与端点响应类型一致
 pnpm deps:check    # dpdm：必须报 0 环
-pnpm build:docs    # 文档站整站构建，含 104 页端点文档的重新生成
+pnpm build:docs    # 文档站整站构建，含 101 页端点文档的重新生成
 ```
 
-这份清单之外的 `openapi:check` 与 `build:docs` 也是 CI 的必需检查 —— 只跑前四条**发现不了**「忘了重新生成 `openapi.json`」和「忘了登记方法名」。
+`openapi:check` 和 `build:docs` 也是 CI 必需检查。只运行前四条无法发现响应 schema 产物过时或方法名未登记的问题。
 
-用你的新接口跑一次端到端：`client.<platform>.<业务方法>(...)`（抖音先选择 `web` / `app`） 成功返回信封后，任务就完成了。
+最后调用一次新接口，确认它返回 v7 信封：`client.<platform>.<业务方法>(...)`（抖音需先选择 `web` 或 `app`）。
 
 ## 新门面的业务名称与端归属
 
-新增端点还要在 `client/api-names.ts` 的 `API_NAMES` 登记新业务名，例如 `comments`，不要再添加 `fetch` / `app` / `web` 前缀。`METHOD_NAMES` 保留历史静态 Fetcher 的方法名；两张表分别服务新门面与兼容入口，类型约束要求端点覆盖完整。
+还需在 `client/api-names.ts` 的 `API_NAMES` 中登记业务名，例如 `comments`，不要添加 `fetch`、`app` 或 `web` 前缀。`API_NAMES` 服务新门面，`METHOD_NAMES` 保留历史静态 Fetcher 的方法名；类型约束会检查端点是否完整映射。
 
 抖音应注册到对应的 `douyinWebRegistry` / `awemeRegistry`；历史 Android 免签资源在 `douyinGuestAppRegistry`。已实测支持匿名访问的 App 接口可使用 `app/define.ts` 的 `defineAnonymousAwemeEndpoint` 和 `app/api.ts` 的 `anonymousAppRequest`，例如 `shareSettings`、`shareCarrierParse`；它们不初始化设备或调用签名服务。`douyinChannelOf` 同时决定 SDK 文档路径和 HTTP 运行上下文，不能只靠名字是否有 `app` 前缀判断协议。
 
 ## 想知道派生链路的全貌
 
-这一页只讲「怎么做」。声明里每个字段被谁读取、派生出哪些产物、注册表如何到达 client 与 server，见[端点注册表](/docs/v7/dev/internals/registry)。
+端点字段的读取位置、派生产物以及 registry 到 client/server 的链路，见[端点注册表](/docs/v7/dev/internals/registry)。

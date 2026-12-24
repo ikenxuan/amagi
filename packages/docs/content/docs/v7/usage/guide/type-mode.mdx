@@ -1,21 +1,16 @@
 ---
 title: 响应类型
-description: v7 的响应类型模型与三条逃生舱（typeMode 已移除）
+description: v7 的响应类型、结果收窄与自定义类型（typeMode 已移除）
 icon: Type
 ---
 
-# 响应类型
-
 <Callout type="warn">
-  **v7 移除了 `typeMode`。** v6 的 `typeMode: 'strict' | 'loose'` 是一个「写了
-  两万六千行类型、默认却返回 `any`」的中间态。v7 只有一种模式：响应类型始终是
-  端点声明里的具体类型，不需要任何参数开关。v6 代码里的 `typeMode` 参数可以直接
-  删除。
+  **v7 移除了 `typeMode`。** v6 可通过 `typeMode: 'strict' | 'loose'` 选择具体类型或 `any`；v7 始终使用端点声明中的响应类型，无需开关。迁移时直接删除 `typeMode` 参数。
 </Callout>
 
 ## 一种模式：具体类型 + 判别联合
 
-`success` 是唯一判别键。收窄之后 `data` 才可读；失败分支没有 `data`，只有 `error`：
+`success` 是唯一判别键。先判断成功与否，即可将 `data` 收窄为具体类型，或在失败分支读取 `error`：
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -36,13 +31,11 @@ if (video.success) {
 
 ## 四种读法
 
-`success` 是唯一判别键，但「先判断再读」不是唯一写法。四种读法的区别只有一处：
-**得到的 `data` 是 `T` 还是 `T | undefined`**。
+读取结果有四种方式，主要区别是得到 `T`，还是仍需处理 `undefined` 的 `T | undefined`。
 
 ### 1. 直接读（不收窄）
 
-未收窄的信封上 `data` 与 `error` 都可读，类型各带 `| undefined`。这就是 v6 的读法，
-而且比 v6 诚实 —— v6 两支都声明 `data: T`，掩盖了「这次可能是失败」：
+未收窄时也可以读取 `data` 和 `error`，但类型都包含 `undefined`。v6 将成功和失败两支的 `data` 都声明为 `T`；v7 会提示调用方处理失败情况：
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -55,7 +48,7 @@ const maybe = r.data
 console.log(maybe?.View)
 ```
 
-代价是访问其属性前需先处理 `undefined`，否则无法通过编译（页面上这段报的就是真实错误）：
+访问属性前需处理 `undefined`，否则编译会报错：
 
 ```ts twoslash
 // @errors: 18048
@@ -68,13 +61,11 @@ r.data.View
 
 ### 2. `if (r.success)` 收窄
 
-上一节那段就是这种写法：收窄之后 `data` 是 `T`（不带 `| undefined`），
-`else` 分支里 `error` 是 `AmagiError`。日常首选。
+推荐使用开头的 `if` 写法：成功分支的 `data` 是 `T`，失败分支的 `error` 是 `AmagiError`。
 
 ### 3. `filter(isSuccess)`
 
-数组回调里没有 `if` 可用 —— 这是 `?: undefined` 解决不了的场景，
-所以顶层导出了两个类型守卫：
+处理结果数组时，可用顶层导出的类型守卫过滤成功项：
 
 ```ts twoslash
 import amagi, { isSuccess } from '@ikenxuan/amagi'
@@ -94,7 +85,7 @@ console.log(works.length)
 
 ### 4. `unwrap`：失败即抛
 
-愿意让失败沿调用栈往上冒的人用它 —— 返回类型是 `T`，不是 `T | undefined`：
+需要将失败转成异常时使用 `unwrap`，返回类型为 `T`：
 
 ```ts twoslash
 import amagi, { unwrap } from '@ikenxuan/amagi'
@@ -104,20 +95,15 @@ const work = unwrap(await client.bilibili.videoInfo({ bvid: 'BV1xx411c7mD' }))
 console.log(work.View)
 ```
 
-抛出的是 `AmagiThrownError`（`Error` 子类）：`kind` / `code` / `message` / `retryable`
-等字段全部平铺在实例上，`catch (e) { (e as AmagiError).kind }` 直接可用，
-原始 `error` 对象在 `e.error` 上，`error.cause` 原样进 `Error.cause`。
+`unwrap` 抛出 `AmagiThrownError`（`Error` 子类）。`kind`、`code`、`message`、`retryable` 等字段直接位于异常实例上；`catch (e) { (e as AmagiError).kind }` 可以读取对应字段。原始错误保存在 `e.error`，`error.cause` 原样传给 `Error.cause`。
 
 <Callout type="info">
-  管线本身**永不 reject**（参数校验失败、平台业务错误、网络错误、内部异常都映射为
-  `success: false`）。`unwrap` 是调用方**显式**把失败转成异常，不是管线行为变了。
-  要整体回到 v6 的语义（含顶层 `code`）请用 [`@ikenxuan/amagi/compat`](/docs/v7/usage/guide/sdk)，
-  两者不重叠。
+  执行管线将参数校验失败、平台业务错误、网络错误和内部异常映射为 `success: false`，不会 reject。`unwrap` 只是调用方显式将失败转为异常。如需恢复 v6 信封与抛出语义（含顶层 `code`），使用 [`@ikenxuan/amagi/compat`](/docs/v7/usage/guide/sdk)。
 </Callout>
 
 ## 失败分支里的 `error.challenge`
 
-失败信封的 `error` 上还有一个可选字段 `challenge`。平台判出 `kind: 'risk'` 且拿到验证信号时，它是 `{ url, ... }`：`url` 是人能直接打开的验证页（已补协议）；抖音从响应体通道识别时还带 `jsSdkUrl` / `verifyData`，可以自建验证页。
+平台判定 `kind: 'risk'` 并提取到验证信号时，失败信封会包含可选的 `error.challenge`。其中 `url` 是已补全协议的验证页地址，可直接打开；抖音从响应体识别验证信号时，还会提供 `jsSdkUrl` 和 `verifyData`，供调用方构建验证页。
 
 ```ts twoslash
 import amagi, { renderVerifyPage } from '@ikenxuan/amagi'
@@ -130,14 +116,19 @@ if (!r.success && r.error.challenge) {
 }
 ```
 
-处理三步：把 `url` 交给真人打开（或把 `renderVerifyPage` 返回的 HTML 自己起路由返回）；等真人过完；用**同一份 cookie** 重发原请求。amagi 不识别、不模拟轨迹、不自动过滑块。
+处理过程分三步：
 
-覆盖范围：抖音 / 快手 / 小红书装了提取器，B站没有（`error.challenge` 恒为 `undefined`）。抖音的 WAF / VMP 这类纯工作量证明在管线内自动解掉并立即重放（`trace.reason === 'challenge'`，不退避）；滑块必须真人拖，判 `CAPTCHA_REQUIRED` 且不进重试名单。`error.challenge` 不受 `debug` 影响 —— client、HTTP 路由、静态 fetcher 三个入口都拿得到。
+1. 打开 `url`，或通过自己的路由返回 `renderVerifyPage` 生成的 HTML。
+2. 由真人完成验证。
+3. 使用**同一份 cookie** 重发原请求。
+
+amagi 不识别验证码、不模拟轨迹，也不自动处理滑块。
+
+抖音、快手和小红书支持验证信号提取；B站的 `error.challenge` 恒为 `undefined`。抖音 WAF / VMP 的纯工作量证明由管线处理并立即重放（`trace.reason === 'challenge'`，不退避）；滑块仍需真人操作，会返回 `CAPTCHA_REQUIRED`，且不自动重试。`error.challenge` 不受 `debug` 影响，client、HTTP 路由和静态 fetcher 均可读取。
 
 ## 字段表
 
-以下五张表由 `packages/core` 的 TypeScript 源码在构建期生成（`<auto-type-table>`），
-字段名、类型、说明全部取自源码的 TSDoc。
+以下字段表在构建时通过 `<auto-type-table>` 从 `packages/core` 的 TypeScript 源码生成，字段名、类型与说明均来自 TSDoc。
 
 ### AmagiSuccess
 
@@ -161,13 +152,13 @@ if (!r.success && r.error.challenge) {
 
 ## 稳定性承诺
 
-响应类型是**实测快照** —— 按真实响应写下来的形状，不是平台的契约。因此：
+响应类型是根据真实响应生成的快照，不是平台承诺的契约。因此：
 
 - 平台**新增**字段不算破坏性变更（类型可能一时没有它）
-- 平台**删除/ 改名**字段时，类型会随修复版本更新
+- 平台**删除或改名**字段时，类型会随修复版本更新
 - 每个响应类型都带顶层索引签名，读未声明字段返回 `unknown` 而不是编译错误
 
-## 三条逃生舱
+## 自定义响应类型 [#三条逃生舱]
 
 当类型与真实响应不一致时，按代价从低到高选：
 
@@ -225,6 +216,6 @@ if (result.success) {
 | v6 写法                            | v7 写法                                       |
 | ---------------------------------- | --------------------------------------------- |
 | `fetchX({ ..., typeMode: 'strict' })` | `fetchX({ ... })`（删参数，类型本就具体）   |
-| `fetchX({ ..., typeMode: 'loose' })`  | `fetchX({ ... })` + 需要时用上面的逃生舱     |
+| `fetchX({ ..., typeMode: 'loose' })`  | `fetchX({ ... })`，需要时自定义响应类型     |
 | `result.data`（未收窄）              | `if (result.success) result.data`             |
 | `result.code`                        | `result.error.platform?.code ?? result.error.code`（失败分支） |

@@ -1,33 +1,31 @@
 ---
 title: 传输与签名
-description: 全仓唯一发请求的地方：header 合并顺序、重试策略、四个平台的签名机制，以及快手那条没接上的线
+description: HTTP 传输、请求头合并、重试策略、平台签名与传输接入限制
 icon: Cable
 ---
 
-# 传输与签名
-
-**全仓只有 `transport/` 能发请求。** 这是一条架构约束，不是习惯 —— 端点需要发请求（换游客 cookie、取 wbi key）只能通过 `ctx.send`，由 transport 注入。v6 里签名模块绕过统一入口直连 axios 的问题，在 v7 的结构下不再可能发生。
+只有 `transport/` 可以发起网络请求。端点需要发送前置请求（如获取游客 cookie 或 wbi key）时，必须通过 `ctx.send`，由 transport 提供发送能力。这样可避免 v6 中签名模块绕过统一入口、直接调用 axios 的问题。
 
 ## HttpClient.send 做的事
 
-一次 `send` 的内部顺序：
+`send` 按以下顺序执行：
 
-1. **构造 axios 配置** —— header 合并顺序是 **平台基线 → 实例 `requestConfig.headers` → 单次 `perCall.headers` → `spec.headers`**，每次都从输入重建 `AmagiHeaders`（大小写不敏感）。合并完再按 `spec.dropHeaders` 删头（见下）。UA 原样发出、不改写：a_bogus 的 UA 摘要、`sec-ch-ua` 品牌、抖音 `browser_name` 与小红书 webprofile 指纹都按同一个 UA 计算（2026-10-07 前这里会剥掉 `Edg/x.y`，签名用的却是原 UA）。
-2. **登记 trace 并计数** —— `tracer.begin(...)`，`meta.attempts` 恒等于登记条数。这一步与 `debug` 无关。
-3. **发 `http:request` 事件**（装了总线时）。
-4. **`axios(config)`**。
-5. **成功** → 发 `http:response`，非 2xx 再补一条 `http:error`，返回 `RawResponse`。
+1. **构造 axios 配置**：header 按平台基线、实例 `requestConfig.headers`、单次 `perCall.headers`、`spec.headers` 的顺序合并。每次都从输入重建大小写不敏感的 `AmagiHeaders`，再按 `spec.dropHeaders` 删除指定项（见下文）。UA 原样发送，不作改写。签名与平台指纹使用同一个 UA，包括 a_bogus 摘要、`sec-ch-ua` 品牌、抖音 `browser_name` 和小红书 webprofile 指纹。此前处理会剥掉 `Edg/x.y`（2026-10-07 前）。
+2. **登记 trace 并计数**：调用 `tracer.begin(...)`。`meta.attempts` 等于登记条数，与 `debug` 无关。
+3. **发送 `http:request` 事件**（配置事件总线时）。
+4. **调用 `axios(config)`**。
+5. **处理响应**：成功后发送 `http:response`；非 2xx 时再发送 `http:error`，然后返回 `RawResponse`。
 
 `RawResponse` 带 `status` / `statusText` / `headers`（`AmagiHeaders`）/ `setCookie`（**原始数组**）/ `body` / `durationMs` / `url`。
 
 <Callout type="info">
-  **刻意不设 `validateStatus`。** 于是非 2xx 走 axios 的失败分支，由 transport 自己决定是不是重试。
-  这与 v6 的 `transport/legacy.ts` 相反 —— 那里是 `validateStatus: () => true`，什么状态码都算成功。
+  不设置 `validateStatus`，因此非 2xx 会进入 axios 的失败分支，由 transport 决定是否重试。
+  v6 的 `transport/legacy.ts` 则设置 `validateStatus: () => true`，所有状态码都按成功响应处理。
 </Callout>
 
 ## `client.<平台>.request`：第二个入口，同一条管线
 
-`client.<平台>.request`（[自定义请求](/docs/v7/usage/advanced/custom-request)）是 fetcher 之外的第二个发请求入口，但它**不新开执行路径**：axios 归一化后的配置被翻成 `RequestSpec`，现场合成一个一次性的 `EndpointDef`（`client/request/adapter.ts` 的 `makeRequestDef`），再交给同一个 `callEndpoint`。于是下面这些一样都不用重写：
+`client.<平台>.request` 是 fetcher 之外的请求入口，详见[自定义请求](/docs/v7/usage/advanced/custom-request)。它不另建执行流程：adapter 将 axios 归一化配置转换为 `RequestSpec`，生成一次性 `EndpointDef`（`client/request/adapter.ts` 的 `makeRequestDef`），再交给 `callEndpoint`。因此它也复用以下机制：
 
 | 管线提供的东西 | 在 request 这条路上的形态 |
 | -------------- | -------------------------- |
@@ -38,46 +36,46 @@ icon: Cable
 | ensureCookie | 抖音的 cookie 审计照跑 —— 缺访客 id 时先铸造再发主请求 |
 | 事件 / trace | 与端点同一条线（`http:*` / `network:*` / `api:*`） |
 
-代价是它继承了「端点」这个形状：`params` 是空对象（没有参数校验）、没有 `decode` / `normalize` / `paginate`。
+由于它使用端点执行模型，`params` 固定为空对象且不做参数校验；同时没有 `decode`、`normalize` 或 `paginate`。
 
-两处「axios 语义 → amagi 语义」的转换都在 adapter 里：
+adapter 负责两项 axios 与 amagi 语义转换：
 
-- **`toRequestConfig`** 把配置翻给 transport，其中十三个键**不往下传**（`NOT_FORWARDED_KEYS`）：`url` / `method` / `data` 已经进了 `RequestSpec`；`params` / `paramsSerializer` / `baseURL` 已经被 `instance.getUri(config)` 拼进 URL，再传一遍会被内层 axios 拼第二次（`?a=1?a=1`、`baseURL` 双前缀）；`headers` 改从 `requestConfig.headers` 走（签名读的就是它 —— 抖音的 `a_bogus` 用 `ctx.userAgent`）；`adapter` 传下去会在**内层**覆盖掉签名与信封；`transformRequest` / `transformResponse` 漏下去会让 body 永远不序列化；`validateStatus` 下去会与 judge 打架；`responseType` 进 `spec.responseType`，`amagi` 是给 adapter 自己看的。
-- **`toAxiosResponse`** 把信封包成 `AxiosResponse`。这个 adapter **恒 resolve** —— axios 的 `settle` 只在内置 adapter 里，自定义函数 adapter 的返回值不经状态校验。所以「失败抛不抛」是 `client/request/index.ts` 按**信封**决定的，与 HTTP 状态码无关；没拿到响应时 `status` 是哨兵 `0`，`AxiosError.response` 留空而不是编一个假的。
+- **`toRequestConfig`** 将配置传给 transport，并从 `NOT_FORWARDED_KEYS` 排除十三个键：`url`、`method` 和 `data` 已写入 `RequestSpec`；`params`、`paramsSerializer` 和 `baseURL` 已由 `instance.getUri(config)` 合并进 URL，不能再传给内层 axios；`headers` 改从 `requestConfig.headers` 读取，供签名使用；向内层传递 `adapter` 会覆盖签名与信封逻辑；漏传 `transformRequest` 或 `transformResponse` 会使 body 无法序列化；`validateStatus` 会与 judge 冲突；`responseType` 写入 `spec.responseType`，由 adapter 处理。
+- **`toAxiosResponse`** 将信封包装为 `AxiosResponse`。这个 adapter 始终 resolve；axios 不会对自定义函数 adapter 的结果执行状态校验。因此，`client/request/index.ts` 根据信封决定是否抛错，与 HTTP 状态码无关。没有响应时以 `0` 表示状态，`AxiosError.response` 保持为空。
 
-自己直接调 `HttpClient.send` 会把上面这一整列**全部**丢掉，且与端点行为分叉 —— 这就是 adapter 存在的理由。
+直接调用 `HttpClient.send` 会绕过上述机制，并与端点行为不同；自定义请求应通过 adapter 发送。
 
 ## 抖音的 cookie 审计：缺访客 id 时自动铸造
 
-受 secsdk 保护的端点（`/aweme/v1/web/music/detail/` 等 14 条 GET）要求 cookie 里带访客 id（`UIFID` 家族），而它**不由登录颁发**——passport 扫码链路只发身份 cookie。缺了它，这些端点稳定回 `403 Blocked by ArgusSecurityPlugin Uifid Not Found`（判 `SIGNATURE_REFUSED`）。
+受 secsdk 保护的端点（如 `/aweme/v1/web/music/detail/` 等 14 个 GET）要求 cookie 包含访客 id（`UIFID` 家族）。passport 扫码流程只发身份 cookie，不会提供该 id。缺少访客 id 时，这些端点会返回 `403 Blocked by ArgusSecurityPlugin Uifid Not Found`，判为 `SIGNATURE_REFUSED`。
 
-`PLATFORM_RUNTIME.douyin.ensureCookie` 让这件事自愈：每次调用在 prepare 之后、build/sign 之前审计一次 cookie，缺访客 id 就**纯 HTTP 铸造**一个并合并。铸造链路（线上实测）：
+`PLATFORM_RUNTIME.douyin.ensureCookie` 会在每次调用中检查 cookie，执行时机在 prepare 之后、build/sign 之前。缺少访客 id 时，它会通过 HTTP 请求生成并合并 cookie。流程如下：
 
 1. `GET www.douyin.com`（无 cookie）→ 服务端在 Set-Cookie 里发 `__ac_nonce`。响应体是一份 VMP 挑战页，**不读**；
 2. 用 `sign/acSignature.ts` 的 `computeAcSignature` **纯算**出 `__ac_signature`（47 字符，`_02B4Z6wo00f01` 开头）—— 四则运算加字符串拼接，不执行挑战页里的任何脚本；
 3. 带 `__ac_nonce + __ac_signature` 再 GET 一次 → 服务端一次性 Set-Cookie：`ttwid` + `enter_pc_once` + `web_sign_token` + `UIFID_TEMP`。`UIFID_TEMP` 的有效期没测过；同一 IP + UA 重复铸造每次拿到的值都不同（2026-10-11 实测）。
 
-三个设计要点：
+实现有以下约束：
 
-- **挑战页不解析、不执行**——签名算法已从 JSVMP 字节码里 lift 出来写成纯函数，`MintDeps.getHome` 的返回类型只有 `{ setCookies }`，于是「解析挑战页」在类型上就做不到。代价是抖音换算法不再自动跟随：换版的表现是服务端不认签名、第二发拿不到 `ttwid` / `UIFID_TEMP`，按铸造失败走 ttwid 回落，**没有 vm 回落**。
-- **审计永不为调用增加失败**——网络失败、形状变化、签名被拒，一律原样返回，请求按既有路径走（该 `SIGNATURE_REFUSED` 还是它）；实现里不抛错，execute 也不包一层。
-- **只补缺失的名字**——已有 `ttwid` 的登录态只追加 `UIFID_TEMP`，不动调用方的设备标识；进程级缓存（key = cookie + UA）让同一 cookie 只铸一次，不设过期，只有铸造成功的结果进缓存（ttwid 回落刻意不进）。
+- **不解析或执行挑战页**：签名算法已实现为纯函数；`MintDeps.getHome` 只返回 `{ setCookies }`，因此代码无法解析挑战页。若抖音更新算法，服务端可能拒绝签名；此时第二个请求拿不到 `ttwid` / `UIFID_TEMP`，流程回退到 ttwid。
+- **审计失败不阻断原请求**：网络错误、响应结构变化或签名被拒时，审计返回原结果，不抛错；请求继续原有流程，可能仍以 `SIGNATURE_REFUSED` 失败。
+- **只补缺失的 cookie 项**：已有 `ttwid` 的登录态只追加 `UIFID_TEMP`，不会修改调用方设备标识。缓存按 cookie 和 UA 区分，不设过期，仅缓存成功的铸造结果；ttwid 回退结果不缓存。
 
-登录完成时（`session/qrcode.ts`）也审计一遍，扫码登录直接产出带访客 id 的凭证。零配置（cookie 都没配）时审计会铸造完整访客 cookie——全新部署的第一次请求就是可用的。测试环境（vitest）默认出口**不出网**，要测铸造就注入 `MintDeps.getHome`（`mint.test.ts` 全部走注入，喂的是 Set-Cookie 行数组——签名纯算之后铸造链路不碰响应体，用不上挑战页 fixture；纯算实现本身由 `ac-signature.test.ts` 拿真实挑战页做 oracle 比对）。 铸造是 amagi 自主发起的出网请求，**有权拒绝**：设 `AMAGI_DISABLE_DOUYIN_MINT=1` 关闭（cookie 保持原样，受保护端点按 `SIGNATURE_REFUSED` 归因失败）。
+登录完成时，`session/qrcode.ts` 也会检查 cookie，让扫码登录直接生成带访客 id 的凭证。未配置 cookie 时会生成完整访客 cookie。Vitest 默认不访问外网；测试铸造流程时应注入 `MintDeps.getHome`，见 `mint.test.ts`。纯签名函数由 `ac-signature.test.ts` 使用真实挑战页作为 oracle 检查。铸造请求由 amagi 主动发起，可通过 `AMAGI_DISABLE_DOUYIN_MINT=1` 关闭；关闭后 cookie 保持原样，受保护端点仍可能以 `SIGNATURE_REFUSED` 失败。
 
 ## `spec.dropHeaders`：端点也能删基线头
 
-`spec.headers` 只能**覆盖**同名头，给不出「这个端点不该发某个基线头」。快手 H5 端点撞上了这个缺口：平台基线是照桌面 Chrome 攒的（`origin` / `sec-ch-ua*` / `sec-fetch-*`），而 H5 端点用移动 UA —— 拼在一起发出去的请求自我矛盾（UA 说 iPhone Safari，客户端提示说 Chrome 142 / Windows，而 Safari 根本不发 `sec-ch-ua`）。
+`spec.headers` 只能覆盖同名 header，不能删除平台基线 header。快手 H5 端点遇到这一问题：平台基线按桌面 Chrome 设置，包含 `origin`、`sec-ch-ua*` 和 `sec-fetch-*`；H5 端点却使用移动 UA，导致发出的请求头互相矛盾。
 
-`dropHeaders` 在所有 merge 之后执行，所以**同时出现在 `headers` 与 `dropHeaders` 里的头会被删掉** —— 端点自己要发的头别写进清单。快手那份清单是 `platforms/kuaishou/config.ts` 的 `KUAISHOU_H5_DROP_HEADERS`。
+`dropHeaders` 在合并完成后执行，同时列在 `headers` 与 `dropHeaders` 中的 header 会被删除。不要把端点需要发送的 header 放入删除清单。快手的清单位于 `platforms/kuaishou/config.ts`，名为 `KUAISHOU_H5_DROP_HEADERS`。
 
 <Callout type="warn">
-  如实记账：这条能力不是为了修某个风控。`photo/info` 的 `2001` 在剥到只剩 6 个头之后仍然复现 —— 改它的理由只是「发出去的请求不该自我矛盾」。
+  这项能力不是为了解决某种风控。`photo/info` 的 `2001` 错误在移除 header、只剩 6 个时仍会出现；增加该能力是为了避免请求头互相矛盾。
 </Callout>
 
 ## 失败分支的三条路
 
-拿到 `AxiosError` 后先问 `decideRetry`：
+发生 `AxiosError` 后，transport 先调用 `decideRetry`：
 
 | 判定 | 有响应？ | 行为 |
 | ---- | -------- | ---- |
@@ -85,11 +83,11 @@ icon: Cable
 | 不重试 | 无 | 发 `http:response` + `network:error`，**抛 `TransportError`** |
 | 重试 | — | 发 `http:response`（+ 非 2xx 时 `http:error`）+ `network:retry`，`await sleep(delayMs)` 后继续 |
 
-非 `AxiosError` 的抛出物原样上抛，由 `execute` 的唯一 catch 归到 `internal`。
+其他类型的异常会原样抛出，由 `execute` 的唯一 catch 归类为 `internal`。
 
 ## 重试策略
 
-策略是纯函数模块，可以单独读、单独测：
+重试策略位于纯函数模块，可独立测试：
 
 | 常量 / 函数 | 值 / 行为 |
 | ----------- | --------- |
@@ -100,9 +98,9 @@ icon: Cable
 | `isRetryableStatus` | **429 与 ≥500** |
 | `retryReasonCode` | `ETIMEDOUT` → `TIMEOUT`；其他可恢复 errno → `NETWORK_ERROR`；429 → `RATE_LIMITED`；5xx → `PLATFORM_UNAVAILABLE` |
 
-超时没有 transport 自己的实现，靠 axios 的 `timeout`。四个平台的 `config.ts` 给的默认值是 10000ms，调用方的 `request.timeout` 可以覆盖。超时归因看 errno：`ETIMEDOUT` / `ECONNABORTED` → `kind: 'timeout'` / `code: 'TIMEOUT'`。
+transport 不单独实现超时，由 axios 的 `timeout` 控制。四个平台的 `config.ts` 默认值均为 10000ms，可通过 `request.timeout` 覆盖。遇到 `ETIMEDOUT` 或 `ECONNABORTED` 时，错误归类为 `kind: 'timeout'`、`code: 'TIMEOUT'`。
 
-代理、adapter 与其余 axios 字段原样透传 —— `RequestConfig` 就是 `Omit<AxiosRequestConfig, 'url' | 'method' | 'data'>`，非 headers 字段在构造配置时展开（实例级在前，单次调用在后）。
+代理、adapter 等 axios 配置会继续透传。`RequestConfig` 定义为 `Omit<AxiosRequestConfig, 'url' | 'method' | 'data'>`；除 header 外的字段在构造请求配置时展开，单次调用配置覆盖实例配置。
 
 ## 四个平台的签名机制
 

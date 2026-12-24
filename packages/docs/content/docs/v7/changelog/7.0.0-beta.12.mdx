@@ -4,7 +4,7 @@ description: 默认客户端调整配置与调用方式，抖音新增 App 接�
 icon: Tag
 ---
 
-这一版调整了默认客户端的配置和调用方式，并为抖音新增 App 接口、移动网页版请求和分享内容工具。默认客户端的调用方式与 beta.11 不兼容，升级时需要按新的客户端结构调整。
+本版调整默认客户端的配置与调用方式，并为抖音新增 App 接口、移动网页版请求和分享内容工具。默认客户端不再兼容 beta.11 的调用方式，升级时需按新结构调整代码。
 
 ## 安装
 
@@ -19,22 +19,16 @@ icon: Tag
 @ikenxuan/amagi@beta
 ```
 
-<Callout type="tip" title="正在使用 AI 进行开发？">
-  对 Codex、Claude Code 这类 AI 编程助手说一句「帮我把 `@ikenxuan/amagi` 升级到最新版」，
-  它会自动比对你当前的版本与这一版的差异，并把必要的改动应用到代码里。
-  了解更多请参阅[Agent Skills](/docs/v7/ai)。
-</Callout>
-
 ## 破坏性变更
 
-本版的破坏性变更以 beta.11 为起点。默认导出的 `amagi()`、`new amagi()` 和 `createClient()` 改用新的客户端配置与调用方式。抖音客户端分为 `client.douyin.web` 和 `client.douyin.app`，B 站、快手和小红书的方法直接放在各自平台下。
+以下变更以 beta.11 为基准。默认导出的 `amagi()`、`new amagi()` 和 `createClient()` 采用新的客户端配置与调用方式。抖音客户端分为 `client.douyin.web` 和 `client.douyin.app`；B站、快手和小红书的方法直接位于各自平台对象下。
 
-- `cookies.douyin` 改为 `douyin.web.cookie`；其他平台的 Cookie 放在 `bilibili.cookie` 等平台选项下。小红书的 `xiaohongshuSession` 改为 `xiaohongshu.session`。
-- 方法名改为描述业务的名称，例如 `client.douyin.fetcher.fetchWorkComments()` 改为 `client.douyin.web.comments()`，`client.bilibili.fetcher.fetchVideoInfo()` 改为 `client.bilibili.videoInfo()`。
-- 登录会话改从 `client.<平台>.auth` 调用，B 站 Cookie 续期改为 `client.bilibili.auth.refresh()`。抖音两端的 `request` 也分别位于 `client.douyin.web` 和 `client.douyin.app` 下。
-- URL 构造、签名和本地计算工具从实例移到顶层 `tools`，例如 `client.<平台>.apiUrls` 改为 `tools.<平台>.apiUrls`。B 站 AV/BV 转换使用 `tools.bilibili.avToBv()` 与 `tools.bilibili.bvToAv()`。
+- `cookies.douyin` 改为 `douyin.web.cookie`；其他平台的 Cookie 位于 `bilibili.cookie` 等平台选项下。小红书的 `xiaohongshuSession` 改为 `xiaohongshu.session`。
+- 方法名改为业务名称，例如 `client.douyin.fetcher.fetchWorkComments()` 改为 `client.douyin.web.comments()`，`client.bilibili.fetcher.fetchVideoInfo()` 改为 `client.bilibili.videoInfo()`。
+- 登录会话改由 `client.<平台>.auth` 调用，B站 Cookie 续期改为 `client.bilibili.auth.refresh()`。抖音两端的 `request` 分别位于 `client.douyin.web` 和 `client.douyin.app`。
+- URL 构造、签名和本地计算工具从实例移至顶层 `tools`，例如 `client.<平台>.apiUrls` 改为 `tools.<平台>.apiUrls`。B站 AV/BV 转换使用 `tools.bilibili.avToBv()` 和 `tools.bilibili.bvToAv()`。
 
-如果想分步迁移，可以使用具名工厂 `createAmagiClient()`。它保留 beta.11 的 `cookies`、`.fetcher` 和 `.login` 调用结构，返回 v7 格式的结果。新旧客户端配置示例见[迁移指南](/docs/v7/usage/migration-v7)。
+如需分步迁移，可使用具名工厂 `createAmagiClient()`。它保留 beta.11 的 `cookies`、`.fetcher` 和 `.login` 调用结构，同时返回 v7 格式的结果。新旧配置示例见[迁移指南](/docs/v7/usage/migration-v7)。
 
 ```ts twoslash
 import amagi, { tools } from '@ikenxuan/amagi'
@@ -55,39 +49,39 @@ const video = await client.bilibili.videoInfo({ bvid: tools.bilibili.avToBv(1700
 
 ## 新增 20 个抖音 App 接口
 
-新增的 App 方法都位于 `client.douyin.app` 下：
+新增的 20 个 App 方法均位于 `client.douyin.app`：
 
 - 作品详情：`work`、`videoWork`、`imageAlbumWork`、`slidesWork`、`textWork`、`webCookieWork`。
 - 评论与用户数据：`comments`、`commentReplies`、`userProfile`、`userWorks`、`feed`。
 - 合集与音乐：`mixWorks`、`music`、`musicWorks`。
 - 分享与资源：`shortUrl`、`shareSettings`、`shareCarrierParse`、`commandTrans`、`suggestions`、`emojiResource`。
 
-需要签名的 App 接口须在 `douyin.app.signerBaseUrl` 配置签名服务。未配置时返回 `APP_SIGNER_NOT_CONFIGURED`。`emojiResource`、`shareSettings` 和 `shareCarrierParse` 可免签调用，`webCookieWork` 则使用已有的抖音 Web Cookie。
+需要签名的 App 接口须配置 `douyin.app.signerBaseUrl`，未配置时返回 `APP_SIGNER_NOT_CONFIGURED`。`emojiResource`、`shareSettings` 和 `shareCarrierParse` 无需签名；`webCookieWork` 使用已有的抖音 Web Cookie。
 
-首次调用需要游客会话的接口时，Amagi 会创建设备身份并保存游客 Cookie，后续调用和重启后会复用。默认会话文件位于 Amagi 包目录中；如需在更新或重装包后继续使用原会话，可通过 `douyin.app.sessionFile` 指定固定路径。App 版本可用 `douyin.app.appVersion` 调整，默认为 `40.7.0`。[App 接口用法](/docs/v7/usage/guide/sdk#抖音-app-接口)
+首次调用需要游客会话的接口时，Amagi 会创建设备身份并保存游客 Cookie，供后续调用和重启后复用。默认会话文件位于 Amagi 包目录；如需在更新或重装包后继续使用原会话，可通过 `douyin.app.sessionFile` 指定固定路径。`douyin.app.appVersion` 用于调整 App 版本，默认值为 `40.7.0`。[App 接口用法](/docs/v7/usage/guide/sdk#抖音-app-接口)
 
 ## 抖音移动网页版与图集详情
 
-作品详情、评论和回复方法新增可选参数 `request_mode: 'web-mobile'`。移动浏览器组合有时能返回图集贴纸文字或作品发布地，部分视频则可能缺少普通 Web 模式返回的码率或独立音轨。两种模式的评论列表也可能不同，对照结果时可按评论 CID 匹配。
+作品详情、评论和回复方法新增可选参数 `request_mode: 'web-mobile'`。移动浏览器组合有时能返回图集贴纸文字或作品发布地，部分视频也可能缺少普通 Web 模式返回的码率或独立音轨。两种模式的评论列表也可能不同，对照结果时可按评论 CID 匹配。
 
 - `client.douyin.web.slidesInfo({ aweme_id })` 新增动图和图集详情查询，返回数据位于 `aweme_details` 数组。
-- `client.douyin.web.comments()` 新增可选参数 `insert_ids`，可传入评论 CID 请求平台插入指定评论，平台不保证一定插入。
-- 评论和回复的移动版响应类型中，图片 `thumb_url` 等字段可能缺失，读取前应检查字段是否存在。
+- `client.douyin.web.comments()` 新增可选参数 `insert_ids`，可传入评论 CID 请求平台插入指定评论；平台不保证插入成功。
+- 移动版评论和回复响应类型中，`thumb_url` 等图片字段可能缺失，读取前应检查字段是否存在。
 
 ## 分享口令与作品工具
 
-新增的 `client.douyin.app.commandTrans({ command })` 会请求 App 分享口令解析接口，需要配置 App 签名服务。beta.11 中的 `getCommandTrans` 只构造请求 URL，现在可通过 `tools.douyin.apiUrls.getCommandTrans({ command })` 构造请求 URL。两种方式传入的 `command` 都是分享口令正文。解析得到的长作品 ID 保留为字符串。
+新增的 `client.douyin.app.commandTrans({ command })` 会请求 App 分享口令解析接口，需配置 App 签名服务。beta.11 的 `getCommandTrans` 仅构造请求 URL，现在位于 `tools.douyin.apiUrls.getCommandTrans({ command })`。两种方式传入的 `command` 都是分享口令正文。解析得到的长作品 ID 保留为字符串。
 
-App 分享规则可通过 `client.douyin.app.shareSettings()` 获取。按 `command_patterns` 匹配出正文后，调用 `client.douyin.app.shareCarrierParse({ code_info })` 解析分享载体。`tools.douyin` 还新增了几类作品工具：
+App 分享规则可通过 `client.douyin.app.shareSettings()` 获取。按 `command_patterns` 匹配出正文后，调用 `client.douyin.app.shareCarrierParse({ code_info })` 解析分享载体。`tools.douyin` 新增以下工具：
 
 - `tools.douyin.extractWorkId(input)` 从作品 ID 或链接中提取 ID；`tools.douyin.resolveShareInput(input, options)` 解析完整分享文案，短链跳转和口令匹配需提供对应回调与规则。
-- `tools.douyin.resolveWork(client.douyin, id)` 按游客 Web、H5 图集接口和已有 Web Cookie 的顺序尝试可回退的查询，并返回详情与数据来源。
+- `tools.douyin.resolveWork(client.douyin, id)` 按游客 Web、H5 图集接口和已有 Web Cookie 的顺序执行带回退的查询，并返回详情与数据来源。
 - `tools.douyin.parseArticleContent(article_info.article_content)` 读取文章 Markdown 正文与摘要；`tools.douyin.extractTextStickers(work.data)` 从接口返回的作品数据提取文字贴纸，不进行 OCR。
 
 HTTP 服务同步新增 20 条抖音 App 路径和 1 条图集详情路径，接口名称与 SDK 方法对应。[HTTP 接口参考](/docs/v7/usage/api/http)
 
 ## 升级
 
-本版需要调整的调用方式都以 beta.11 为基准。使用默认导出或 `createClient()` 的项目，请迁移到上面的新配置和方法名；希望保留旧调用结构的项目可使用 `createAmagiClient()`。移动版新增了响应形状，TypeScript 项目读取 `thumb_url` 等字段时应先检查其存在。
+本版的迁移说明以 beta.11 为基准。使用默认导出或 `createClient()` 的项目需改用上述新配置和方法名；希望保留旧调用结构的项目可使用 `createAmagiClient()`。移动版新增了响应形状，TypeScript 项目读取 `thumb_url` 等字段时应先检查字段是否存在。
 
 遇到问题请提 [Issue](https://github.com/ikenxuan/amagi/issues)。

@@ -4,28 +4,25 @@ description: x-s 的算法本体进不了浏览器 —— 这里只有形状检�
 icon: BookHeart
 ---
 
-# 小红书签名验证
-
-小红书要验的东西是**一组头部**：`x-s`、`x-s-common`、`x-t`、`x-xray-traceid`，部分接口再加 `x-b3-traceid`。验证器对每个头做形状检查，`x-s` 是 XYW_ 格式时还能拆开信封的一层 JSON。
+小红书签名包含多个 header：`x-s`、`x-s-common`、`x-t`、`x-xray-traceid`，部分接口还会添加 `x-b3-traceid`。验证器检查各 header 的形状；`x-s` 为 XYW_ 格式时，还会解析外层 JSON。
 
 <SignVerifier platform="xiaohongshu" />
 
 ## 先说实话：这个平台的验证强度是四家里最弱的
 
-`x-s` 的算法本体是 `@ikenxuan/xhshow-ts` 的**内联副本**（在同仓 `platforms/xiaohongshu/sign/xhshow/`），那条依赖链用了 Node 的 `crypto` 与 `zlib`，进不了浏览器 —— 而文档站的验证器必须跑纯代码。所以这一页**证明不了「算法对」，只能证明「形状对」**。全量校验在 Node 侧跑它的测试（v6 对照快照一字不变）。
+`x-s` 算法是 `@ikenxuan/xhshow-ts` 的内联副本，位于 `platforms/xiaohongshu/sign/xhshow/`。它依赖 Node 的 `crypto` 和 `zlib`，不能在浏览器运行。因此本页只能检查形状，不能验证算法是否正确；完整验证需在 Node 中运行测试（v6 对照快照保持不变）。
 
-形状本身仍有鉴别力：前缀区分两套协议、`x-t` 的时钟范围能暴露「拿秒当毫秒」这类错、traceid 的长度与字符集是硬约束。
+形状检查仍可发现部分错误：前缀区分两套协议，`x-t` 的时间范围可发现秒与毫秒混用，traceid 的长度和字符集也有固定要求。
 
 ## 两套 x-s 格式
 
 <Callout type="warn" title="端点当前一律用 XYS_">
-  曾按「`user_posted`、`user/otherinfo` 等数据接口自 2026-03 起以 HTTP 406 拒收 XYS_、
-  必须换 XYW_」实现 —— 该说法**未经线上验证、且已被真机实测推翻**：2026-10-11 同一游客
-  cookie 下，`user_posted` 用 **XYW_ 回 HTTP 461 空 data**、用 **XYS_ 回 200 + 真数据**。
-  全部 13 个端点现在都走 XYS_；XYW_ 信封仍能被验证器识别与拆解，但**照「必须用 XYW_」写会踩 461**。
+  曾根据未经线上验证的说法，认为 `user_posted`、`user/otherinfo` 等接口从 2026-03 起拒收 XYS_、
+  只能使用 XYW_。2026-10-11 的真机测试推翻了这一判断：同一游客 cookie 下，`user_posted` 使用 XYW_
+  返回 HTTP 461 和空 data；使用 XYS_ 返回 HTTP 200 和数据。当前 13 个端点都使用 XYS_；验证器仍可识别和解析 XYW_，但这些接口使用 XYW_ 会返回 461。
 </Callout>
 
-XYW_ 的信封是标准 base64 包着的一层 JSON，浏览器里就能拆：
+XYW_ 使用标准 base64 编码的 JSON 外层，可在浏览器中解析：
 
 ```json
 {
@@ -37,7 +34,7 @@ XYW_ 的信封是标准 base64 包着的一层 JSON，浏览器里就能拆：
 }
 ```
 
-信封字段是签名器**自己报告**的元数据（算法版本、平台标识），payload 才是加密载荷。信封对不上口径（比如 `appId` 不是 `xhs-pc-web`）是能被形状检查抓到的错；payload 内部对不对，只有 Node 侧的测试知道。
+信封字段是签名器报告的元数据，例如算法版本和平台标识；payload 才是加密载荷。形状检查可以发现元数据不匹配（如 `appId` 不是 `xhs-pc-web`），payload 是否正确只能通过 Node 侧测试确认。
 
 ## 各头部验什么
 
@@ -51,7 +48,7 @@ XYW_ 的信封是标准 base64 包着的一层 JSON，浏览器里就能拆：
 
 ## amagi 侧怎么组织
 
-九个签名器注册名（`xhs-post` / `xhs-get` / `xhs-get-trace` / `xhs-post-rap` / `xhs-get-rap` / `xhs-live-get` / `xhs-get-xyw` / `xhs-post-xyw` / `xhs-get-xyw-trace`）只做「注册名 → step 清单」的映射，算法唯一实现在 `platforms/xiaohongshu/sign/steps.ts`，依赖方向单向。签名路径取 `signPath`（接口路径，与完整 URL 无关）；`x-rap-param` 例外，要 host + path。机制细节见[签名如何组织](/docs/v7/dev/internals/signing)。
+九个签名器注册名（`xhs-post` / `xhs-get` / `xhs-get-trace` / `xhs-post-rap` / `xhs-get-rap` / `xhs-live-get` / `xhs-get-xyw` / `xhs-post-xyw` / `xhs-get-xyw-trace`）映射到 step 清单。算法实现在 `platforms/xiaohongshu/sign/steps.ts`，依赖方向单向。签名路径取自 `signPath`，即接口路径而非完整 URL；`x-rap-param` 需要 host 和 path。机制细节见[签名如何组织](/docs/v7/dev/internals/signing)。
 
 ## 下一步
 

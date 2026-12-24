@@ -1,20 +1,14 @@
 ---
 title: 开始开发
-description: 环境、仓库地图、开发闭环与该跑哪几道门，以及「我要做 X 该读哪一页」
+description: 配置开发环境，了解仓库结构、开发流程与提交前检查
 icon: House
 ---
 
-# 开始开发
-
-本页做三件事：把环境跑起来、交代改完代码该跑什么、指路。逐子系统的机制不在这里 ——
-那在[内部机制](/docs/v7/dev/internals)。
+本页介绍开发环境、仓库结构和提交前的检查流程。子系统实现见[内部机制](/docs/v7/dev/internals)。
 
 <Callout type="tip" title="建议把改动交给 Claude Code 或 Codex">
-  这个仓库是**按 AI 代理能直接上手**的方式组织的：安装一次技能包
-  `npx skills add ikenxuan/amagi`，Claude Code、Codex 这类工具便能了解端点声明怎么写、
-  该跑哪几道门、提交信息的格式 —— 无需先补充大量上下文。
-  「加一个平台接口」「补一条响应样本」「重新生成类型」这类工作尤其适合交给它们完成，
-  你只需在收尾时自己跑一遍[合并前那条命令](#开发闭环)。
+  运行 `npx skills add ikenxuan/amagi` 安装技能包后，Claude Code、Codex 等工具可以查询端点声明、检查命令和提交规范。
+  你可以让它们新增接口、补充响应样本或重新生成类型；完成后仍应自行运行[提交前检查](#开发闭环)。
 </Callout>
 
 ## 环境
@@ -30,9 +24,7 @@ cd amagi
 pnpm install
 ```
 
-安装期间 `@ikenxuan/amagi-response-types` 会跑自己的 `prepare` 完成构建 —— core 的类型解析
-指到那个包的 `dist/index.d.ts`（`packages/core/tsconfig.json` 的 `paths`），它没构建过时
-core 的类型检查会报一串「模块没有导出成员」，而不是指向真正的原因。
+安装时，`@ikenxuan/amagi-response-types` 会通过 `prepare` 构建类型。core 在 `packages/core/tsconfig.json` 的 `paths` 中指向该包的 `dist/index.d.ts`；如果没有构建，core 的类型检查会报「模块没有导出成员」，而不会直接提示缺少构建产物。
 
 ## 仓库地图
 
@@ -52,7 +44,7 @@ amagi
 └── .github/workflows   # CI：质量门禁与发版（release.yml）、文档站部署（pages.yml）
 ```
 
-`packages/core/src/` 按职责分六层，依赖方向单向、由 CI 的 `dpdm` 钉住 0 环：
+`packages/core/src/` 按职责分为六层，依赖方向单向。CI 使用 `dpdm` 检查循环依赖，必须保持 0 环：
 
 ```mermaid
 flowchart LR
@@ -73,8 +65,7 @@ flowchart LR
 
 ## 开发闭环
 
-日常就是一个循环：**改一处 → 跑对应的门 → 提交**。门禁不止 `tsc` 一条 —— 这个仓库偏爱
-「编译绿但产物是空壳」，每道门各自接住别的门碰不到的一类。
+完成改动后，先运行对应检查，再提交。类型检查不能覆盖所有问题，例如编译通过时，生成产物仍可能缺失；因此还需要测试、产物一致性和依赖检查。
 
 | 你改了什么 | 至少跑 | 为什么 |
 | ---------- | ------ | ------ |
@@ -85,16 +76,14 @@ flowchart LR
 | 文档站（`packages/docs/`） | `pnpm --filter=docs run typecheck` | 它串了 `<include>` 区段与侧边栏两道静态门，都在整站构建之前 |
 | 控制台（`packages/web/`） | `pnpm --filter @ikenxuan/amagi-web run build` | 体积预算按产物量，三条线都写在 CI 那一步里 |
 
-提交前全跑一遍 —— 与 CI 的质量门禁是同一套：
+提交前运行完整检查，与 CI 质量门禁保持一致：
 
 ```bash
 pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm test:types \
   && pnpm openapi:check && pnpm deps:check && pnpm types:check
 ```
 
-**`format:check` 是最常漏的一条**：它是 oxfmt，不是 oxlint，长期没有门禁、2026-09 才补上；
-漏跑的表现是本地全绿而 CI 单独一步红。三条命令的分工是：`lint` 查、`format:check` 只检查、
-`fix` 才改文件。
+不要漏掉 `format:check`。格式检查于 2026-09 加入门禁，使用 oxfmt，而不是 oxlint。`lint` 检查代码，`format:check` 只检查格式，`fix` 才会修改文件。
 
 ### 几条「红了，但不是你改坏了」
 
@@ -106,19 +95,17 @@ pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm test:types
 
 ## 控制台：日常改接口的地方
 
-`packages/web` 不只是录样本的工具 —— 想知道一个接口真实返回什么、有哪些变体，它是最快的路。
+`packages/web` 可用于录制样本、查看真实响应及其变体。
 
 ```bash
 pnpm console     # 一条命令起 Node 侧 + 浏览器侧；任一侧退出会把另一侧一起收掉
 ```
 
-左栏搜端点 → 填参（表单由端点声明的 zod schema 派生）→ 发送 → **三栏并排**看请求 / 响应 / 类型
-→ 「留下 / 丢掉」→ 生成类型。cookie 在右上角抽屉里配，保存后写进 `packages/web/.env` 并立刻生效；
-页面上一个字都不回显。`--host` / `--port` / `--token` 由 `pnpm console` 原样透传给 server 侧。
+在左栏搜索端点，填写参数并发送请求，再对照请求、响应和类型三栏检查结果。确认后保留或丢弃样本，生成类型。参数表单由端点声明的 zod schema 派生。
 
-需要分两个终端时用 `pnpm console:server`（Node 侧）与 `pnpm console:web`（浏览器侧，Vite 把
-`/api/*` 代理过去）—— **少起 Node 侧时每个请求都会失败，而且失败的样子会骗人**，见
-[贡献指南的「corpus 工作流」](/docs/v7/dev/contributing#corpus-工作流)。
+Cookie 在右上角抽屉中配置，保存后写入 `packages/web/.env` 并立即生效；页面不会显示 Cookie 值。`pnpm console` 会将 `--host`、`--port` 和 `--token` 原样传给 server。
+
+也可以在两个终端分别运行 `pnpm console:server`（Node 侧）和 `pnpm console:web`（浏览器侧，Vite 将 `/api/*` 代理到 Node 侧）。只启动浏览器端时，页面可以打开，但请求会失败。排查方法见[贡献指南的「corpus 工作流」](/docs/v7/dev/contributing#corpus-工作流)。
 
 ## 常用命令
 
@@ -139,9 +126,7 @@ pnpm console     # 一条命令起 Node 侧 + 浏览器侧；任一侧退出会�
 | `pnpm deps:check` | dpdm 循环依赖检查，必须 0 环 |
 | `pnpm build:docs` | 文档站整站构建（含死链检查） |
 
-`build:docs` 是整站构建，CI 那台 4 vCPU / 16 GiB 的 runner 上跑（`next.config.mjs` 把 `cpus` 压到 2）。
-**本机跑不动就交给 CI** —— 上面表里那条 `pnpm --filter=docs run typecheck` 已经把最常坏的
-`<include>` 区段被改名挡在前面了，它只要有 TypeScript 就能跑，不需要 Next 的 bundler。
+`build:docs` 构建整站，CI 使用 4 vCPU / 16 GiB 的 runner，`next.config.mjs` 将 `cpus` 限制为 2。本机构建资源不足时，可交给 CI；但应先运行 `pnpm --filter=docs run typecheck`，检查 TypeScript、`<include>` 引用和侧边栏。该命令不需要 Next bundler。
 
 ## 我要做 X，该读哪一页
 
@@ -164,7 +149,5 @@ pnpm console     # 一条命令起 Node 侧 + 浏览器侧；任一侧退出会�
 <DocsCategory />
 
 <Callout type="info">
-  「内部机制」那一组是**写给 AI 代理和深度贡献者**的：逐子系统讲清特点与机制，比这几页详细得多。
-  直接让 AI 代理读[内部机制](/docs/v7/dev/internals)比让它猜源码结构快得多 ——
-  三条取用通路见 [AI 代理](/docs/v7/ai)。
+  [内部机制](/docs/v7/dev/internals) 面向 AI 代理和需要修改内部结构的贡献者，按子系统介绍实现细节。AI 接入方式见 [Agent Skills 与 LLMs.txt](/docs/v7/ai)。
 </Callout>

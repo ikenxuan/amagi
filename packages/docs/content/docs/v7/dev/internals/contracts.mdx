@@ -1,14 +1,10 @@
 ---
 title: 契约与信封
-description: contracts 是全仓的词汇表 —— AmagiResult、AmagiError、EndpointDef 的确切形状与三条硬约束
+description: AmagiResult、AmagiError、EndpointDef 的结构，以及结果信封的三项约束。
 icon: ShieldCheck
 ---
 
-# 契约与信封
-
-`packages/core/src/contracts/` 是**零依赖叶子层**：谁都可以依赖它，它不依赖仓库内任何其他模块（外部只有 zod 与 axios 的类型导入）。九个文件、约 1300 行，是全仓的词汇表。
-
-读这一层的收益最高 —— 上层几乎所有行为都由这里的形状决定。
+`packages/core/src/contracts/` 定义全仓共用的契约，共九个文件、约 1300 行。仓库内的其他模块可以依赖它，但它不依赖仓库内的模块；外部依赖仅有 zod 和 axios 的类型导入。
 
 ## 九个文件
 
@@ -34,17 +30,17 @@ icon: ShieldCheck
 
 ### 三条硬约束
 
-1. **顶层没有 `code`。** v6 用同一个 `code` 混装 HTTP 状态码、平台业务码与内部码，读的人无法判断拿到的是哪一种。v7 各归各位 —— HTTP 状态在 `error.http.status`，平台业务码在 `error.platform.code`，amagi 自己的错误码在 `error.code`。
-2. **成功分支运行时没有 `error` 键，失败分支没有 `data` 键。** 类型上各留一个 `?: undefined` 占位以便未收窄时也能读，但**运行时对象里那个键不存在**。v6 是 `undefined as never` 声明占位、键却留在对象里。
+1. **顶层没有 `code`。** v6 的 `code` 混用了 HTTP 状态码、平台业务码与内部码。v7 将它们分别放在 `error.http.status`、`error.platform.code` 和 `error.code`，避免混淆。
+2. **成功分支运行时没有 `error` 键，失败分支没有 `data` 键。** 类型上各留一个 `?: undefined` 占位，允许在未收窄时读取；运行时对象中则不保留该键。v6 使用 `undefined as never` 声明占位，但仍在对象中保留键。
 3. **`success` 是唯一判别键。** `if (r.success)` 之后 `data` 可用，`else` 之后 `error` 可用。
 
 ### 永不 reject
 
-参数校验失败、平台业务错误、网络错误、内部异常**全部**映射为 `success: false`。这条由 `runtime/execute.ts` 的单一 catch 实现，并被源码级测试钉住（断言 `catch` 子句恰好一处）。
+参数校验失败、平台业务错误、网络错误和内部异常都会映射为 `success: false`。`runtime/execute.ts` 通过统一的 catch 实现这一行为，源码级测试会断言其中只有一处 `catch` 子句。
 
 <Callout type="warn">
-  这是相对 v6 的行为变化：v6 里参数校验失败会 `throw`。依赖 `try/catch` 的 v6 代码在 v7 下会
-  静默走进 `else` 分支。需要恢复抛出语义用 [`/compat`](/docs/v7/dev/internals/surface)。
+  v6 的参数校验失败会 `throw`，v7 则返回失败结果，不再触发调用方的 `catch`。
+  需要保留抛出行为时，使用 [`/compat`](/docs/v7/dev/internals/surface)。
 </Callout>
 
 ### 四种读法
@@ -71,7 +67,7 @@ const data = unwrap(r)
 const maybe = r.data
 ```
 
-`AmagiThrownError` 把 `AmagiError` 的全字段平铺成 `readonly` 实例属性，并把原对象挂在 `.error` 上（引用相等）。它只在 `error` 自带 `cause` 时才传 `Error` 的 `cause` —— 不凭空造键。
+`AmagiThrownError` 将 `AmagiError` 的全部字段设为 `readonly` 实例属性，`.error` 则引用原对象。仅当原对象包含 `cause` 时，才设置 `Error` 的 `cause`。
 
 ## 错误
 
@@ -81,7 +77,7 @@ const maybe = r.data
 
 `AmagiErrorCode` 按类分组：参数（`PARAM_INVALID` / `PARAM_MISSING`）、身份（`COOKIE_MISSING` / `COOKIE_EXPIRED` / `LOGIN_REQUIRED`）、风控（`RATE_LIMITED` / `RISK_CONTROL` / `CAPTCHA_REQUIRED` / `SIGNATURE_REFUSED`）、可见性（`NOT_FOUND` / `DELETED` / `PRIVATE` / `GEO_RESTRICTED` / `PAID_CONTENT` / `SOURCE_RESTRICTED` / `CONTENT_FILTERED`）、网络（`PLATFORM_ERROR` / `PLATFORM_UNAVAILABLE` / `NETWORK_ERROR` / `TIMEOUT`）、解析（`EMPTY_RESPONSE` / `DECODE_FAILED` / `ANTIBOT_PAGE`）、兜底（`INTERNAL_ERROR` / `UNKNOWN_ERROR`）。
 
-刻意**不用 `enum`** —— 用 `as const` 数组 + 联合类型，理由写在源码注释里（v6 的两处 enum 缺陷）。
+这里使用 `as const` 数组和联合类型，不使用 `enum`；源码注释记录了这一选择与 v6 的两处 enum 缺陷。
 
 ### 哪些字段什么时候有
 
@@ -94,7 +90,7 @@ const maybe = r.data
 | `raw` | **仅 `debug: true` 且这次确实拿到了响应。默认连键都没有** |
 | `cause` | 底层 Error，仅用于日志 |
 
-`retryable` 默认按 `kind` 推（`rate_limit` / `risk` / `unavailable` / `network` / `timeout` 为真，其余 7 类为假），端点的 judge 可以覆盖。
+`retryable` 默认由 `kind` 决定：`rate_limit`、`risk`、`unavailable`、`network` 和 `timeout` 为真，其余 7 类为假。端点的 judge 可以覆盖默认值。
 
 ### Judge：全仓唯一判定成败的地方
 
@@ -102,13 +98,11 @@ const maybe = r.data
 type Judge = (raw: unknown, http: { status: number; headers?: JudgeHeaders }) => JudgeVerdict
 ```
 
-每平台一份纯函数。v6 里四个平台各自为政的判定逻辑在 v7 只剩这一个判定点。端点声明的 `judge` 优先于平台默认；两者都没有时走 `execute` 的兜底「HTTP 2xx 即成功」。
+每个平台提供一份纯函数，统一该平台的成败判定。端点声明的 `judge` 优先于平台默认；两者都未提供时，`execute` 按 HTTP 2xx 判定成功。
 
-`http.headers` 是本次响应的头（`JudgeHeaders` 只要求一个大小写不敏感的 `get`，`AmagiHeaders` 满足它）。`execute` 总会传；手写调用 judge 时可以省略，省略就等于「没有任何头」。
-它存在的理由是抖音：验证中心弹滑块 / 文字验证时 **HTTP 是 200**，验证指令只在
-`bdturing-verify` / `x-vc-bdturing-parameters` 头上，body 可能是空串也可能看着完全正常 ——
-只看 `raw` 与 `status` 的 judge 必然漏判。所以抖音的 judge 把「2xx + 验证头」排在所有 body 判据之前，
-判成 `risk` / `CAPTCHA_REQUIRED`（`subtype` 为 `nocaptcha_collect` 的无感采集除外）。
+`http.headers` 是本次响应的头。`JudgeHeaders` 只要求大小写不敏感的 `get` 方法，`AmagiHeaders` 满足这一要求。`execute` 总会传入 headers；直接调用 judge 时可以省略，此时按没有响应头处理。
+
+这个参数用于识别抖音验证中心的滑块或文字验证：这类响应的 HTTP 状态仍为 200，验证指令只出现在 `bdturing-verify` / `x-vc-bdturing-parameters` 头中，body 可能为空或看起来正常。抖音 judge 因此优先检查「2xx + 验证头」，判为 `risk` / `CAPTCHA_REQUIRED`；`subtype` 为 `nocaptcha_collect` 的无感采集除外。
 
 ## 请求与响应描述
 
@@ -117,11 +111,10 @@ type Judge = (raw: unknown, http: { status: number; headers?: JudgeHeaders }) =>
 `RawResponse` 是 transport 的产物：`status` / `headers` / `body` / `durationMs` / `url` 必填，`statusText` / `setCookie` 可选。
 
 <Callout type="info">
-  `setCookie` 单独保留**原始数组**，因为 `headers` 里的 `set-cookie` 是用 `'; '` join 成一条的字符串，
-  join 之后无法还原 —— 而游客 cookie 换身份与 B站会话登录都要逐条处理。
+`setCookie` 单独保留原始数组。`headers` 中的 `set-cookie` 会用 `'; '` 合并成字符串，无法再还原为原始数组；游客 cookie 身份切换和 B站会话登录都需要逐条处理。
 </Callout>
 
-`AmagiHeaders` 是一个大小写不敏感的 header 容器：内部一个 Map，key 是小写化的名字，value 保留最后一次写入的原始大小写与值。
+`AmagiHeaders` 是大小写不敏感的 header 容器。内部 Map 以小写名称为 key，value 保留最后一次写入的名称大小写和值。
 
 | 成员 | 行为 |
 | ---- | ---- |
@@ -131,87 +124,81 @@ type Judge = (raw: unknown, http: { status: number; headers?: JudgeHeaders }) =>
 | `keys` / `toEntries` / `toJSON` | 保留最后一次写入的大小写 |
 | `clone()` | `new AmagiHeaders(this)`，防下游改写上游 |
 
-所以不可能出现两条同名 header。
+因此，同名 header 只会保留一条。
 
 ## 端点契约
 
-`EndpointDef` 的字段清单与派生关系见[端点注册表](/docs/v7/dev/internals/registry)，这里只补两个类型层的坑：
+`EndpointDef` 的字段清单与派生关系见[端点注册表](/docs/v7/dev/internals/registry)。以下说明类型推导与约束。
 
-**`type<T>()` 是幻影令牌。** 它的唯一字段是 `readonly __type?: T`，运行时返回空对象，零开销。`TData` 就从它推。
+**`type<T>()` 是幻影令牌。** 它只有一个 `readonly __type?: T` 字段，运行时返回空对象。`TData` 从该字段推导。
 
-**只有 `compute` 参与 `TData` 推导、可能覆盖 `response`。** `compute` 端点常只写 `compute` 不写 `response`，类型从返回值推出就够；与 `response` 并存时要显式标注返回类型，否则 `data` 退化成宽松推导。**`normalize` / `aggregate` / `paginate.merge` 的返回都包 `NoInfer<TData>`：只被检查、不参与推导** —— 所以 `TData` 恒由 `response` 令牌定，钩子返回错形状直接编译报错而不是静默变宽。
+**`compute` 参与 `TData` 推导，可能覆盖 `response`。** 仅声明 `compute` 时，类型可由返回值推导；同时声明 `response` 时，应显式标注 `compute` 的返回类型，避免 `data` 被宽松推导。
 
-**三个整形钩子二选一，`aggregate` 与 `normalize` 类型层互斥。** 收尾三选一：`normalize`（通用兜底）/ `aggregate`（同构分段并发）/ `paginate.merge`（翻页），一个端点最多用一个。同时写 `aggregate` 与 `normalize` 会被 `defineXxxEndpoint` 入参上的 `ExclusiveShaping`（类型是 `{ aggregate?: undefined } | { normalize?: undefined }`）**编译报错** —— 因为 execute 只认 `aggregate`、`normalize` 会被静默忽略，所以在声明处就用类型挡住；`test/contracts/endpoint-paginate.test.ts` 另有一道同名门给中文提示兜底（能用类型表达的用类型、不能的用测试钉住，这里两者都用）。
+**`normalize`、`aggregate` 和 `paginate.merge` 的返回类型均包在 `NoInfer<TData>` 中，只做检查，不参与推导。** 非 `compute` 端点的 `TData` 由 `response` 令牌确定；整形钩子返回的形状不符时会编译报错，不会放宽 `data` 类型。
 
-`AnyEndpointDef` 用的是 `any` 而不是 `unknown`，这是必须的 —— `TParams`（`build` 等的形参）与 `TPage` / `TItem`（`paginate.items` 的形参）都在逆变位置，`unknown` 会让具体端点不可赋值；`ParsedOf` / `DataOf` 等 helper 的 `extends` 模式、以及 `execute` 的 `def` 形参同理，在这些位都填 `any`。
+**三种结果整形方式最多选一种：** `normalize` 用于通用整形，`aggregate` 用于同构分段并发，`paginate.merge` 用于翻页结果。
 
-三个类型提取器：`ParsedOf`（校验后的形状）、`ParamsSchemaOf`、`DataOf`。SDK fetcher 的参数签名使用 `ParsedOf`，避免 `zod.coerce` 的 input 类型 `unknown` 把数字参数放宽；HTTP 入口仍接收未校验的输入并经 schema coerce，数字字符串仍可转换。
+其中，`aggregate` 与 `normalize` 在类型层互斥。同构分段并发时，execute 只使用 `aggregate`，会忽略 `normalize`；因此 `defineXxxEndpoint` 的入参使用 `ExclusiveShaping`（`{ aggregate?: undefined } | { normalize?: undefined }`），在编译时阻止同时声明两者。`test/contracts/endpoint-paginate.test.ts` 也有同名检查，提供中文错误提示。
+
+`AnyEndpointDef` 使用 `any` 而不是 `unknown`，因为 `TParams`（`build` 等的形参）与 `TPage` / `TItem`（`paginate.items` 的形参）位于逆变位置。使用 `unknown` 会导致具体端点无法赋值。`ParsedOf` / `DataOf` 等 helper 的 `extends` 模式和 `execute` 的 `def` 形参也因此使用 `any`。
+
+三个类型提取器分别为 `ParsedOf`（校验后的形状）、`ParamsSchemaOf` 和 `DataOf`。SDK fetcher 使用 `ParsedOf` 声明参数，避免 `zod.coerce` 的 input 类型 `unknown` 放宽数字参数。HTTP 入口仍接收未校验的输入，经 schema coerce 后可将数字字符串转为数字。
 
 ## 响应类型的来源（2026-09-11 换过一次）
 
-端点的 `response` 现在引用 **`@ikenxuan/amagi-response-types` 的生成类型**（`BilibiliCommentsResponse` /
-`DouyinVideoWorkResponse` 这一族），由 `packages/typegen` 从**录到的真实响应**派生，名字带完整平台名前缀。
+端点的 `response` 引用 `@ikenxuan/amagi-response-types` 的生成类型，如 `BilibiliCommentsResponse` 和 `DouyinVideoWorkResponse`。这些类型由 `packages/typegen` 从真实响应样本派生，名称带完整平台前缀。
 
-80 个端点里 66 个有生成类型（含 B站 AV↔BV 两条 `compute` 的本地声明）；**14 个没有录制样本，
-一律 `any`**（在 `response-mapping.test-d.ts` 里逐条 `toBeAny()` 断言登记，补样本 + `pnpm gen:types`
-后 `test/contracts/response-source.test.ts` 会红着提醒换掉）。**类型只有两个来源：生成树，或者
-`any`** —— 手写协议类型不在这条链上。唯一例外是 `xiaohongshu/userProfile`：生成树里那份描述的
-是已弃用的 HTML 形状，端点保持 `any`，等重录样本后由生成树接替。
+80 个端点中有 66 个使用生成类型（含 B站 AV↔BV 两条 `compute` 的本地声明）；另有 14 个没有录制样本，均使用 `any`，并在 `response-mapping.test-d.ts` 中逐条以 `toBeAny()` 断言登记。补充样本并运行 `pnpm gen:types` 后，`test/contracts/response-source.test.ts` 会提示替换端点声明。
+
+响应类型只使用生成树或 `any`，不引用手写协议类型。`xiaohongshu/userProfile` 是生成树已有类型但仍保留 `any` 的例外：现有生成类型描述的是已弃用的 HTML 形状，需重录样本后替换。
 
 v6 的实测快照树 `src/types/ReturnDataType/`（168 文件）**仍在导出、仍是 v6 兼容面**，但**不再是端点声明的来源**。
 
-关键机制：**每个响应类型的顶层都带索引签名**（`[property: string]: any`），嵌套层也带 —— 生成树与 v6 快照树**两边都是**。所以读平台新增的未声明字段不会产生编译错误，「平台加字段」不算 breaking change。这条承诺由类型测试逐平台钉住。
+生成树和 v6 快照树的响应类型在顶层与嵌套层都带索引签名（`[property: string]: any`）。读取平台新增的未声明字段不会产生编译错误，因此平台新增字段不算 breaking change；类型测试会逐平台检查这一约定。
 
 <Callout type="warn">
-  索引签名的类型是 `any`，不是 `unknown` —— 类型测试里直接断言了 `toBeAny()`。
-  所以读未声明字段不会有任何类型保护，写的时候自己当心。
+  索引签名使用 `any`，不是 `unknown`，类型测试通过 `toBeAny()` 检查这一点。
+  读取未声明字段时没有类型保护，使用前需自行确认其形状。
 </Callout>
 
 ### 文件名里的 `_V<n>` 不是 API 版本号
 
-目录约定是 `<Endpoint>/<Endpoint>_V0.ts` 加一个 `index.ts` barrel（barrel 里
-`export type KsOneWork = KsOneWork_V0`，所以对外名字不带 `_V0`）。这个后缀长期没有
-任何注释解释，而它看起来的含义和它实际的含义**不一样**：
+目录由 `<Endpoint>/<Endpoint>_V0.ts` 和 `index.ts` barrel 组成。barrel 中使用 `export type KsOneWork = KsOneWork_V0`，因此对外名称不含 `_V0`。这个后缀此前缺少注释，容易与版本号混淆：
 
 - 它**不是**平台 API 的版本，也不是 amagi 的版本。
 - 它的语义是「**同一判别式取值下仍然存在无法合并的形状差异**」时的形状序号。
 
-**现状里一个 `_V1` 都没有了。** 曾经有两个（转发动态的 `DYNAMIC_TYPE_AV` 与
-`DYNAMIC_TYPE_DRAW`），但逐字段比对确认它们**不是真变体，是抓包漂移** ——
-同一个接口两次抓包赶上的数据不一样（一份有 `editable`，另一份有 `decoration_card`，
-`topic` 一份是对象一份是 `null`），被当成了两个类型。
-2026-09-04 把它们各自合成了一个带可选字段的类型，手写树少了约 990 行。
-`packages/typegen` 的第一个测试用例就是把这两份反推成样本喂进合并器，验证它塌成一个。
+当前没有 `_V1`。此前转发动态的 `DYNAMIC_TYPE_AV` 和 `DYNAMIC_TYPE_DRAW` 各有一个，逐字段比对后确认属于抓包差异，并非独立变体：同一接口的两次响应中，一份有 `editable`，另一份有 `decoration_card`；`topic` 在一份中为对象，在另一份中为 `null`。
 
-所以看到 `_V1` 时先怀疑它是不是该被合并掉，而不是照着再加一个 `_V2`。
-两个合并后的文件头里各有一张差异表，说明「为什么这些字段是可选的」——
-那是给下一个人看的：不写清，他会以为平台契约本来就这么松。
+2026-09-04 将它们分别合并为带可选字段的类型，手写树减少约 990 行。`packages/typegen` 的第一个测试用例由这两份类型反推样本，检查合并器能否将其合为一个形状。
+
+遇到 `_V1` 时，应先检查它是否可以合并，不要直接新增 `_V2`。两个合并后的文件头都保留了字段差异表，说明字段为何可选，避免将样本差异误认为平台契约本身宽松。
 
 <Callout type="warn">
-  新增响应类型时**不要**用 `_V<n>` 表达「接口改版了」。接口真的改了就直接改 `_V0`
-  的内容 —— 那正是「实测快照」该有的行为，旧形状留在 git 历史里。
+  新增响应类型时，不要用 `_V<n>` 表示接口版本。接口发生变化时直接更新 `_V0`；
+  它记录的是实测快照，旧形状保留在 git 历史中。
 </Callout>
 
-放宽响应类型的三条逃生舱（索引签名 / 显式泛型 / 类型断言）见[响应类型](/docs/v7/usage/guide/type-mode)那一页，那里有可编译的示例。
+自定义响应类型（索引签名、显式泛型、类型断言）的用法，见[响应类型](/docs/v7/usage/guide/type-mode#三条逃生舱)中的可编译示例。
 
 ## validation/ 是并存的第二套 schema，不在请求路径上
 
-`src/validation/` 有 7 个文件、约 1000 行 zod schema，键是 v6 的 `methodType` 而**不是**端点短名。它与端点声明的 `params` 是**两套不通的 schema**。
+`src/validation/` 包含 7 个文件、约 1000 行 zod schema，以 v6 的 `methodType` 为键，而非端点短名。这套 schema 与端点声明的 `params` 相互独立。
 
-- 请求路径用的是**端点声明自己的 `params`**（`execute` 的 `validate` 阶段）。`validation/` 里那套在整条请求路径上是**死路** —— `src/` 里没有任何调用点。
-- 但它的 8 个函数（4 个 `validateXxxParams` + 4 个 `assertValidXxxParams`）仍在**公开导出面**上，前者返回 `{ ok, value } | { ok, issues }`，后者保留 v6 的抛出行为。
-- 新增端点**不需要**动它。
+- 请求使用端点自己的 `params`（`execute` 的 `validate` 阶段），`src/` 内没有对 `validation/` 的调用。
+- `validation/` 的 8 个函数仍在公开导出：4 个 `validateXxxParams` 返回 `{ ok, value } | { ok, issues }`；4 个 `assertValidXxxParams` 保留 v6 的抛出行为。
+- 新增端点不需要修改这套 schema。
 
 <Callout type="info">
-  两套 schema 的键集合当前恰好一一对应（douyin 19 / bilibili 27 / kuaishou 6 / xiaohongshu 7），
-  但**没有任何测试断言这一点** —— 将来加端点只改一侧不会被 CI 发现。
+  两套 schema 的键集合当前一一对应（douyin 19 / bilibili 27 / kuaishou 6 / xiaohongshu 7），
+  但没有测试检查这种对应关系；新增端点时若只更新一侧，CI 不会发现。
 </Callout>
 
 ## 依赖倒置的两处
 
-contracts 是叶子层，但有两件事必须让上层做，于是在契约里只声明形状：
+contracts 不依赖上层模块，因此以下能力只在契约中声明形状，具体实现由上层提供：
 
 - **端点钩子要发请求，contracts 不能依赖 transport。** `EndpointCtx` 里只声明 `send` 的形状，实现由 transport 在运行时注入。
 - **transport 要上报事件，不能反向依赖 runtime。** 事件出口只是一个 `emit(event, { trace })`，`meta` 由 runtime 侧在出口补上。
 
-这两处是 `dpdm` 报 0 环的关键。
+这两处依赖倒置用于避免循环依赖，使 `dpdm` 保持 0 环。

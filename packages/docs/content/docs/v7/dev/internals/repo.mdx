@@ -1,35 +1,35 @@
 ---
 title: 仓库工程
-description: 构建、测试、CI 门禁与代码约定 —— 改代码之前需要知道什么会红
+description: 仓库的构建、测试、CI 检查、代码约定与生成物维护。
 icon: FlaskConical
 ---
 
-# 仓库工程
-
-这一页回答一个问题：**我改了东西，什么会红，为什么。**
+本页说明仓库的构建、测试与 CI 检查，以及修改代码时需要遵守的约定。
 
 ## 仓库地图
 
-pnpm workspace，glob 只有 `packages/*`：
+仓库使用 pnpm workspace，包匹配范围为 `packages/*`：
 
 | 包 | 路径 | 可见性 | 用途 |
 | -- | ---- | ------ | ---- |
 | `@ikenxuan/amagi` | `packages/core` | **公开发布** | 唯一发布物 |
 | `@ikenxuan/amagi-web` | `packages/web` | private | 控制台（Vite + React + HeroUI）：填参 → 发请求 → 同屏看响应体与它的类型声明 → 就地生成响应类型 |
 | `@ikenxuan/amagi-typegen` | `packages/typegen` | private | 响应类型生成器：本地样本 → 形状树 → TS 源码 |
-| `@ikenxuan/amagi-response-types` | `packages/response-types` | private | 生成出来的响应类型本体，整棵 `src/generated/` 由 typegen 派生，手改无意义 |
+| `@ikenxuan/amagi-response-types` | `packages/response-types` | private | 响应类型；`src/generated/` 由 typegen 生成，重新生成会覆盖手工修改 |
 | `@ikenxuan/amagi-codemod` | `packages/codemod` | private | v6 → v7 消费方改写工具 |
 | `docs` | `packages/docs` | private | 本文档站 |
 
-依赖方向：`docs → core`、`web → core` + `web → typegen`（都 `workspace:*`），以及 `core → response-types` + `core → typegen`。文档站的生成脚本与 `packages/web/server/` 都**直接按相对路径 import core 的源码**（`../../core/src/...`，绕过包边界，因为它们要读端点注册表本身）。`codemod` / `typegen` / `response-types` 不依赖任何工作区包。
+工作区依赖使用 `workspace:*`，方向为 `docs → core`、`web → core`、`web → typegen`、`core → response-types` 和 `core → typegen`。`codemod`、`typegen`、`response-types` 不依赖其他工作区包。
 
-core 那两条挂在 **`devDependencies`** 上是刻意的，不是漏写：tsdown 只外部化 `dependencies` / `peerDependencies`，挂到那两处，`dist/*.d.ts` 里就会留下一个裸 `import '@ikenxuan/amagi-response-types'` —— 而这个包不发布，下游解析不到。挂 devDep 才会被内联进声明产物。
+文档生成脚本与 `packages/web/server/` 需要读取端点注册表，因此通过相对路径直接导入 core 源码（`../../core/src/...`），而不是包的公开入口。
 
-看起来像包但不在 workspace 里的顶层目录：`docs/`（v7 的设计文档与执行清单）、`skills/`（给 AI 代理的技能包）。两者都没有 `package.json`。
+core 将 `response-types` 和 `typegen` 放在 `devDependencies`，以便 tsdown 将类型内联到声明产物。tsdown 会将 `dependencies` 和 `peerDependencies` 外部化；若把这两个包放在那里，`dist/*.d.ts` 会保留 `import '@ikenxuan/amagi-response-types'`，而该包不发布，下游将无法解析。
+
+顶层的 `docs/` 保存 v7 设计文档与执行清单，`skills/` 保存 AI Agent 技能包。两者都没有 `package.json`，不属于 workspace 包。
 
 ## 构建
 
-`packages/core` 用 **tsdown**（底层 rolldown），配置在 `packages/core/tsdown.config.ts`：
+`packages/core` 使用 tsdown 构建，底层为 rolldown，配置位于 `packages/core/tsdown.config.ts`：
 
 - **6 个入口**：`default/index` ← `src/index.ts`，以及 glob `exports/*` ← `src/exports/*.ts`（axios / compat / express / sign-steps / signing）
 - **仅构建 ESM**：生成 `.mjs` 文件，不生成 `.cjs`；扩展名由 `outExtensions` 指定
@@ -37,54 +37,54 @@ core 那两条挂在 **`devDependencies`** 上是刻意的，不是漏写：tsdo
 - **`define`**：`__VERSION__` ← `package.json` 的 `version`，被 `src/index.ts` 与 `server/openapi.ts` 消费
 - 无 sourcemap、无 banner、无显式 externals（走 tsdown 默认：dependencies 与 peerDependencies 不打包）
 
-6 个入口与 `package.json` 的 6 个 `exports` 子路径一一对应。`files` 只发 4 项：`dist/*`、LICENSE、`package.json`、README —— **`openapi.json` 不进 npm 包**，它只服务生成器与文档站。
+6 个入口与 `package.json` 的 6 个 `exports` 子路径一一对应。npm 包仅包含 `files` 指定的 `dist/*`、LICENSE、`package.json` 和 README。`openapi.json` 仅用于生成器与文档站，不随 npm 包发布。
 
 ## 命令
 
 <Callout type="warn">
-  **文档站这一侧的检查都编译真实的 `dist/*.d.ts`，不是 core 的源码。** `examples/**/*.ts`
-  按包名 `@ikenxuan/amagi` import，包名经 `exports.types` 解析到 `dist`。
-  所以 docs 的 `typecheck` / `build` / `dev` 都自带 `build:core` 前置 —— 少了它本地看不出来
-  （开发机上 `dist` 早就在那儿），只有 fresh clone 的 CI 会红，报 `TS2307`。
+  文档示例 `examples/**/*.ts` 按包名 `@ikenxuan/amagi` 导入，经 `exports.types` 解析到
+  `dist/*.d.ts`，不使用 core 源码。因此 docs 的 `typecheck`、`build` 和 `dev` 都先执行
+  `build:core`。不要依赖开发机上已有的 `dist`；全新克隆缺少产物时会报 `TS2307`。
 </Callout>
 
-从仓库根：
+以下命令均从仓库根目录执行：
 
 | 命令 | 展开 | 需要先 build:core |
 | ---- | ---- | ----------------- |
-| `pnpm build` | 递归各包 build（docs 那条自含 build:core） | 自含 |
-| `pnpm build:core` | core 的 `tsdown` | — |
+| `pnpm build` | 递归执行各包 build，排除单独构建 response-types；core 会先构建它，docs 自含 build:core | 自含 |
+| `pnpm build:core` | 先构建 response-types，再执行 core 的 `tsdown` | — |
 | `pnpm typecheck` | 递归六个包的 typecheck | docs 那条自含 |
-| `pnpm lint` / `pnpm fix` | 递归 `oxlint .` / `oxfmt` | 否 |
+| `pnpm lint` / `pnpm fix` | 在仓库根执行 `oxlint .` / `oxfmt .` | 否 |
+| `pnpm format:check` | 在仓库根执行 `oxfmt --check .` | 否 |
 | `pnpm test` | 根 `vitest run` | 否（走源码别名） |
-| `pnpm test:types` | `vitest run --typecheck.enabled` | 否 |
+| `pnpm test:types` | 先构建 response-types，再执行 `vitest run --typecheck.enabled` | 否 |
 | `pnpm openapi` / `openapi:check` | core 的 `tsx scripts/gen-openapi.mts [--check]` | 否 |
 | `pnpm deps:check` | `dpdm --exit-code circular:1` 加**四个入口**：core / typegen / response-types 的 `src/index.ts` 与 `packages/web/server/index.ts` | 否 |
-| `pnpm console` / `console:server` | web 的 `vite` / `tsx watch server/index.ts`，两条都自含 build:core | 自含 |
+| `pnpm console` / `console:server` | web 的 `console.mts` / `tsx watch server/index.ts`，两条都自含 build:core | 自含 |
 | `pnpm gen:types` | typegen 的 `tsx scripts/gen-types.mts`：读本地 `corpus/`，写 `packages/response-types/src/generated/` | 否 |
-| `pnpm types:check` | 同一个脚本加 `--check`：有样本时逐字节比对产物与证据；**零样本时验 barrel 与产物树是否一致** | 否 |
-| `pnpm build:docs` | docs 的 build 全链，六步 | 自含 |
+| `pnpm types:check` | 同一脚本加 `--check`：比对有本地样本的端点内容与残留文件，并始终检查 barrel 与完整产物树是否一致 | 否 |
+| `pnpm build:docs` | docs 的完整构建，共七步 | 自含 |
 | `pnpm docs:dev` | docs 的 dev（自含 build:core + docs:api） | 自含 |
 
-`packages/docs` 的 `build` 是六步串联，顺序有讲究：
+`packages/docs` 的 `build` 依次执行七步：
 
 ```
-build:core → docs:api → check:includes → check:sidebar → next build → check:links
+build:core → docs:api → check:includes → check:sidebar → next build → post-export → check:links
 ```
 
-两道静态门排在 `next build` **之前**：区段或侧边栏的问题十几秒就红，不用等几分钟的整站构建。
+代码区段与侧边栏检查在 `next build` 前运行，通常十几秒即可发现问题，无需等待整站构建。
 
 <Callout type="info">
-  `pnpm fix` / `pnpm lint` / `pnpm sort` 都用 `--filter=./packages/*`，所以**根级的
-  `.ts` 文件永远不被检查或格式化**（`vitest.config.ts`、`oxlint.config.ts`、`.husky/husky-tasks.ts`）。
-  `packages/codemod` 也没有定义 `fix`。
+  `pnpm fix`、`pnpm lint` 和 `pnpm format:check` 从仓库根运行，根级 `.ts` 文件也在扫描范围内，
+  例如 `vitest.config.ts`、`oxlint.config.ts` 和 `.husky/husky-tasks.ts`。
+  `pnpm sort` 仍递归执行 workspace 各包的脚本，不处理根目录的 `package.json`。
 </Callout>
 
 ## 测试
 
-配置在根 `vitest.config.ts`，`include` 四条：`core` / `codemod` / `typegen` / `web` 各自的 `test/**/*.test.ts`。`codemod` 与 `typegen` 包内还各有一份 `vitest.config.ts` 供单跑，但**必需检查跑的是根脚本** —— 不收进这条 `include` 等于那些用例在 CI 里不存在。
+根目录的 `vitest.config.ts` 通过 `include` 收集 `core`、`codemod`、`typegen` 和 `web` 下的 `test/**/*.test.ts`。`codemod` 与 `typegen` 另有包内配置，供单独运行。CI 使用根脚本，未匹配根 `include` 的用例不会执行。
 
-关键别名：`/^amagi\/(.*)$/` → `packages/core/src/$1`。**core 的用例因此走源码，`pnpm test` 不需要 dist** —— 与文档站那一侧相反。
+测试通过别名 `/^amagi\/(.*)$/` → `packages/core/src/$1` 引用 core 源码，因此 `pnpm test` 不需要 `dist`，与文档站检查不同。
 
 ### 布局
 
@@ -100,13 +100,13 @@ build:core → docs:api → check:includes → check:sidebar → next build → 
 | 其余（compat / errors / openapi / utils / verify） | 6 | — | — | compat、errors、openapi、utils、verify |
 | **合计** | **132** | **16** | **13** | |
 
-`helpers/` 下 4 个文件不是测试，是共用工具（adapter 注入、熵源冻结、fixtures、监听端口）。另外三个包的 `test/` 小得多：`typegen` 15 个、`web` 24 个、`codemod` 1 个。
+`helpers/` 下的 4 个文件是测试工具，分别用于 adapter 注入、熵源冻结、fixtures 和监听端口。另外三个包的测试文件数为：`typegen` 15 个、`web` 24 个、`codemod` 1 个。
 
 ### `test` 与 `test:types` 的分工
 
-`pnpm test` 只跑 172 个 `*.test.ts`、3,824 个用例（`typecheck.enabled` 默认关）。`pnpm test:types` 把 16 个 `*.test-d.ts` 也加进来，共 188 个文件、3,941 个用例，用 `packages/core/tsconfig.test.json` 做类型检查。数字都由这两条命令末尾的 `Test Files` / `Tests` 行量。
+`pnpm test` 运行 172 个 `*.test.ts` 文件、3,824 个用例，默认关闭 `typecheck.enabled`。`pnpm test:types` 另加 16 个 `*.test-d.ts`，合计 188 个文件、3,941 个用例，并通过 `packages/core/tsconfig.test.json` 检查类型。数量以命令末尾的 `Test Files` 和 `Tests` 输出为准。
 
-**两个都必需**，因为 `packages/core/tsconfig.json` 的 `exclude` 排除了 `**/*.test.ts` 与 `**/*.test-d.ts` —— `pnpm typecheck` 抓不到测试文件里的类型错误，只有 `test:types` 能。
+两条命令都需要运行。`packages/core/tsconfig.json` 排除了 `**/*.test.ts` 与 `**/*.test-d.ts`，所以 `pnpm typecheck` 不检查测试文件中的类型错误，需由 `test:types` 补充。
 
 ### 快照锁的是什么
 
@@ -127,37 +127,48 @@ build:core → docs:api → check:includes → check:sidebar → next build → 
 | `server/routes` | HTTP 成功响应的键集合 |
 
 <Callout type="warn">
-  **签名快照发生变化 = 线上功能损坏**，而类型检查与 lint 都发现不了。任何情况下都不要用
-  `vitest -u` 更新签名快照 —— 快照变了先假设是自己搬错了。这是这个仓库最硬的一条规矩。
+  **不要用 `vitest -u` 更新签名快照。** 签名快照变化意味着线上功能受损，而类型检查与 lint
+  无法发现。先检查改动是否破坏实现，不要通过更新快照消除失败。
 </Callout>
 
 ### known-defects
 
-一种把「已知错误行为」显式记账的机制：用例标题以 `KNOWN-DEFECT: ` 开头，一个专门的用例递归扫 `test/` 收集全部这类标题、快照化，并断言清单非空、每条标题够长。
+已知缺陷用例以 `KNOWN-DEFECT: ` 开头。专门的测试会递归扫描 `test/`、收集这些标题并生成快照，同时检查清单非空且标题长度符合要求。
 
-含义是「v6 行为错误但已钉死」，构成修复清单。**修掉一条 → 对应用例必然失败 → 必须显式改写或删除那个用例**，不允许注释掉或加 `.skip`。这个数字只应下降。
+这些用例记录需要兼容的 v6 错误行为，也是待修复清单。修复缺陷后，对应测试应当失败，此时须改写或删除该用例，不能注释掉或加 `.skip`。清单数量只应减少。
 
 ## CI 门禁
 
-门禁在 `ci.yml`（push/PR 触发），发布在 `release.yml`（`v*` tag 触发，维护者本地 `pnpm run release` 推出来）—— 两者分家，发布永远不被门禁拦。核心是 `ci.yml` 的 `quality` job —— 它**恒跑**（连只改文档的提交也跑），且是构建/预览链路的前置，任一步失败整条流水线红。
+`ci.yml` 在 push 和 PR 时运行质量检查；`release.yml` 由 `v*` tag 触发发布，tag 通过维护者本地的 `pnpm run release` 推送。两个流程独立，发布不依赖质量门禁。
+
+`ci.yml` 的 `quality` job 每次都会运行，包括仅修改文档的提交。它是构建与预览的前置步骤，任一检查失败都会中止后续流程。
 
 | 步骤 | 什么让它红 |
 | ---- | ---------- |
-| `pnpm typecheck` | 任一包类型错误；docs 那条还串了三道静态门 |
+| `pnpm typecheck` | 任一包类型错误；docs 还会生成 API 页，检查示例、代码引用与侧边栏 |
 | `pnpm lint` | oxlint 非 0（实际只有 `no-unused-vars` 是 error 级） |
+| `pnpm format:check` | 根级 `oxfmt --check .` 发现格式不符 |
 | `pnpm test` | 172 个文件 / 3,824 个用例任一失败，含全部快照 |
 | `pnpm test:types` | 16 个 `*.test-d.ts` 的类型错误 |
-| `pnpm openapi:check` | 已提交的 `openapi.json` 与四个 registry 现算结果不逐字节一致 |
+| `pnpm openapi:check` | `response-schemas.generated.ts` 缺失或与端点响应类型生成的结果不逐字节一致；不比对 `openapi.json` 快照 |
 | `pnpm deps:check` | dpdm 发现任何循环依赖（必须 0 环） |
-| `pnpm types:check` | 落盘那一层自己跑不通，或 **barrel 与产物树不一致**（这条零样本也验，2026-09-10 补）。**它验不了「产物与样本一致」** —— 样本不进 git，没有样本时脚本明说跳过比对，不假装通过；残留文件检测也在零样本时短路掉。一致性只在本地有样本的机器上验 |
+| `pnpm types:check` | 有本地样本的端点内容不一致、留有旧文件，或 barrel 与完整产物树不一致 |
 | `pnpm build:docs` | 整站构建失败，或站内出现死链 |
-| 控制台前端构建 | `pnpm --filter @ikenxuan/amagi-web run build` 失败 —— 缺 `index.html`、Tailwind 插件没配、CSS 里 `@import` 的包解析不开这类 `tsc --noEmit` 碰不到的事；或 JS 产物超预算（**两个预算**：首屏 640 KB、产物合计 840 KB，2026-09-06 实测 635 KB / 784 KB），那通常是 Node-only 的东西被写成了值 import 漏进浏览器包。**判据是体积不是 grep 关键字** —— minify 之后那些标识符一个都搜不到 |
+| 控制台前端构建 | `pnpm --filter @ikenxuan/amagi-web run build` 失败，或 JS 产物超预算：首屏 640 KB、产物合计 840 KB |
 
-`changes` job 先算一次「这次改的是不是全在**不发版的包**里」（判据是变更清单里有没有 `^packages/(docs|web)/` 之外的文件；`docs` 与 `web` 都 `private: true`，全仓只有 `packages/core` 会发布），用来决定跳不跳发版链路 —— 但**质量门禁不跳**，文档站与控制台的构建照跑。output 名字仍叫 `docs_only`，那是为了不动下游那个 `if:`。历史上这里踩过坑：用触发器的 `paths-ignore` 把文档站整条流水线关掉，代价是文档站的回归永远进不了 CI。
+`openapi:check` 检查的是会编译进发布包的响应 schema 源码。`openapi.json` 由文档构建和 Apifox 同步流程在读取前重新生成，不再做快照逐字节比对；OpenAPI 的路径、参数与响应信封结构由语义测试检查。
+
+CI 没有本地响应样本，因此 `types:check` 会明确跳过端点内容和残留文件比对，但仍检查 barrel 与产物树是否一致。这项不依赖样本的检查于 2026-09-10 补充。产物与样本的一致性需在有样本的本地环境验证。
+
+控制台前端构建还会发现 `tsc --noEmit` 无法覆盖的问题，例如缺少 `index.html`、未配置 Tailwind 插件或无法解析 CSS `@import`。2026-09-06 实测首屏和产物合计分别为 635 KB、784 KB。体积超预算通常意味着 Node-only 模块被作为值导入浏览器代码；检查依据是产物体积，不是搜索关键字，因为压缩后可能不再保留原标识符。
+
+`changes` job 检查变更是否全部位于 `^packages/(docs|web)/`。这两个包均为 `private: true`，仓库中只有 `packages/core` 发布到 npm，因此仅修改这两个包时会跳过发版链路，但仍运行质量门禁、文档站构建与控制台构建。
+
+输出名保留为 `docs_only`，以兼容下游的 `if:` 条件。不要用触发器的 `paths-ignore` 跳过整条文档流水线，否则文档回归将无法被 CI 发现。
 
 ### 文档站的三道门
 
-三个脚本都带「零产物即 exit 1」的自毁开关 —— 空输入下「没问题」是平凡真，必须主动拒绝。
+以下三个脚本在没有输入产物时都会以 `exit 1` 退出，避免因未扫描任何内容而误报通过。
 
 | 脚本 | 断言 |
 | ---- | ---- |
@@ -165,24 +176,24 @@ build:core → docs:api → check:includes → check:sidebar → next build → 
 | `check-sidebar.mjs` | 每个侧边栏条目有图标、图标名是 `lucide-react` 的真实导出、分区分隔符只有一层、折叠目录只许出现在 OpenAPI 子树 |
 | `check-links.mjs` | 扫 `.next/server/app` 的预渲染 HTML，内部 `/docs` 链接都指向真实页面 |
 
-`check-includes` 同时挂在 `typecheck` 与 `build:docs` 上，**这不是冗余**：整站构建是最容易被环境挡住的一步（Turbopack 起不了子进程、`next/font` 取不到 Google Fonts 都能让它失败），而「`<include>` 区段在不在」不该被那一步绑住。
+`typecheck` 与 `build:docs` 都运行 `check-includes`，使代码区段检查不依赖整站构建。即使 Turbopack 无法创建子进程，或 `next/font` 无法下载 Google Fonts，仍可单独检查 `<include>` 引用。
 
 ## 代码约定
 
 ### 提交信息
 
-`commit-msg` 钩子校验类型，**允许列表内嵌在 `.husky/husky-tasks.ts`**（九种，见[贡献指南](/docs/v7/dev/contributing)）。
+`commit-msg` 钩子校验提交类型，允许的九种类型定义在 `.husky/husky-tasks.ts`，见[贡献指南](/docs/v7/dev/contributing)。
 
 <Callout type="warn">
-  `pre-commit` 钩子目前**空转**：它的第一行 `. "$(dirname -- "$0")/_/h"` 是 husky v8 的写法，
-  而 v9 的调用链是「shim 先 source 那个文件、再执行本文件」，于是这一行会二次进入 shim，
-  算出一个不存在的路径后 `exit 0`，永远走不到更新 `packages/core/package.json` 的 `timestamp` 那段。
-  证据：那个 `timestamp` 已经几个月没变过。删掉钩子开头那两行即可修复。
+  `pre-commit` 钩子目前未执行预期操作。第一行 `. "$(dirname -- "$0")/_/h"` 沿用了 husky v8 写法，
+  但 v9 会先由 shim 加载该文件，再执行钩子；这一行会重复进入 shim，因路径不存在而 `exit 0`，
+  无法运行后面的 `packages/core/package.json` 中 `timestamp` 更新逻辑。该字段已数月未变。
+  删除钩子开头两行即可修复。
 </Callout>
 
 ### lint 与格式化
 
-偏离工具默认值的设置（三份同名配置分别在根、`packages/core`、`packages/docs`，**内容逐字相同**）：
+以下设置与工具默认值不同。根目录、`packages/core` 和 `packages/docs` 下的三份同名配置内容相同：
 
 | 项 | 值 | 默认 |
 | -- | -- | ---- |
@@ -196,34 +207,41 @@ build:core → docs:api → check:includes → check:sidebar → next build → 
 | oxlint 唯一 error 级规则 | `no-unused-vars`（`^_` 前缀豁免） | — |
 
 <Callout type="info">
-  仓库里的 `.md` 文件**不交给 oxfmt** —— 现存的 README、设计文档在 oxfmt 眼里全是「未格式化」的。
-  写 Markdown 时不要为了让 `oxfmt --check` 变绿去格式化它们。
+  仓库的 `.md` 文件不使用 oxfmt 格式化。现有 README 和设计文档会被 oxfmt 判为未格式化，
+  不要仅为通过 `oxfmt --check` 而批量重排它们。
 </Callout>
 
 ### 注释语言
 
-代码注释与 JSDoc **一律中文**，且倾向于写「为什么」而不是「做什么」：解释取舍、记录踩过的坑、指出容易误解之处。这不是风格偏好 —— 这个仓库的很多约束（依赖方向、快照纪律、装配点）只有靠注释才能传递。写新代码时保持这个密度。
+代码注释与 JSDoc 一律使用中文，优先说明设计取舍、已知问题与容易误解的行为，不重复代码本身。依赖方向、快照规则和装配位置等约束需要通过注释说明，新增代码时应保留这些信息。
 
 ### 生成物 vs 提交物
 
 | 路径 | 状态 | 由什么重新生成 |
 | ---- | ---- | -------------- |
 | `packages/core/dist/` | gitignore | `pnpm build:core` |
-| `packages/docs/content/docs/v7/usage/api/http/` | gitignore | `pnpm docs:api`（80 个端点页 + 索引） |
-| `packages/docs/content/docs/v7/usage/api/sdk/` | gitignore | `pnpm docs:api`（4 个平台页） |
-| `packages/docs/content/docs/v7/usage/api/types/` | gitignore | `pnpm docs:api`（8 页，TypeDoc 抽 JSON 后的渲染产物） |
-| `corpus/`（仓库根，**不在 `packages/core/` 下**） | gitignore（三类例外见下一行） | 控制台录制（`pnpm console`）或 `pnpm record:corpus`。响应体（`*.responses.json`）是运行时内容，只留本地 |
+| `packages/docs/content/docs/v7/usage/api/http/` | gitignore | `pnpm --filter docs docs:api`（101 个 HTTP 端点页 + 索引） |
+| `packages/docs/content/docs/v7/usage/api/sdk/` | gitignore | `pnpm --filter docs docs:api`（4 个平台页） |
+| `packages/docs/content/docs/v7/usage/api/types/` | gitignore | `pnpm --filter docs docs:api`（8 页，由 `api-extractor.ts` 抽取公开导出，再由 `generate-api-types.ts` 渲染） |
+| `corpus/`（仓库根，**不在 `packages/core/` 下**） | gitignore（三类例外见下一行） | 控制台录制（`pnpm console`）或 `pnpm record:corpus`。响应样本保存为 `<平台>/<端点>/<参数哈希>.json`，只留本地 |
 | `corpus/seeds.json`、`corpus/**/*.doc.json` 与 `corpus/**/*.requests.json` | **提交** | 手写的根种子与注释 sidecar，加上请求集合（只含公开作品 / 账号 / 关键词的真值，凭证走 `.env`，别人拿它就能重放）—— 这是 `corpus/**/*.json` 那条 gitignore 刻意留的三个例外。当前 66 份、54 KB，覆盖 62 个端点（B站 23、抖音 22、快手 4、小红书 13） |
-| **`packages/response-types/src/generated/`** | **提交** | `pnpm gen:types` —— **两层 barrel（根与 `<平台>/index.ts`）只有全量生成会写**，控制台的单端点「就地生成」按设计不碰它们。当前 155 个文件，覆盖 65 个端点（B站 23、抖音 25、小红书 13、快手 4） |
-| **`packages/core/openapi.json`** | **提交** | `pnpm openapi`，CI 用 `--check` 逐字节守住 |
+| **`packages/response-types/src/generated/`** | **提交** | `pnpm gen:types` 全量重建；控制台或 `pnpm console:cli types generate <平台> <端点>` 可更新单个端点，两种方式都会同步根与平台两层 barrel。当前 155 个文件，覆盖 65 个端点（B站 23、抖音 25、小红书 13、快手 4） |
+| **`packages/core/openapi.json`** | **提交** | `pnpm openapi`；文档构建与 Apifox 同步前重新生成，`openapi:check` 不比对该快照 |
+| **`packages/core/src/server/response-schemas.generated.ts`** | **提交** | `pnpm openapi`；`openapi:check` 逐字节比对 |
 | `packages/core/CHANGELOG.md` | 提交 | 已冻结 —— release-please 时代的产物；新 changelog 由 changelogithub 直接写成 GitHub Release，不落文件 |
 | 13 个 `*.snap` | 提交 | vitest（**不要随手 `-u`**） |
 
-有两处生成物要你手动同步：改了端点声明重跑 `pnpm openapi`，录了新样本重跑 `pnpm gen:types`，两次都得把产物一起提交。**漏跑会不会红，两边的答案不一样**：`openapi.json` CI 逐字节守得住；生成的响应类型只在**树不自洽**时红（`pnpm types:check` 零样本时验「barrel 与产物树一致」，2026-09-10 补），而「产物与手上样本一致」在 CI 上没有证据，只有本地跑才验得了。其余提交物（`*.snap`）由 vitest 自己写回，不用手动重跑。
+修改以下来源后，需同步生成物并随源码提交：
+
+- 修改端点声明或响应类型后，运行 `pnpm openapi`，同时更新 `openapi.json` 和 `response-schemas.generated.ts`。CI 只逐字节比对后者。
+- 录制新样本后，优先使用控制台或 `pnpm console:cli types generate <平台> <端点>` 生成该端点类型。单端点生成写出类型文件后，会清理相应端点目录的残留文件，再根据完整产物树重写两层 barrel，不覆盖其他端点目录。CLI 只生成已保存的样本；需要先保存待定样本时，显式传入 `--pending-id`。
+- 全量重建使用 `pnpm gen:types`。它会先清空整个生成目录，只按本地 corpus 重建；运行前需确认本地样本覆盖要保留的端点。生成后运行 `pnpm types:check`，检查有本地样本的端点内容及整棵树的导出。
+
+`*.snap` 由 vitest 写回，不需要手动重建。
 
 ## codemod
 
-`packages/codemod` 是 v6 → v7 的**消费方**代码改写工具，仓库内私有、不发布。纯文本启发式改写，不解析 AST。
+`packages/codemod` 用于将消费方代码从 v6 迁移到 v7，仅供仓库内使用，不发布。它按纯文本规则改写，不解析 AST。
 
 九条规则：
 
@@ -245,4 +263,4 @@ build:core → docs:api → check:includes → check:sidebar → next build → 
 pnpm exec tsx packages/codemod/src/cli.ts v6-to-v7 <目录或文件>
 ```
 
-**改动就地写回**，跑之前先备份或先对副本运行。它是幂等的 —— 已有的 `// TODO(amagi-v7):` 行在跑规则前会被换成哨符、跑完原位放回，所以连跑两次不会翻倍。
+**工具会直接修改原文件，运行前请备份或使用副本。** 改写是幂等的：已有 `// TODO(amagi-v7):` 行会在处理前临时替换，结束后原位恢复，重复运行不会重复插入。

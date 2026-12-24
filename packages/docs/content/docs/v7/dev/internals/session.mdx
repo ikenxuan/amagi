@@ -1,16 +1,14 @@
 ---
 title: 翻页与会话
-description: 声明式翻页的收敛条件与聚合方式，扫码登录的状态机，以及实现与设计文档不一致的几处
+description: 声明式翻页的停止条件、结果合并、扫码登录状态机与实现差异
 icon: Layers
 ---
 
-# 翻页与会话
-
-两种「一次调用对应多次网络往返」的机制。翻页是**无状态的**，写在端点声明里；会话是**有状态的**，不是端点。
+翻页与会话都可能在一次调用中发起多次请求。翻页是无状态机制，由端点声明配置；会话维护状态，不属于端点。
 
 ## 声明式翻页
 
-端点声明里的 `paginate` 槽位。执行在 `runtime/paginate.ts`，它**不 catch 任何异常**（唯一的 catch 在 `execute`）。
+端点通过 `paginate` 配置翻页行为，由 `runtime/paginate.ts` 执行。翻页模块不捕获异常，统一交给 `execute` 处理。
 
 ### 算法
 
@@ -33,26 +31,26 @@ while (collected.length < target):
 return { lastPage, pages, items: collected.slice(0, target), interrupted? }
 ```
 
-五个容易忽略的细节：
+翻页循环有以下约束：
 
-- **`resolveTarget`** 对非有限数回退到 `maxPageSize`，负数归 0，其余 `Math.trunc`。`number: 0` 意味着**一个请求都不发** —— 结果落 `PaginateOutcome` 的 `empty: true` 判别支，没有 `lastPage` 可言。
-- **page-size clamping 包含第一页** —— `pageSize` 写回 `countKey` 是在循环内每轮都做，不是只在后续页做。
-- **停止条件顺序固定**：先 `hasMore`，再「本页 items 为空」。
-- **没有最大页数上限**，只靠上面两个条件收敛。目标条数是唯一的硬边界。
-- **翻页间隔 `pageIntervalMs` 只加在页与页之间**：首页前、末页后都不等。等待走 `execute` 的可注入 `sleep`，测试不必真等。
+- `resolveTarget` 对非有限数使用 `maxPageSize`，负数取 0，其余值经 `Math.trunc` 截断。`number: 0` 不发请求，结果进入 `PaginateOutcome` 的 `empty: true` 分支，不含 `lastPage`。
+- 每轮都将 `pageSize` 写回 `countKey`，第一页也会限制页大小。
+- 停止条件先检查 `hasMore`，再检查本页 items 是否为空。
+- 不限制最大页数，目标条数是唯一硬边界；未达到目标时，由上述两个条件结束翻页。
+- `pageIntervalMs` 只作用于相邻两页之间，首页前和末页后不等待。等待函数由 `execute` 注入，测试可替换 `sleep`。
 
-`execute` 侧：翻页分支排在首次 build / sign **之前**，每页回调里重新 `build` 并**重新 `sign`**，再走 send / decode / judge / `retryOn`。所以 `meta.attempts` = 页数 + 各页重试数，第 2 页起 trace 的 `reason` 是 `page`。
+`execute` 在首次 build / sign 前进入翻页分支。每页都会重新 `build` 和 `sign`，再执行 send、decode、judge 与 `retryOn`。因此 `meta.attempts` 为页数加各页重试次数；从第 2 页起，trace 的 `reason` 为 `page`。
 
-### 15 个端点的共同约定
+### 20 个端点的共同约定
 
-当前 15 个用 `paginate` 的端点有四条一致的做法，读任何一个都能推到其余：
+当前 20 个使用 `paginate` 的端点（抖音 12、快手 5、小红书 2、B站 1）遵循以下约定：
 
-1. **全部省略 `limitParam` / `countParam`** —— 读写都用 `number`。
-2. **收尾全部写在 `paginate.merge` 里，解构 `{ lastPage, items }`** —— `merge` 的第一参是收窄好的 `PaginatedValue<TPage, TItem>`：`lastPage` 恒有值（空跑由 `empty` 判别支单独承载），`items` 是跨页累积并截断到目标条数的条目。`PaginatedValue` **不带 `pages`**（旧结构留每页完整解码体、没人读，纯内存滞留，已删）。
-3. **全部声明了 `partial: 'tolerate'`** —— 中途某页失败时保留已取数据，见下文「中途失败」。
-4. **快手 5 个翻页端点都声明了 `pageIntervalMs`**：评论 / 评论回复 / 用户作品 `1200`（取 ksp 参考实现的间隔），两个搜索端点 `10_000`（搜索接口对连续翻页更敏感）；其余平台不设间隔。
+1. 省略 `limitParam` 和 `countParam`，均使用 `number` 读写条数。
+2. 在 `paginate.merge` 中解构 `{ lastPage, items }` 完成合并。第一参为 `PaginatedValue<TPage, TItem>`：`lastPage` 必定有值，空跑由 `empty` 分支单独处理；`items` 已跨页累积并截断到目标条数。该类型不保留 `pages`，避免存储未使用的每页完整解码体。
+3. 声明 `partial: 'tolerate'`，中途失败时保留已取数据，见下文「中途失败」。
+4. 快手的 5 个翻页端点设置 `pageIntervalMs`：评论、评论回复与用户作品为 `1200`，沿用 ksp 参考实现；两个搜索端点对连续翻页更敏感，设为 `10_000`。其余平台不设间隔。
 
-`merge` 的产出形状统一是「最后一页的浅拷贝 + 跨页聚合后的 items 塞回列表字段」（`...lastPage` 直接展开，因 `lastPage` 恒有值、字段保持必填，不必再 `?? {}` 兜底又断言回去）。所以**调用方看到的不是分页结构，而是平台原始形状**：
+`merge` 通常浅拷贝最后一页，再将跨页累积的 items 写回列表字段。`lastPage` 必定有值，可直接展开 `...lastPage`，无需 `?? {}` 或额外类型断言。调用方得到的仍是平台原始响应结构，而不是分页内部结构：
 
 | 平台端点 | maxPageSize | items 字段 | hasMore 判据 |
 | -------- | ----------- | ---------- | ------------ |
@@ -66,30 +64,30 @@ return { lastPage, pages, items: collected.slice(0, target), interrupted? }
 | 快手 搜索用户 / 搜索作品 | 30 / 20 | `users` / `feeds` | `pcursor` 非空串**且不是 `'no_more'`**（复用 `hasNextCursor`） |
 | 小红书 笔记评论 / 子评论 | 50 / 10 | `data.comments` | `data.has_more === true` |
 
-B站评论是唯一带**去重 + 二次截断**的（按 `rpid` 去重后再按 `params.number` 截断）。快手用户作品是唯一不做「最后一页浅拷贝」而是重建扁平结构的。
+B站评论会按 `rpid` 去重，再按 `params.number` 二次截断；快手用户作品不浅拷贝最后一页，而是重建扁平结构。这两种处理各自只用于上述端点。
 
-快手那两条走 PC GraphQL 的「到底了」有两种写法 —— 空串与字面量 `'no_more'`，所以判据走 `endpoints/define.ts` 的 `hasNextCursor`（两者都算到底）。只判空串的话最后会多打一次空页请求。
+快手的两个 PC GraphQL 端点可能用空串或 `'no_more'` 表示没有下一页，因此通过 `endpoints/define.ts` 的 `hasNextCursor` 同时识别两者。仅判断空串会多请求一次空页。
 
-没有「共几页」「是否还有更多」之类的分页元信息透出给调用方 —— 想知道实际发了几个请求看 `meta.attempts`。
+SDK 不额外提供总页数或是否还有下一页等分页元信息。实际请求次数可查看 `meta.attempts`。
 
 ### 中途失败：返回部分结果，`partial: 'tolerate'` 再标出截断
 
-- **首页失败**：没有可保留的，整体失败。
-- **第 2 页起失败**：停在这一页，带着已取条目照常 `merge`，信封是**成功**（v7 有意偏离 v6 的「任一页失败即整体失败」）。`lastPage` 是最后一个**成功**的页。
-- **端点声明了 `tolerate`**（现在 15 个翻页端点都声明了）：失败页的错误额外进 `PaginatedValue.interrupted`，同时落到信封的 `meta.incomplete`（`{ kind, code, message }`）。没声明的端点不额外标注，部分结果与正常收尾同形。
+- **首页失败**：没有可保留的数据，整体失败。
+- **第 2 页起失败**：停止翻页，将已取条目交给 `merge`，返回成功信封；`lastPage` 为最后一个成功页。这与 v6 任一页失败即整体失败的行为不同。
+- **声明 `tolerate`**：当前 20 个翻页端点均已声明。失败页错误会写入 `PaginatedValue.interrupted` 和信封的 `meta.incomplete`，结构为 `{ kind, code, message }`。未声明时不作额外标注，部分结果与完整结果的结构相同。
 
-对声明了 `tolerate` 的端点，截断不是静默的：完整结果的 `meta` 上**没有** `incomplete` 这个键，在意条数的调用方检查它就够。
+完整结果的 `meta` 不含 `incomplete`。调用方需要区分完整与部分结果时，应检查该字段。
 
 <Callout type="info">
-  **快手翻页游标**：评论的 `pcursor` 由 `api.ts` 写进 GraphQL variables；`userWorkList` 的 `build`
-  以前用字面量对象丢掉了 `pcursor`、每页都请求首屏，已修（`endpoints.test.ts` 断言第二页 URL 带上第一页的游标）。
+  快手评论的 `pcursor` 由 `api.ts` 写入 GraphQL variables。`userWorkList` 的 `build` 曾丢失
+  `pcursor`，导致每页都请求首屏，现已修复；`endpoints.test.ts` 会检查第二页 URL 是否携带第一页游标。
 </Callout>
 
 ## 会话（扫码登录）
 
-多步有状态流程**不是端点**。四个平台的 `client.<平台>.auth`（抖音为 `client.douyin.web.auth`） 都提供 `qrcode()`（新建）与 `resume(blob)`（从 `serialize()` 的产物恢复）；B站另有 `refreshCredential` 做 Cookie 续期。
+扫码登录是多步有状态流程，不作为端点执行。四个平台的 `client.<平台>.auth`（抖音为 `client.douyin.web.auth`）都提供 `qrcode()` 新建会话，以及 `resume(blob)` 从 `serialize()` 的产物恢复。B站另有 `refreshCredential` 用于 Cookie 续期。
 
-分工：引擎（`runtime/session.ts`）负责轮询循环、退避、超时、取消与 challenge 编排；平台策略（`platforms/<平台>/session/qrcode.ts`）只写协议细节，平台码 → phase 的映射不外泄。
+引擎 `runtime/session.ts` 负责轮询、退避、超时、取消与 challenge 调度。平台策略 `platforms/<平台>/session/qrcode.ts` 处理协议细节，内部完成平台状态码到 phase 的映射。
 
 ### 状态机
 
@@ -111,9 +109,9 @@ stateDiagram-v2
   failed --> [*]
 ```
 
-`LoginState` 是按 `phase` 判别的联合类型，8 个取值。终止态是 `success` / `expired` / `rejected` / `risk` / `failed`。
+`LoginState` 是以 `phase` 为判别字段的联合类型，共 8 种状态。其中 `success`、`expired`、`rejected`、`risk` 和 `failed` 为终止态。
 
-`Credential` 统一为 `{ cookie, expiresAt?, raw }`。**当前四个平台的登录策略都只填 `cookie` 与 `raw`，不填 `expiresAt`** —— 平台响应里没有可靠的会话过期时刻。别把 `Qrcode.expiresAt`（二维码本身的过期时间，B站策略里取码后 3 分钟）误当成凭证过期时间。
+`Credential` 结构为 `{ cookie, expiresAt?, raw }`。当前四个平台都只填写 `cookie` 和 `raw`，因为平台响应未提供可靠的会话过期时间。`Qrcode.expiresAt` 表示二维码的过期时间，不是凭证过期时间；例如 B站二维码在取码后 3 分钟过期。
 
 ### 三种消费方式
 
@@ -141,15 +139,14 @@ const next = await session.next()
 ```
 
 <Callout type="warn">
-  **`watch()` 返回的不是 `AmagiResult`。** 它是 `{ ok: true, credential } | { ok: false, error }` ——
-  没有 `success` / `data` / `message` / `meta`。早期设计稿里写的
-  `result.data.cookie` 是早期草稿，实际要写 `outcome.credential.cookie`。同样从信封收窄成裸
-  `{ ok }` 联合的还有 `SmsChallenge.sendCode()` 与策略的三个方法。
+  **`watch()` 不返回 `AmagiResult`。** 返回类型为 `{ ok: true, credential } | { ok: false, error }`，
+  不含 `success`、`data`、`message` 或 `meta`。应读取 `outcome.credential.cookie`，而不是早期设计稿中的
+  `result.data.cookie`。`SmsChallenge.sendCode()` 与策略的三个方法同样使用 `{ ok }` 判别联合。
 </Callout>
 
 ### 实现与设计文档的其余差异
 
-设计文档比实现旧，以下几条会直接影响你写出来的代码：
+设计文档尚有以下内容与实现不符，使用时以实际行为为准：
 
 | 设计文档说 | 实际实现 |
 | ---------- | -------- |
@@ -159,18 +156,18 @@ const next = await session.next()
 | `biz_trace_id` / `verify_way` 由引擎维护 | 两个 ctx key 只有读取点、**没有写入点**；发码闭包自己另生成一个，于是发码与验码用的是两个不同的 `biz_trace_id` |
 | 平台码在 `state.raw` 里 | `LoginState` 各分支都没有 `raw` 字段，原始响应只在失败分支的 `error.raw` 里 |
 
-另外两条实现事实，文档里没写但影响很大：
+另外还需注意：
 
-- **抖音会话完全不走 v7 transport。** 策略每步新建 `DouyinPassportClient`，它走 `transport/legacy.ts` 的 v6 路径（`validateStatus: () => true`），且只挑走 `requestConfig` 的 `timeout` / `proxy` / `adapter` 三项，其余（`httpsAgent`、自定义 header 等）被丢弃。B站策略相反，规范地用 `ctx.send`。
-- **`resume(blob)` 的 cookie 取自实例，不是 blob。** 反序列化保留了 blob 里的 `cookie` / `token` / `qrcode`，但 `send` 用的是 `makeSessionCtx(platform, 实例cookie).send`。而且 `login.resume` 从未被运行时测试走过。
+- **抖音会话不使用 v7 transport。** 策略每步新建 `DouyinPassportClient`，通过 `transport/legacy.ts` 的 v6 路径发送请求，设置 `validateStatus: () => true`。它只保留 `requestConfig` 的 `timeout`、`proxy` 和 `adapter`，忽略 `httpsAgent`、自定义 header 等其他配置。B站策略使用 `ctx.send`。
+- **`resume(blob)` 使用实例 Cookie，而不是 blob 中的 Cookie。** 反序列化会保留 blob 的 `cookie`、`token` 和 `qrcode`，但发送请求使用 `makeSessionCtx(platform, 实例cookie).send`。`login.resume` 尚无运行时测试覆盖。
 
 ### 会话请求不带 Cookie 头
 
-会话用的 HttpClient 建 config 后同样 `headers.delete('cookie')`，但会话路径上**没有 `attachCookie` 的等价物**。所以 `ctx.cookie` 只用作 B站策略里 `mergeSetCookie` 的基底，不会真的作为请求头发出去。
+会话的 HttpClient 构造 config 后会执行 `headers.delete('cookie')`，而会话流程没有对应的 `attachCookie` 步骤。因此 `ctx.cookie` 仅作为 B站策略中 `mergeSetCookie` 的初始值，不会作为请求头发送。
 
 ### v6 的登录方法仍在
 
-抖音 4 个 passport 方法（发码 / 验码那套）作为 `@deprecated` 保留在**静态** `douyinFetcher` 上，bound 形态有意不含它们，也不在方法名映射表里。B站的 3 个登录方法是普通端点。新代码走 login 会话。
+抖音的 4 个 passport 方法用于发码和验码，以 `@deprecated` 标记保留在静态 `douyinFetcher` 上，不出现在 bound 形态或方法名映射表中。B站的 3 个登录方法仍是普通端点。新代码应使用登录会话。
 
 ## 下一步
 

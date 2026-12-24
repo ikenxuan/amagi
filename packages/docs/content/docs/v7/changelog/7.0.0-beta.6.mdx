@@ -4,7 +4,7 @@ description: 2026-09-29 发布的 v7 第六个 beta —— 开放 sign-steps 子
 icon: Tag
 ---
 
-这一版**没有破坏性变更**。主线是开放一个新的公开子入口 `@ikenxuan/amagi/sign-steps`，让 `client.<平台>.request` 这条裸请求路能自己拼签名；顺带修掉抖音裸请求丢 `msToken` 的 bug，并把 `client.<平台>.fetcher` 与 `amagi({})` 实例的类型打印大幅收敛。日常调用 fetcher 的代码无需改动。
+本版没有破坏性变更，新增 `@ikenxuan/amagi/sign-steps` 子入口，供 `client.<平台>.request` 自定义签名步骤；同时修复抖音自定义请求丢失 `msToken` 的问题，并缩短 `client.<平台>.fetcher` 与 `amagi({})` 的类型显示。日常 fetcher 调用无需修改。
 
 ## 安装
 
@@ -18,12 +18,6 @@ icon: Tag
 ```package-install
 @ikenxuan/amagi@beta
 ```
-
-<Callout type="tip" title="正在使用 AI 进行开发？">
-  对 Codex、Claude Code 这类 AI 编程助手说一句「帮我把 `@ikenxuan/amagi` 升级到最新版」，
-  它会自动比对你当前的版本与这一版的差异，并把必要的改动应用到代码里。
-  了解更多请参阅[Agent Skills](/docs/v7/ai)。
-</Callout>
 
 ## 新增：`@ikenxuan/amagi/sign-steps` 子入口（精细控制反爬参数，#198）
 
@@ -50,13 +44,13 @@ step 工厂按平台归入四个命名空间对象（`douyin` / `bilibili` / `ku
 
 ## 类型：fetcher 与 client 返回类型改名义接口（#199）
 
-`client.<平台>.fetcher` 与 `amagi({})` 实例的类型此前会把整个端点注册表内联展开——`client.douyin.fetcher` 悬停打印十万字符量级，IDE 补全、`.d.ts`、文档站的类型标注全被拖累。这一版把这些返回类型从泛型别名改成**名义接口**：容器处只打印类型名，钻进具体方法时签名依旧完整。
+此前 `client.<平台>.fetcher` 与 `amagi({})` 的类型会内联展开整个端点注册表，`client.douyin.fetcher` 的悬停内容约十万字符，影响 IDE 补全、`.d.ts` 和文档站类型标注。本版将返回类型从泛型别名改为名义接口：容器显示类型名，具体方法仍显示完整签名。
 
-**类型完全等价，只是显示收敛**——`amagi({})` 从 107,713 字符降到个位数、`client.douyin.fetcher` 从 107,364 降到两位数。库使用者无感，受益的是 IDE 悬停与类型提示的响应速度。
+类型保持等价。`amagi({})` 的显示内容从 107,713 字符降到个位数，`client.douyin.fetcher` 从 107,364 降到两位数，改善 IDE 悬停与类型提示的响应速度。
 
 ## 文档站：twoslash 逐页恢复
 
-[beta.5](/docs/v7/changelog/7.0.0-beta.5) 为避开 CI 构建 OOM 整套移除的 twoslash 类型标注，这一版起按页恢复，CI 的内存上限同步调高。这不进 npm 包，对库使用者零影响。
+[beta.5](/docs/v7/changelog/7.0.0-beta.5) 曾因 CI 构建 OOM 移除 twoslash 类型标注。本版开始逐页恢复，并提高 CI 内存上限。此调整不进入 npm 包，不影响 SDK 调用。
 
 ## 升级
 

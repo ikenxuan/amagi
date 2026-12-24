@@ -4,17 +4,15 @@ description: 让 AI 编码助手直接读取 amagi 文档与调用接口
 icon: Bot
 ---
 
-> 让 AI 编码助手读得懂 amagi 的 v7 文档，写出来的代码不用你回头改。
+让 AI 编码助手按 v7 文档使用 amagi，并在需要时查阅相关页面。
 
-amagi 为 Claude Code、Codex、Cline 等 AI 编码助手提供两条接入通路：一条是把文档喂给它，
-另一条是把「查文档」这件事交给它。两条可以同时用。
+amagi 提供两种文档接入方式：[LLMs.txt](/docs/v7/ai/llms-txt) 提供文档索引；Agent Skills 让助手按需读取页面。两种方式可以同时使用。
 
 <DocsCategory />
 
 ## Agent Skills
 
-技能包给助手一份「amagi v7 该怎么用」的知识，以及一个能随时取回最新文档的能力。
-装一次，之后正常提问就行 —— 助手会自己判断什么时候该去查、该查哪一页。
+Agent Skills 包含 amagi v7 的使用指南，并可按需读取站点上的最新文档。
 
 ### 安装
 
@@ -22,18 +20,18 @@ amagi 为 Claude Code、Codex、Cline 等 AI 编码助手提供两条接入通�
 npx skills add ikenxuan/amagi
 ```
 
-支持 Claude Code、Codex、OpenCode 等。
+支持 Claude Code、Codex、OpenCode 等工具。
 
 ### 使用方法
 
-装完即生效，助手会自动发现这两个技能。也可以直接点名触发：
+安装后，助手会自动发现这两个技能，也可以直接点名调用：
 
 ```
 /amagi
 /migration-to-v7
 ```
 
-几个典型的问法：
+问法示例：
 
 - 用 amagi 写一个抖音作品解析的脚本
 - `AmagiResult` 的失败分支怎么读？`error.kind` 有哪些值？
@@ -41,18 +39,18 @@ npx skills add ikenxuan/amagi
 - 帮我看看这段代码里的 amagi 用法对不对
 - 把 `/migration-to-v7` 用在这个项目上，从 v6 升到 v7
 
-问的时候不用提「文档」或「查资料」—— 助手会自己判断要不要去取原文。
+通常只需描述任务，助手会判断是否需要读取文档。
 
 ### 包含的内容
 
 | 技能 | 覆盖 |
 | ---- | ---- |
-| `amagi` | v7 的安装与建实例、按 `AmagiResult` 信封读返回值、四个平台的 SDK 方法、HTTP 端点参考、`startServer` 本地服务、实例级事件总线、各平台工具函数；给贡献者的分层架构、新增接口流程、提交与 PR 规范 |
-| `migration-to-v7` | v6 → v7 的完整迁移矩阵、四处必改、`/compat` 兼容层怎么用，以及事件系统与响应类型这两处最容易漏的变化 |
+| `amagi` | v7 安装与初始化、`AmagiResult` 返回值、四个平台的 SDK 方法与 HTTP 端点、本地 `startServer`、实例级事件总线、平台工具、项目架构、新增接口与贡献流程 |
+| `migration-to-v7` | v6 → v7 迁移矩阵、四项必改内容、`/compat` 用法，以及事件系统和响应类型的变化 |
 
 ### 结构
 
-```
+```text
 skills/
 ├── amagi/
 │   ├── SKILL.md          技能说明，助手读这个决定何时启用
@@ -63,10 +61,9 @@ skills/
 ```
 
 <Callout type="info">
-  技能里**不存放文档副本**，每次都现取站上的 Markdown 源文件。所以你不会遇到「技能里的说法
-  比文档站旧一个版本」这种事。
+  技能包不保存文档副本，而是读取站点上的 Markdown 源文件。文档更新后，技能读取的内容也会更新。
 </Callout>
 
 ### 相关文档
 
-- [Agent Skills 规范](https://agentskills.io) —— 技能包的格式定义
+- [Agent Skills 规范](https://agentskills.io)：技能包格式定义
