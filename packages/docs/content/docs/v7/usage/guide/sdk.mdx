@@ -214,7 +214,9 @@ if (result.success) {
 
 登录会话放在 `auth`。`qrcode()` 创建会话，`resume(blob)` 恢复会话。抖音使用 `client.douyin.web.auth`，其他平台使用 `client.<平台>.auth`。
 
-```ts twoslash
+会话支持三种消费方式：`watch()` 运行到终态并返回凭证，`for await` 逐个读取状态，`start()` 和 `next()` 由调用方手动推进。
+
+```ts twoslash tab="watch()"
 import amagi from '@ikenxuan/amagi'
 const client = amagi()
 // ---cut---
@@ -225,7 +227,33 @@ const outcome = await client.bilibili.auth.qrcode().watch({
 if (outcome.ok) console.log(outcome.credential.cookie)
 ```
 
-会话返回 `{ ok, credential } | { ok, error }`，与业务信封不同。也可通过异步迭代或 `start()` + `next()` 消费。登录成功的 Cookie 由调用方保存，并用于下一次创建客户端。状态机与平台差异见[翻页与会话](/docs/v7/dev/internals/session)。
+```ts twoslash tab="for await"
+import amagi from '@ikenxuan/amagi'
+const client = amagi()
+// ---cut---
+const session = client.bilibili.auth.qrcode()
+for await (const state of session) {
+  if (state.phase === 'success') console.log(state.credential.cookie)
+}
+```
+
+```ts twoslash tab="start() + next()"
+import amagi from '@ikenxuan/amagi'
+const client = amagi()
+// ---cut---
+const session = client.bilibili.auth.qrcode()
+const first = await session.start()
+if (first.ok) {
+  console.log(first.state.phase)
+  const next = await session.next()
+  if (next.ok) console.log(next.state.phase)
+  else console.error(next.error.code)
+} else {
+  console.error(first.error.code)
+}
+```
+
+`watch()` 返回 `{ ok, credential } | { ok, error }`，与业务信封不同。登录成功的 Cookie 由调用方保存，并用于下一次创建客户端。状态机与平台差异见[翻页与会话](/docs/v7/dev/internals/session)。
 
 `client.douyin.web.auth.status()` 检查配置的 Web Cookie；B站使用 `client.bilibili.auth.status({})`。这些检查不会自动切换客户端身份。
 

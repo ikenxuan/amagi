@@ -4,9 +4,23 @@ description: 让 AI 编码助手直接读取 amagi 文档与调用接口
 icon: Bot
 ---
 
+import { Bot, FileText, MonitorCog } from 'lucide-react'
+
 让 AI 编码助手按 v7 文档使用 amagi，并在需要时查阅相关页面。
 
-amagi 提供两种文档接入方式：[LLMs.txt](/docs/v7/ai/llms-txt) 提供文档索引；Agent Skills 让助手按需读取页面。两种方式可以同时使用。
+Agent Skills 让编码助手按需读取页面；LLMs.txt 提供文档索引或完整文档；WebMCP 可在支持的浏览器中注册搜索、读取和打开页面的工具。
+
+<Cards>
+  <Card icon={<Bot />} href="#agent-skills" title="Agent Skills">
+    为 Claude Code、Codex 等编码助手安装 amagi 使用与迁移指南。
+  </Card>
+  <Card icon={<FileText />} href="/docs/v7/ai/llms-txt" title="LLMs.txt">
+    将文档索引或完整内容提供给支持 URL 的 AI 工具。
+  </Card>
+  <Card icon={<MonitorCog />} href="#webmcp" title="WebMCP（实验性）">
+    让支持 WebMCP 的浏览器代理搜索、读取并打开文档页面。
+  </Card>
+</Cards>
 
 <DocsCategory />
 
@@ -14,6 +28,8 @@ amagi 提供两种文档接入方式：[LLMs.txt](/docs/v7/ai/llms-txt) 提供�
 
 Agent Skills 包含 amagi v7 的使用指南，并可按需读取站点上的最新文档。
 
+<Steps>
+  <Step>
 ### 安装
 
 ```bash
@@ -21,7 +37,9 @@ npx skills add ikenxuan/amagi
 ```
 
 支持 Claude Code、Codex、OpenCode 等工具。
+  </Step>
 
+  <Step>
 ### 使用方法
 
 安装后，助手会自动发现这两个技能，也可以直接点名调用：
@@ -40,6 +58,8 @@ npx skills add ikenxuan/amagi
 - 把 `/migration-to-v7` 用在这个项目上，从 v6 升到 v7
 
 通常只需描述任务，助手会判断是否需要读取文档。
+  </Step>
+</Steps>
 
 ### 包含的内容
 
@@ -50,19 +70,32 @@ npx skills add ikenxuan/amagi
 
 ### 结构
 
-```text
-skills/
-├── amagi/
-│   ├── SKILL.md          技能说明，助手读这个决定何时启用
-│   └── scripts/          取文档的脚本（零依赖，Node 18+）
-└── migration-to-v7/
-    ├── SKILL.md
-    └── scripts/
-```
+<Files>
+  <Folder name="skills" defaultOpen>
+    <Folder name="amagi" defaultOpen>
+      <File name="SKILL.md" />
+      <Folder name="scripts">
+        <File name="fetch_docs.mjs" />
+      </Folder>
+    </Folder>
+    <Folder name="migration-to-v7">
+      <File name="SKILL.md" />
+      <Folder name="scripts">
+        <File name="fetch_docs.mjs" />
+      </Folder>
+    </Folder>
+  </Folder>
+</Files>
 
 <Callout type="info">
   技能包不保存文档副本，而是读取站点上的 Markdown 源文件。文档更新后，技能读取的内容也会更新。
 </Callout>
+
+## WebMCP [#webmcp]
+
+本站在浏览器支持 WebMCP 时注册四个工具：`search_docs`、`list_docs`、`read_doc` 和 `open_doc`。代理可以搜索文档、读取 Markdown，或在当前浏览器打开页面。
+
+WebMCP 仍处于实验阶段。使用支持该 API 的 Chrome 时，先在 `chrome://flags/#enable-webmcp-testing` 启用测试开关并重启浏览器；还需要使用能连接浏览器 WebMCP 工具的代理。未启用或浏览器不支持时，普通文档浏览不受影响。
 
 ### 相关文档
 

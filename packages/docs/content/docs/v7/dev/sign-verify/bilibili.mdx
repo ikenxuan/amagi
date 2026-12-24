@@ -10,12 +10,31 @@ B站的 `w_rid` 使用混淆密钥计算 MD5，av 与 bv 互转使用 BigInt 位
 
 ## `wbi`（`w_rid` + `wts`）
 
-算法步骤如下：
+<Steps>
+  <Step>
+### 从 `/nav` 取得 keys
 
-1. 从 `/nav` 回包的 `wbi_img.img_url` / `sub_url` 取两个 key（URL 末尾的文件名，去扩展名）；
-2. 按 64 位混淆表 `mixinKeyEncTab` 把 `img_key + sub_key` 重排、截前 32 位，得到 mixin key；
-3. 参数按 key 排序、value 滤掉 `!'()*`、`wts` 一起参与排序，拼成规范化 query；
-4. `w_rid = md5(规范化 query + mixin key)`。
+从回包的 `wbi_img.img_url` / `sub_url` 中提取 URL 文件名（不含扩展名），分别作为 `img_key` 和 `sub_key`。
+  </Step>
+
+  <Step>
+### 生成 mixin key
+
+拼接 `img_key + sub_key`，按 64 位混淆表 `mixinKeyEncTab` 重排，并截取前 32 位。
+  </Step>
+
+  <Step>
+### 规范化 query
+
+参数按 key 排序，过滤 value 中的 `!'()*`，再编码并拼成 query；`wts` 也参与排序。
+  </Step>
+
+  <Step>
+### 计算 `w_rid`
+
+对规范化 query 与 mixin key 拼接后的字符串计算 MD5。
+  </Step>
+</Steps>
 
 验证时需要同一组 keys 和同一个 `wts`。另需注意：
 

@@ -8,12 +8,16 @@ icon: House
 
 ## 给 AI 代理的取用方式
 
-可以通过以下两种方式读取本分区：
+按需选择一种方式：
 
-| 通路 | 适合 | 怎么用 |
-| ---- | ---- | ---- |
-| **技能包** | 长期、反复读 | `npx skills add ikenxuan/amagi`，装完用 `fetch_docs.mjs` 按主题取，见 [AI 代理](/docs/v7/ai) |
-| **纯 HTTP** | 不想装东西 | 任意页面地址后加 `.mdx` 即得该页 Markdown 源文件；全站清单在 [`/llms.txt`](/llms.txt)，全文合并在 [`/llms-full.txt`](/llms-full.txt) |
+<Tabs items={['技能包', '纯 HTTP']}>
+  <Tab value="技能包">
+    适合长期使用。运行 `npx skills add ikenxuan/amagi` 安装，再用 `fetch_docs.mjs` 按主题读取；详见 [AI 代理](/docs/v7/ai)。
+  </Tab>
+  <Tab value="纯 HTTP">
+    无需安装。任意文档 URL 后加 `.md` 可读取该页 Markdown；全站清单见 [`/llms.txt`](/llms.txt)，合并文档见 [`/llms-full.txt`](/llms-full.txt)。
+  </Tab>
+</Tabs>
 
 ## 阅读顺序
 

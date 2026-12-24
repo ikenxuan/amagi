@@ -70,9 +70,9 @@ const bv = tools.bilibili.avToBv(170001)
 
 默认导入后，`amagi(options)` 返回 v7 门面；`createAmagiClient` 保留旧配置与 `.fetcher` 调用，并返回 v7 信封。导出名和 client 顶层的 8 个键不变，但 `events`、`on`、`once` 从全局单例改为实例总线，负载中的平铺字段移入 `meta`。
 
-TypeScript 会报告编译错误（B 档）；JavaScript 会读到 `undefined`（A 档）：
+TypeScript 会报告编译错误（B 档）；JavaScript 会读到 `undefined`（A 档）。v7 将这三个字段放入 `meta`，并新增 `requestId` 和 `clientId`，用于关联多实例并发中的事件；v6 负载没有这些关联 ID。
 
-```ts twoslash
+```ts twoslash tab="v6 写法"
 // @errors: 2339
 import amagi from '@ikenxuan/amagi'
 
@@ -83,9 +83,7 @@ client.on('api:success', (d) => {
 })
 ```
 
-v7 将这三个字段放入 `meta`，并新增 `requestId` 和 `clientId`，用于关联多实例并发中的事件；v6 负载没有这些关联 ID：
-
-```ts twoslash
+```ts twoslash tab="v7 写法"
 import amagi from '@ikenxuan/amagi'
 
 const client = amagi({ douyin: { web: { cookie: '' },  } })
@@ -115,13 +113,9 @@ client.xiaohongshu.auth.qrcode()
 <include>../../../partials/migration-v7-source.md#保留但形状变化默认导出的-client-换成-v7-门面b-档</include>
 
 ### 二、信封读法：顶层 `code` 与 `error.amagiError` 都没了
+`AmagiResult<T>` 是判别联合，`success` 是**唯一**判别键。v6 的顶层 `code` 与 `error.amagiError.errorDescription` 在 v7 均不存在；HTTP 状态在 `error.http.status`，平台业务码在 `error.platform.code`，amagi 错误码在 `error.code`。
 
-`AmagiResult<T>` 是判别联合，`success` 是**唯一**判别键。v6 那套
-「顶层 `code` + `error.amagiError.errorDescription`」两个键在 v7 都不存在 ——
-HTTP 状态在 `error.http.status`，平台业务码在 `error.platform.code`，
-amagi 自己的错误码在 `error.code`：
-
-```ts twoslash
+```ts twoslash tab="v6 写法"
 // @errors: 2339
 import amagi from '@ikenxuan/amagi'
 
@@ -133,9 +127,7 @@ if (!r.success) {
 }
 ```
 
-v7 的读法：
-
-```ts twoslash
+```ts twoslash tab="v7 写法"
 import amagi from '@ikenxuan/amagi'
 
 const client = amagi({ douyin: { web: { cookie: '' },  } })
@@ -176,7 +168,7 @@ r.data.aweme_detail
 
 v6 通过 `typeMode: 'strict' | 'loose'` 选择具体类型或 `any`。v7 始终使用端点声明中的响应类型，继续传入该参数会触发对象字面量的多余属性检查：
 
-```ts twoslash
+```ts twoslash tab="v6 写法"
 // @errors: 2353
 import amagi from '@ikenxuan/amagi'
 
@@ -188,9 +180,7 @@ const r = await client.douyin.web.videoWork({
 })
 ```
 
-删除参数即可：
-
-```ts twoslash
+```ts twoslash tab="v7 写法"
 import amagi from '@ikenxuan/amagi'
 
 const client = amagi({ douyin: { web: { cookie: '' },  } })
@@ -209,9 +199,9 @@ if (r.success) {
 
 ### 四、`/compat`：一行切回 v6 语义
 
-暂时无法迁移信封处理时，可改从 `@ikenxuan/amagi/compat` 导入。该入口返回带顶层 `code` 的 v6 信封，并恢复参数校验失败时抛出异常的行为。下面的旧信封读法在默认入口下会报两个 `2339`：
+暂时无法迁移信封处理时，可改从 `@ikenxuan/amagi/compat` 导入。该入口返回带顶层 `code` 的 v6 信封，并恢复参数校验失败时抛出异常的行为。默认入口下的旧信封读法会报两个 `2339`；切到 `/compat` 后，旧门面调用和错误处理可以保留：
 
-```ts twoslash
+```ts twoslash tab="默认入口"
 // @errors: 2339
 import amagi from '@ikenxuan/amagi'
 // ---cut---
@@ -226,9 +216,7 @@ try {
 }
 ```
 
-改用 compat 入口及旧门面调用后，信封读取和异常处理代码可以保留：
-
-```ts twoslash
+```ts twoslash tab="兼容入口"
 import amagi from '@ikenxuan/amagi/compat'
 // ---cut---
 const client = amagi({ cookies: { douyin: '' } })

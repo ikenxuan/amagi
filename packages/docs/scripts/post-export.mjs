@@ -5,7 +5,7 @@ import { dirname, join, relative, sep } from 'node:path'
 import { BASE_PATH } from '../site.config.mjs'
 
 // 静态导出之后要补的四件事 —— 都是「Next 在服务端能做、静态托管做不了」的活：
-// `.nojekyll`、旧链接跳转页、`/docs/**.mdx` 原文、以及已经撤掉的 TypeDoc 站留下的
+// `.nojekyll`、旧链接跳转页、`/docs/**.md` Markdown、兼容用的 `.mdx` 原文，以及已经撤掉的 TypeDoc 站留下的
 // `/types/` 兜底。跑在 `next build`（`output: 'export'`）之后，产物在 `packages/docs/out/`。
 
 const OUT = 'out'
@@ -103,7 +103,7 @@ for (const section of SECTIONS) {
 console.log(`✅ 旧链接跳转页 ${written.length} 个`)
 
 /**
- * 3. 把源 MDX 复制成 `/docs/**.mdx`。
+ * 3. 把源 MDX 复制成 `/docs/**.md`，并保留旧的 `.mdx` 地址。
  *
  * 从前这是两件事：`next.config.mjs` 里一条 `rewrites()`（`/docs/:path*.mdx` →
  * `/llms.mdx/docs/:path*`）加一个路由处理器。**静态导出下两者都留不住**：
@@ -116,8 +116,7 @@ console.log(`✅ 旧链接跳转页 ${written.length} 个`)
  * 换成从**源文件**复制：那个路由做的事就是 `getText('raw')` —— 把 `content/docs`
  * 下的原文读出来。所以这里等价，而且少一个路由、少一份产物。
  *
- * 对外的地址与从前一致（`/docs/v7/usage.mdx`），「复制 Markdown」按钮、
- * llms.txt 里的示例、AI 代理直接取 `.mdx` 都指着它。
+ * `.md` 是 Fumadocs 当前的逐页 Markdown 后缀；`.mdx` 保留给已安装的技能脚本和旧链接。
  */
 const CONTENT_DIR = join('content', 'docs')
 const MDX_OUT = join(OUT, 'docs')
@@ -140,8 +139,10 @@ const copyMdx = async (dir) => {
 
     const rel = relative(CONTENT_DIR, full).split(sep).join('/')
     const target = join(MDX_OUT, rel)
+    const markdownTarget = target.slice(0, -'.mdx'.length) + '.md'
     await mkdir(dirname(target), { recursive: true })
     await cp(full, target)
+    await cp(full, markdownTarget)
     mdxCount++
   }
 }
@@ -152,7 +153,7 @@ if (mdxCount === 0) {
   process.exit(1)
 }
 
-console.log(`✅ /docs/**.mdx 复制 ${mdxCount} 份`)
+console.log(`✅ /docs/**.md 与兼容 .mdx 各复制 ${mdxCount} 份`)
 
 /**
  * 4. 旧的 `/types/` 兜底。

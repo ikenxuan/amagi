@@ -149,7 +149,9 @@ client.events.on('log:mark', (d) => console.log(`[MARK] ${d.message}`))
 
 `EventBus` 只导出类型，不导出构造器。调用方从 `client.events` 获取总线，再传给日志适配函数：
 
-```ts twoslash
+按项目使用的日志库选择一个示例：
+
+```ts twoslash tab="Pino"
 import amagi, { type EventBus } from '@ikenxuan/amagi'
 import pino from 'pino'
 
@@ -164,9 +166,7 @@ const attachPino = (bus: EventBus): void => {
 attachPino(amagi({}).events)
 ```
 
-winston 同理：
-
-```ts twoslash
+```ts twoslash tab="Winston"
 import amagi from '@ikenxuan/amagi'
 import winston from 'winston'
 

@@ -30,16 +30,20 @@ client.xiaohongshu.request
 
 是否抛出异常由信封决定，不受 axios 的 `validateStatus` 影响。`AxiosError.code` 使用 amagi 错误码（如 `RISK_CONTROL`），而非 axios 的 errno。
 
-```ts twoslash
+```ts twoslash tab="信封轨"
 import amagi from '@ikenxuan/amagi'
 const client = amagi({ bilibili: { cookie: '' } })
 const url = 'https://api.bilibili.com/x/web-interface/view?bvid=BV1xx411c7mD'
 
-// 信封轨：失败也是返回值
 const r = await client.bilibili.request.get(url)
 if (!r.success) console.error(r.error.kind, r.error.message)
+```
 
-// axios 轨：失败是异常，失败信封在 err.response.data 上
+```ts twoslash tab="Axios 轨"
+import amagi from '@ikenxuan/amagi'
+const client = amagi({ bilibili: { cookie: '' } })
+const url = 'https://api.bilibili.com/x/web-interface/view?bvid=BV1xx411c7mD'
+
 try {
   const res = await client.bilibili.request.axios.get(url)
   console.log(res.status)

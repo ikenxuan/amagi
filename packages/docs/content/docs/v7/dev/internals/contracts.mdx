@@ -45,25 +45,45 @@ icon: ShieldCheck
 
 ### 四种读法
 
-```ts twoslash
-import amagi, { isSuccess, unwrap } from '@ikenxuan/amagi'
+可用条件分支、类型守卫、`unwrap` 或直接读取可选字段：
+
+```ts twoslash tab="条件收窄"
+import amagi from '@ikenxuan/amagi'
 const client = amagi({ bilibili: { cookie: '' } })
 const r = await client.bilibili.videoInfo({ bvid: 'BV1xx411c7mD' })
 
-// ① 收窄
+// ---cut---
 if (r.success) {
   r.data
 } else {
   r.error.kind
 }
+```
 
-// ② 类型守卫（适合 filter）
+```ts twoslash tab="类型守卫"
+import amagi, { isSuccess } from '@ikenxuan/amagi'
+const client = amagi({ bilibili: { cookie: '' } })
+const r = await client.bilibili.videoInfo({ bvid: 'BV1xx411c7mD' })
+
+// ---cut---
 const many = [r].filter(isSuccess).map((x) => x.data)
+```
 
-// ③ unwrap：失败时抛 AmagiThrownError
+```ts twoslash tab="unwrap"
+import amagi, { unwrap } from '@ikenxuan/amagi'
+const client = amagi({ bilibili: { cookie: '' } })
+const r = await client.bilibili.videoInfo({ bvid: 'BV1xx411c7mD' })
+
+// ---cut---
 const data = unwrap(r)
+```
 
-// ④ 不收窄直接读（类型是 T | undefined）
+```ts twoslash tab="直接读取"
+import amagi from '@ikenxuan/amagi'
+const client = amagi({ bilibili: { cookie: '' } })
+const r = await client.bilibili.videoInfo({ bvid: 'BV1xx411c7mD' })
+
+// ---cut---
 const maybe = r.data
 ```
 

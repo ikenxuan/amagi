@@ -45,9 +45,9 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       {!generated && (
         <div className="flex flex-row gap-2 items-center border-b pb-6">
-          <MarkdownCopyButton markdownUrl={withBase(`${page.url}.mdx`)} />
+          <MarkdownCopyButton markdownUrl={withBase(`${page.url}.md`)} />
           <ViewOptionsPopover
-            markdownUrl={withBase(`${page.url}.mdx`)}
+            markdownUrl={withBase(`${page.url}.md`)}
             githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/packages/docs/content/docs/${page.path}`}
           />
         </div>
