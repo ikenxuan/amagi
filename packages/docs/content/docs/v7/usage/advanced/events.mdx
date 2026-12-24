@@ -4,7 +4,7 @@ description: 订阅实例级事件，关联请求日志，并迁移 v6 全局总
 icon: Radio
 ---
 
-amagi 将请求日志、调用结果、底层 HTTP 请求和扫码登录状态通过事件暴露，不依赖特定日志库。调用方可自行决定如何记录和处理这些事件。
+amagi 通过事件暴露请求日志、调用结果、底层 HTTP 请求和扫码登录状态，不依赖特定日志库。如何记录和处理这些事件由调用方决定。
 
 ## 先分清两条总线
 
@@ -89,7 +89,9 @@ for (const name of AMAGI_BUS_EVENT_NAMES) {
 
 ### 声明了但不发的两个
 
-`log:info` 和 `log:debug` 保留在类型中，监听代码可以编译，但 v7 核心链路没有对应的 emit 点。v7 不发 info 级日志；原有 debug 日志由 `partial: 'tolerate'` 和 `meta.trace` 表达。已弃用的 passport 路径仍会向全局单例发 `log:debug`。保留这两个名称是为了与五个 `log:*` 级别保持一致。
+`log:info` 和 `log:debug` 保留在类型中，监听代码可以编译，但 v7 核心链路没有对应的 emit 点。v7 不发 info 级日志；原有 debug 日志由 `partial: 'tolerate'` 和 `meta.trace` 表达。
+
+已弃用的 passport 路径仍会向全局单例发 `log:debug`。保留这两个名称是为了与五个 `log:*` 级别保持一致。
 
 ## `meta`：事件之间怎么关联
 
@@ -112,17 +114,25 @@ client.events.on('api:success', (d) => {
 })
 ```
 
-`trace.reason` 表示请求原因：`initial`（首次）、`retry`（重试）、`challenge`（解出反爬挑战后立即重放，不退避）、`page`（翻页）、`segment`（分段并发）或 `prepare`（前置请求，如换 guest cookie、获取 wbi key）。
+`trace.reason` 表示请求原因：
+
+| 值 | 含义 |
+| --- | --- |
+| `initial` | 首次 |
+| `retry` | 重试 |
+| `challenge` | 解出反爬挑战后立即重放，不退避 |
+| `page` | 翻页 |
+| `segment` | 分段并发 |
+| `prepare` | 前置请求，如换 guest cookie、获取 wbi key |
 
 `meta` 的完整字段表见[响应类型](/docs/v7/usage/guide/type-mode#amagimeta)；`http:*` 负载里那一条请求明细是：
 
 <auto-type-table path="../../../../../../core/src/contracts/meta.ts" name="RequestTrace" />
 
 <Callout type="info">
-  `http:request` / `http:response` 的负载**恒带 `trace`**，不受 `debug` 开关影响 ——
-  想逐条观测请求就监听这两个事件。`createClient({ debug: true })` 只影响
-  **信封**上的 `meta.trace` 快照与失败信封的 `error.raw`。`meta.attempts` 与开关无关，
-  一直是准的。
+  `http:request` / `http:response` 的负载**始终带 `trace`**，不受 `debug` 开关影响；要逐条观测请求，监听这两个事件即可。
+
+  `createClient({ debug: true })` 只影响**信封**上的 `meta.trace` 快照与失败信封的 `error.raw`。`meta.attempts` 与开关无关，始终准确。
 </Callout>
 
 ## 日志落地
@@ -147,9 +157,7 @@ client.events.on('log:mark', (d) => console.log(`[MARK] ${d.message}`))
 
 ### 接给日志库
 
-`EventBus` 只导出类型，不导出构造器。调用方从 `client.events` 获取总线，再传给日志适配函数：
-
-按项目使用的日志库选择一个示例：
+`EventBus` 只导出类型，不导出构造器；请从 `client.events` 获取总线，再传给日志适配函数。下面按项目使用的日志库选择示例：
 
 ```ts twoslash tab="Pino"
 import amagi, { type EventBus } from '@ikenxuan/amagi'
@@ -210,7 +218,9 @@ v6 的 `errorCode` 在 v7 里拆成两个字段：`code` 是归因错误码（`R
 
 ## 登录会话事件
 
-四个平台的扫码登录会话都会向实例总线发送状态事件。抖音使用 `client.douyin.web.auth`，其他平台使用 `client.<平台>.auth`。每个会话有独立的 `requestId`，`meta.endpoint` 形如 `bilibili.login`：
+四个平台的扫码登录会话都会向实例总线发送状态事件。抖音使用 `client.douyin.web.auth`，其他平台使用 `client.<平台>.auth`。
+
+每个会话有独立的 `requestId`，`meta.endpoint` 形如 `bilibili.login`：
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -223,7 +233,9 @@ client.events.on('session:success', (d) => console.log(d.credential.cookie))
 client.events.on('session:error', (d) => console.error(d.error.code, d.error.message))
 ```
 
-事件只用于**旁路观测**，不能用来推进会话。获取凭证请使用 `watch()` 回调、`for await` 或手动调用 `next()`，详见[项目架构](/docs/v7/dev/architecture)的「会话（登录）」一节。
+事件只用于**旁路观测**，不能用来推进会话。获取凭证请使用 `watch()` 回调、`for await` 或手动调用 `next()`。
+
+具体流程见[项目架构](/docs/v7/dev/architecture)的「会话（登录）」一节。
 
 ## 移除监听器
 
@@ -273,7 +285,7 @@ setInterval(() => {
 
 ## v6 全局单例 `amagiEvents`
 
-`amagiEvents` 保留了 v6 的 12 个事件名、`*EventData` 负载、`timestamp: Date` 和 12 个 `emit*` 函数。只有未迁移的 v6 监听代码，或仍需调用 `emitLog*` 时才需要它。
+`amagiEvents` 保留了 v6 的 12 个事件名、`*EventData` 负载、`timestamp: Date` 和 12 个 `emit*` 函数。仅在未迁移的 v6 监听代码或仍需调用 `emitLog*` 时使用。
 
 ```ts twoslash
 import amagi, { amagiEvents } from '@ikenxuan/amagi'
@@ -288,10 +300,9 @@ amagi.on('log:warn', (data) => console.warn(data.message, data.timestamp))
 ```
 
 <Callout type="warn">
-  别把这条总线上的读法照搬到 `client.events` 上（也别反过来）：两边事件名一样，
-  但 v6 负载是顶层平铺的 `platform` / `methodType` / `duration` / `timestamp`，
-  实例总线是 `meta` + `error` / `data` / `trace`。TS 会当场报错，JS 只会读到
-  `undefined`。
+  别把这条总线上的读法照搬到 `client.events` 上，也别反过来：两边事件名一样，但 v6 负载是顶层平铺的 `platform` / `methodType` / `duration` / `timestamp`，实例总线是 `meta` + `error` / `data` / `trace`。
+
+  TS 会当场报错，JS 只会读到 `undefined`。
 </Callout>
 
 ## 从 v6 迁移：读法对照
@@ -312,6 +323,8 @@ amagi.on('log:warn', (data) => console.warn(data.message, data.timestamp))
 | `d.response`（`api:success`） | `d.data` |
 | `d.timestamp` | **没有对应键** —— 归因改用 `meta.requestId`（一次逻辑调用一个），要时间自己取时钟 |
 
-迁移时只需调整实例总线监听器；`amagiEvents` 的负载保持 v6 形状，不需要改。`d.timestamp` 在实例总线上没有对应字段，需删除该读取或改用调用方自己的时钟。完整对照见[迁移指南](/docs/v7/usage/migration-v7#负载形状监听器搬家要改读法)。
+迁移时只需调整实例总线监听器；`amagiEvents` 的负载保持 v6 形状，不需要改。
 
-完整的形状对照与破坏性分级（TS 用户是 B 档、JS 用户是 A 档）见[迁移指南](/docs/v7/usage/migration-v7)。
+`d.timestamp` 在实例总线上没有对应字段，需删除该读取或改用调用方自己的时钟。完整对照见[迁移指南](/docs/v7/usage/migration-v7#负载形状监听器搬家要改读法)。
+
+完整的形状对照与破坏性分级见[迁移指南](/docs/v7/usage/migration-v7)：TS 用户是 B 档，JS 用户是 A 档。

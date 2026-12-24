@@ -7,8 +7,8 @@ icon: House
 本页介绍开发环境、仓库结构和提交前的检查流程。子系统实现见[内部机制](/docs/v7/dev/internals)。
 
 <Callout type="idea" title="建议把改动交给 Claude Code 或 Codex">
-  运行 `npx skills add ikenxuan/amagi` 安装技能包后，Claude Code、Codex 等工具可以查询端点声明、检查命令和提交规范。
-  你可以让它们新增接口、补充响应样本或重新生成类型；完成后仍应自行运行[提交前检查](#开发闭环)。
+  运行 `npx skills add ikenxuan/amagi` 后，Claude Code、Codex 等工具可以查询端点声明、检查命令和提交规范。
+  你也可以让它们新增接口、补充响应样本或重新生成类型。完成后仍应自行运行[提交前检查](#开发闭环)。
 </Callout>
 
 ## 环境
@@ -24,11 +24,13 @@ cd amagi
 pnpm install
 ```
 
-安装时，`@ikenxuan/amagi-response-types` 会通过 `prepare` 构建类型。core 在 `packages/core/tsconfig.json` 的 `paths` 中指向该包的 `dist/index.d.ts`；如果没有构建，core 的类型检查会报「模块没有导出成员」，而不会直接提示缺少构建产物。
+安装时，`@ikenxuan/amagi-response-types` 会通过 `prepare` 构建类型。core 在 `packages/core/tsconfig.json` 的 `paths` 中指向该包的 `dist/index.d.ts`。
+
+如果该包尚未构建，core 的类型检查会报「模块没有导出成员」，而不会直接提示缺少构建产物。
 
 ## 仓库地图
 
-pnpm workspace，六个包：
+仓库由 pnpm workspace 管理，共六个包：
 
 ```files
 amagi
@@ -65,12 +67,12 @@ flowchart LR
 
 ## 开发闭环
 
-完成改动后，先运行对应检查，再提交。类型检查不能覆盖所有问题，例如编译通过时，生成产物仍可能缺失；因此还需要测试、产物一致性和依赖检查。
+完成改动后，先运行对应检查，再提交。类型检查不能覆盖所有问题：编译通过时，生成产物仍可能缺失。测试、产物一致性和依赖检查也不能省略。
 
 | 你改了什么 | 至少跑 | 为什么 |
 | ---------- | ------ | ------ |
 | `packages/core/src/` 任意源码 | `pnpm typecheck` `pnpm lint` `pnpm test` `pnpm deps:check` | 依赖方向由 dpdm 钉死（必须 0 环），调用行为由 vitest 钉死 |
-| 端点声明（新增 / 改 `route` / 改 `doc`） | 上一行 + `pnpm openapi` 并提交产物 | `openapi.json` 是四个注册表的派生物，CI 与它逐字节比对 |
+| 端点声明（新增 / 改 `route` / 改 `doc`） | 上一行的检查，再加 `pnpm openapi`，并提交产物 | `openapi.json` 与响应 schema 都由四个注册表派生；CI 逐字节比对 `response-schemas.generated.ts`，OpenAPI 快照需在文档构建和同步前重新生成 |
 | 录了新响应样本 | `pnpm gen:types` → `pnpm test:types` → 提交生成树 | core 构建、类型检查和类型测试会自动重建 `response-types/dist/`，确保读取当前生成的类型。 |
 | 测试或类型测试（`*.test-d.ts`） | `pnpm test` / `pnpm test:types` | `tsconfig` 的 `exclude` 不检查 `*.test.ts`，测试文件里的类型错只有 `test:types` 抓得到 |
 | 文档站（`packages/docs/`） | `pnpm --filter=docs run typecheck` | 它串了 `<include>` 区段与侧边栏两道静态门，都在整站构建之前 |
@@ -83,7 +85,9 @@ pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm test:types
   && pnpm openapi:check && pnpm deps:check && pnpm types:check
 ```
 
-不要漏掉 `format:check`。格式检查于 2026-09 加入门禁，使用 oxfmt，而不是 oxlint。`lint` 检查代码，`format:check` 只检查格式，`fix` 才会修改文件。
+不要漏掉 `format:check`。格式检查于 2026-09 加入门禁，使用 oxfmt，而不是 oxlint。
+
+`lint` 检查代码，`format:check` 只检查格式，`fix` 才会修改文件。
 
 ### 几条「红了，但不是你改坏了」
 
@@ -103,9 +107,11 @@ pnpm console     # 一条命令起 Node 侧 + 浏览器侧；任一侧退出会�
 
 在左栏搜索端点，填写参数并发送请求，再对照请求、响应和类型三栏检查结果。确认后保留或丢弃样本，生成类型。参数表单由端点声明的 zod schema 派生。
 
-Cookie 在右上角抽屉中配置，保存后写入 `packages/web/.env` 并立即生效；页面不会显示 Cookie 值。`pnpm console` 会将 `--host`、`--port` 和 `--token` 原样传给 server。
+Cookie 在右上角抽屉中配置。保存后会写入 `packages/web/.env` 并立即生效，页面不会显示 Cookie 值。`pnpm console` 会将 `--host`、`--port` 和 `--token` 原样传给 server。
 
-也可以在两个终端分别运行 `pnpm console:server`（Node 侧）和 `pnpm console:web`（浏览器侧，Vite 将 `/api/*` 代理到 Node 侧）。只启动浏览器端时，页面可以打开，但请求会失败。排查方法见[贡献指南的「corpus 工作流」](/docs/v7/dev/contributing#corpus-工作流)。
+也可以在两个终端分别运行 `pnpm console:server`（Node 侧）和 `pnpm console:web`（浏览器侧，Vite 将 `/api/*` 代理到 Node 侧）。
+
+只启动浏览器端时，页面可以打开，但请求会失败。排查方法见[贡献指南的「corpus 工作流」](/docs/v7/dev/contributing#corpus-工作流)。
 
 ## 常用命令
 
@@ -126,7 +132,9 @@ Cookie 在右上角抽屉中配置，保存后写入 `packages/web/.env` 并立�
 | `pnpm deps:check` | dpdm 循环依赖检查，必须 0 环 |
 | `pnpm build:docs` | 文档站整站构建（含死链检查） |
 
-`build:docs` 构建整站，CI 使用 4 vCPU / 16 GiB 的 runner，`next.config.mjs` 将 `cpus` 限制为 2。本机构建资源不足时，可交给 CI；但应先运行 `pnpm --filter=docs run typecheck`，检查 TypeScript、`<include>` 引用和侧边栏。该命令不需要 Next bundler。
+`build:docs` 构建整站。CI 使用 4 vCPU / 16 GiB 的 runner，`next.config.mjs` 将 `cpus` 限制为 2。
+
+本机资源不足时，可以把整站构建交给 CI，但应先运行 `pnpm --filter=docs run typecheck`，检查 TypeScript、`<include>` 引用和侧边栏。该命令不需要 Next bundler。
 
 ## 我要做 X，该读哪一页
 

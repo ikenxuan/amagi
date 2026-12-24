@@ -6,7 +6,11 @@ icon: Tag
 
 本版新增三项能力：抖音的纯工作量证明挑战可在管线内自动解算并重放，滑块挑战则交由用户处理；扫码登录覆盖**四个平台**；B站支持官方协议的 Cookie 续期。此外新增 15 个端点（抖音 3、快手 6、小红书 6），端点总数达到 80。
 
-主要工作来自 [@OduckO](https://github.com/OduckO)（yaya）的 [PR #203](https://github.com/ikenxuan/amagi/pull/203)（squash 合并为 [`37fe6582`](https://github.com/ikenxuan/amagi/commit/37fe658268432222190e4259c2ed42b24520850b)）：风控挑战自动处理、快手 / 小红书扫码登录、B站 Cookie 续期与 14 个新端点都在其中；抖音分享短链端点来自 [`094238d5`](https://github.com/ikenxuan/amagi/commit/094238d5d5f8c20abba5c3e5c7d03741190e2ab1)。
+主要改动来自 [@OduckO](https://github.com/OduckO)（yaya）的
+[PR #203](https://github.com/ikenxuan/amagi/pull/203)（squash 合并为
+[`37fe6582`](https://github.com/ikenxuan/amagi/commit/37fe658268432222190e4259c2ed42b24520850b)）。
+该 PR 包含风控挑战自动处理、快手与小红书扫码登录、B站 Cookie 续期和 14 个新端点。
+抖音分享短链端点来自 [`094238d5`](https://github.com/ikenxuan/amagi/commit/094238d5d5f8c20abba5c3e5c7d03741190e2ab1)。
 
 ## 安装
 
@@ -25,10 +29,14 @@ icon: Tag
 
 管线按是否需要人机验证处理两类挑战：
 
-- **纯工作量证明挑战自动解算并重放。** 抖音 WAF（`_wafchallengeid` 的 sha256 碰撞）与 VMP 挑战由管线内的解算钩子生成 cookie，runtime 随即用新 cookie 重放请求，不经过退避等待。trace 中此类重放的 `reason` 为 `challenge`，与业务重试的 `retry` 分开计数。
+- **纯工作量证明挑战自动解算并重放。** 管线内的解算钩子处理抖音 WAF
+  （`_wafchallengeid` 的 sha256 碰撞）与 VMP 挑战，生成 cookie 后由 runtime 立即重放请求，不经过退避等待。
+  trace 中此类重放的 `reason` 为 `challenge`，与业务重试的 `retry` 分开计数。
 - **滑块挑战交由用户处理。** 这类响应归为 `CAPTCHA_REQUIRED`，不再重试；此前会退避重发 3 次，每次重新签名。失败信封的 `error.challenge` 提供可直接打开的验证页地址；抖音还会返回 `jsSdkUrl` / `verifyData`，供自建验证页使用。
 
-`error.challenge` 不受 `debug` 选项影响；client、HTTP 路由和静态 fetcher 三个入口都会返回它。可用 `renderVerifyPage(challenge, { platform })` 生成自包含 HTML 验证页。处理流程是将地址交给用户，等待验证完成，再用同一份 cookie 重发原请求。amagi 不识别滑块、不模拟操作轨迹，也不自动通过验证。
+`error.challenge` 不受 `debug` 选项影响，client、HTTP 路由和静态 fetcher 三个入口都会返回该字段。
+`renderVerifyPage(challenge, { platform })` 可生成自包含 HTML 验证页。调用方将验证地址交给用户，
+待验证完成后，再用同一份 cookie 重发原请求。amagi 不识别滑块、不模拟操作轨迹，也不会自动通过验证。
 
 配套的两处实现变化：
 
@@ -39,7 +47,9 @@ icon: Tag
 
 ## 新增：扫码登录补齐四个平台
 
-此前只有抖音和 B站提供 `client.<平台>.login`；本版新增**快手**和**小红书**。四个平台均提供 `qrcode()`（新建）和 `resume(blob)`（恢复 `serialize()` 的结果），并支持三种消费方式：`watch()` 回调、`for await`，以及 `start()` + `next()` 手动单步。
+此前只有抖音和 B站提供 `client.<平台>.login`；本版补上**快手**和**小红书**。
+四个平台都提供 `qrcode()` 创建会话、`resume(blob)` 恢复 `serialize()` 的结果，并支持三种消费方式：
+`watch()` 回调、`for await` 迭代，以及通过 `start()` + `next()` 手动推进。
 
 - 快手：`start()` 在本地生成 `did`，不依赖传入 cookie；确认后校验 `passToken` / `serviceToken`。
 - 小红书：`start()` 会启动游客会话，同样不依赖传入 cookie。
@@ -51,7 +61,9 @@ icon: Tag
 
 `client.bilibili.refreshCredential({ cookie, refreshToken })` 使用 B站官方的四步续期协议：校验登录态、获取 `refresh_csrf`、换取新 cookie 和 token，再确认并作废旧 token。四个平台中只有 B站提供此续期通道，不涉及风控对抗。
 
-返回的 `{ cookie, refreshToken }` 必须整组持久化并替换旧值；旧 token 在第 4 步已作废，继续使用会报 `86095`。`cookie` 至少要包含 `SESSDATA` 和 `bili_jct`。顶层还导出 `refreshBilibiliCredential` 与 `getBilibiliCorrespondPath`，供自组装 transport 时使用。
+返回的 `{ cookie, refreshToken }` 必须整组持久化并替换旧值。第 4 步会作废旧 token，继续使用会报 `86095`。
+`cookie` 至少要包含 `SESSDATA` 和 `bili_jct`。顶层还导出 `refreshBilibiliCredential` 与
+`getBilibiliCorrespondPath`，供自组装 transport 时使用。
 
 ## 新增：15 个端点
 
@@ -73,13 +85,17 @@ icon: Tag
 | 小红书 | `fetchLiveStatus` | 直播状态 |
 | 小红书 | `fetchLiveSquare` | 直播广场 |
 
-抖音 `fetchShortUrl` 的成功与失败都返回 HTTP 200 和 `code: 0`，端点通过 `reason` 区分结果：`check failed` 表示签名被拒（`SIGNATURE_REFUSED`，更换 cookie 无效），`not allowed to shorten` 表示 `belong` 不正确。同一 `target` 会返回稳定短码，不是一次性令牌。
+抖音 `fetchShortUrl` 成功与失败都返回 HTTP 200 和 `code: 0`，需检查 `reason` 区分结果：
+`check failed` 表示签名被拒（`SIGNATURE_REFUSED`，更换 cookie 无效）；`not allowed to shorten`
+表示 `belong` 不正确。同一 `target` 返回稳定短码，不是一次性令牌。
 
 ## 行为变更
 
 - **滑块从 `ANTIBOT_PAGE` 改判为 `CAPTCHA_REQUIRED`**：抖音的 `ANTIBOT_PAGE` 可重试，因此此前滑块中间页会触发退避重发。现在验证头和 HTML 中间页都归为 `CAPTCHA_REQUIRED`，且 `retryable: false`。
 - **解算挑战后停止重试**：一次调用中解算成功后，即使重放结果仍被判为 `ANTIBOT_PAGE`，也不再继续退避重试。实测零 cookie 请求抖音首页由 5 次请求降至 2 次；信封仍带 `retryable: true`，调用方仍可自行重试。
-- **`responseType: 'text'` 可返回 HTML**：此前文本响应会因非 JSON 被判失败；现在 `text` 模式下不校验字符串格式，但平台的挑战判据仍生效。小红书、快手和 B站没有 HTML 挑战页锚点，因此其 WAF 页面在 `text` 模式下会被当成成功。这是显式声明 `text` 的取舍，详见[自定义请求](/docs/v7/usage/advanced/custom-request)。
+- **`responseType: 'text'` 可返回 HTML**：此前文本响应会因非 JSON 被判失败。现在 `text` 模式不校验字符串格式，但平台的挑战判据仍生效。
+  小红书、快手和 B站没有 HTML 挑战页锚点，因此这些平台的 WAF 页面在 `text` 模式下会被当成成功。
+  这是显式声明 `text` 的取舍，详见[自定义请求](/docs/v7/usage/advanced/custom-request)。
 - **保留 UA 原值**：不再移除 ` Edg/x`，签名使用的 UA 与实际发送的 UA 一致。
 - **安全解析大整数**：超出安全整数范围的裸整数转为字符串，避免精度丢失。
 

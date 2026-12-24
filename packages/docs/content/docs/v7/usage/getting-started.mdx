@@ -4,14 +4,12 @@ description: 创建客户端、调用接口、读取返回值与启动 HTTP 服�
 icon: Rocket
 ---
 
-安装后按以下步骤创建客户端并获取数据。
-
 <Steps>
 <Step>
 
 ### 创建客户端 [#第一步创建客户端]
 
-`amagi()` 接收各平台的 Cookie，返回一个客户端实例。此后的所有请求都通过它发起，无需重复传入 Cookie：
+`amagi()` 接收平台 Cookie 并返回客户端实例。之后通过该实例发起请求，无需重复传入 Cookie：
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -28,7 +26,7 @@ const client = amagi({
 })
 ```
 
-登录对应平台的网页版，在浏览器开发者工具中复制完整的 `Cookie` 请求头。用不到的平台留空字符串即可，不必配置全部四个平台。
+登录对应平台的网页版，在浏览器开发者工具中复制完整的 `Cookie` 请求头。未使用的平台可留空字符串，无需全部配置。
 
 </Step>
 <Step>
@@ -50,7 +48,7 @@ const client = amagi({
 
 ### 启动 HTTP 服务（可选） [#第三步可选启动-http-服务]
 
-也可以将客户端启动为 HTTP 服务，供其他语言或进程通过 HTTP 请求获取数据：
+也可将客户端启动为 HTTP 服务，供其他语言或进程调用：
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -75,7 +73,7 @@ amagi({
 
 ## 不创建客户端的调用方式
 
-如果只是临时调用少数几个接口，不想先创建客户端，可以直接使用静态方法，代价是每次都要手动传入 Cookie：
+临时调用接口时，可直接使用静态 Fetcher；每次调用都要传入 Cookie：
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -85,7 +83,7 @@ const result = await amagi.bilibiliFetcher.fetchVideoInfo({ bvid: 'BV1xx411c7mD'
 
 ## 如何读取返回值
 
-每个方法都返回 `AmagiResult<T>`。先判断 `result.success`：成功时读取 `result.data`，失败时读取 `result.error`。TypeScript 需要这个判断来收窄结果类型：
+每个方法都返回 `AmagiResult<T>`。判断 `result.success` 后，成功分支可读取 `result.data`，失败分支可读取 `result.error`；TypeScript 也会据此收窄类型：
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -104,11 +102,11 @@ if (result.success) {
 }
 ```
 
-响应类型根据真实响应生成，可能暂未包含平台新增字段。未声明字段仍可读取，静态类型为 `any`；使用前应自行检查其结构。也可以用泛型指定自定义返回类型。详见[响应类型](/docs/v7/usage/guide/type-mode)。
+响应类型根据真实响应生成，可能暂未包含平台新增字段。未声明字段仍可读取，但静态类型为 `any`，使用前应检查其结构。需要时可用泛型指定自定义返回类型，详见[响应类型](/docs/v7/usage/guide/type-mode)。
 
 ## 记录请求日志
 
-调用 `client.on` 订阅事件，可查看请求目标、耗时和重试情况。这些信息位于事件的 `meta` 中：
+调用 `client.on` 订阅事件，可记录接口结果、耗时和底层请求。API 事件的端点与耗时在 `meta` 中，HTTP 请求详情在 `trace` 中：
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'

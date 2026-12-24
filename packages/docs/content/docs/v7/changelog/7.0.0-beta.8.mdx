@@ -34,16 +34,26 @@ icon: Tag
 
 ## 修复：抖音 403「Uifid Not Found」的根因与归因
 
-**现象**：扫码登录取得新 cookie 后，请求受 secsdk 保护的端点（如 `/aweme/v1/web/music/detail/`，共 14 条 GET）会稳定返回 `403 Blocked by ArgusSecurityPlugin Uifid Not Found`。此前该错误被归类为可重试的 `ANTIBOT_PAGE`，最多重试 4 次，按 1s、2s、4s 退避。
+**现象**：扫码登录取得新 cookie 后，请求受 secsdk 保护的端点会稳定返回
+`403 Blocked by ArgusSecurityPlugin Uifid Not Found`。这类端点共有 14 条 GET，例如
+`/aweme/v1/web/music/detail/`。此前该错误被归为可重试的 `ANTIBOT_PAGE`，最多重试 4 次，
+退避时间依次为 1s、2s、4s。
 
-`UIFID` 由 secsdk 在真实浏览器中向铸造接口申请，不属于登录响应中的 `sessionid` 等身份 cookie。此前 amagi 缺少访客 id 时仍会计算签名，签名中的 uifid 为空，因此被平台拒绝。
+`UIFID` 由 secsdk 在真实浏览器中向铸造接口申请，不属于登录响应中的 `sessionid` 等身份 cookie。
+此前 amagi 缺少访客 id 时仍会计算签名；签名中的 uifid 为空，因此被平台拒绝。
 
 修复：
 
 - **缺少访客 id 时跳过整条 secsdk 签名链**。未受该签名保护的端点仍可正常请求；受保护端点仍会失败，但平台会返回针对 `uifid` 的错误。这也符合 `webid` 的处理原则：缺少时不传，避免传错。
 - **支持六种 cookie 拼写**：`uifid`、`uifid_temp`、`uifidtemp` 及其三个大写变体，并取首个非空值。抖音铸造流程返回 `UIFID_TEMP`；此前只识别 `UIFID=`，会漏掉该值。
-- **新增错误码 `SIGNATURE_REFUSED`**（第 23 个码，`kind` 仍为 `risk`，不可重试）。Argus 拦截文本包含 `uifid not found`、`signature not found`、`sign invalid` 或 `sign expired` 时，会与一般风控错误分开归因。签名问题无法通过更换 cookie 解决；一般风控则与账号有关。此错误不加入 `retryOn`：重签只会更换 `msToken` / `a_bogus`，无法补上缺失的访客 id。
-- **识别人机验证页**：响应包含 `verify_center_decision_conf`（风控页判据字段，实际响应为 `status_code: 10000`）时，归类为 `risk` / `CAPTCHA_REQUIRED`，不再归为 `unknown` / `PLATFORM_ERROR`。分类依据是字段名，不扫描全文，因此作品简介中提到验证码不会触发误判。目前已掌握的响应不含可跳转的验证页 URL，因此只做分类，`error.challenge` 仍为空；有线上样本后再处理地址提取。
+- **新增错误码 `SIGNATURE_REFUSED`**（第 23 个码，`kind` 仍为 `risk`，不可重试）。Argus 拦截文本包含
+  `uifid not found`、`signature not found`、`sign invalid` 或 `sign expired` 时，会与一般风控错误分开归因。
+  签名问题无法通过更换 cookie 解决；一般风控则与账号有关。此错误不加入 `retryOn`：重签只会更换
+  `msToken` / `a_bogus`，无法补上缺失的访客 id。
+- **识别人机验证页**：响应包含 `verify_center_decision_conf`（风控页判据字段，实际响应为 `status_code: 10000`）时，
+  归类为 `risk` / `CAPTCHA_REQUIRED`，而不是 `unknown` / `PLATFORM_ERROR`。分类只依据字段名，不扫描全文，
+  因此作品简介提到验证码不会触发误判。目前已掌握的响应没有可跳转的验证页 URL，所以只做分类，
+  `error.challenge` 仍为空；有线上样本后再处理地址提取。
 
 ```ts twoslash
 import { createAmagiClient as amagi } from '@ikenxuan/amagi'
@@ -63,9 +73,16 @@ if (!result.success) {
 
 `PLATFORM_RUNTIME.douyin` 新增第五个槽位 `ensureCookie`。它在每次请求的 prepare 之后、build/sign 之前审计 cookie；缺少访客 id 时通过纯 HTTP 铸造并合并。扫码登录完成时也会审计 cookie。
 
-铸造流程已在线上实测：首次请求返回 `__ac_nonce` 和挑战页；Node 可离线运行页面内联的 byted_acrawler，计算 `__ac_signature`（`sign("", nonce)`）。再次携带这两个值请求后，服务端会一次性铸出 `ttwid`、`web_sign_token` 和 `UIFID_TEMP`（约 500 天有效）。实测确认服务端会验证签名，签名可跨客户端使用（无 TLS 门槛）；铸出的访客 id 可通过 Argus 检查，受保护端点能到达业务层，未登录时也能成功解析作品。
+铸造流程已在线上验证。首次请求返回 `__ac_nonce` 和挑战页；Node 可离线运行页面内联的
+byted_acrawler，计算 `__ac_signature`（`sign("", nonce)`）。再次携带这两个值请求后，服务端会一次性
+返回 `ttwid`、`web_sign_token` 和 `UIFID_TEMP`（有效期约 500 天）。
 
-仓库不保存 acrawler 本体；每次铸造时都从挑战页获取并执行。铸造失败不会额外导致调用失败，错误仍按原样返回；已有 `ttwid` 时只补充 `UIFID_TEMP`。因此，全新部署无需配置 cookie，首次请求即可使用；扫码登录后的 cookie 也会补上访客 id。vitest 环境默认不出网，铸造逻辑可通过注入的 HTTP 出口单测。
+实测确认服务端会验证签名，且签名可跨客户端使用（无 TLS 门槛）。铸出的访客 id 可通过 Argus 检查，
+让受保护端点进入业务处理；未登录时也能成功解析作品。
+
+仓库不保存 acrawler 本体；每次铸造都从挑战页获取并执行。铸造失败不会额外导致调用失败，原请求仍按原有流程返回结果。已有 `ttwid` 时，只补充 `UIFID_TEMP`。
+
+全新部署无需预先配置 cookie，首次请求即可使用；扫码登录后也会为 cookie 补上访客 id。Vitest 默认不出网，铸造逻辑通过注入的 HTTP 出口进行单测。
 
 ## 升级
 

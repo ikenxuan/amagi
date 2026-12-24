@@ -26,7 +26,7 @@ icon: Route
 
 ## 九个阶段
 
-`ExecuteStage` 共 9 个取值，它同时是异常归因的依据 —— 任何一处抛出都会被标上当时的阶段名。
+`ExecuteStage` 共 9 个取值，它同时是异常归因的依据。任何一处抛出，都会被标上当时的阶段名。
 
 ```mermaid
 flowchart TD
@@ -59,7 +59,7 @@ flowchart TD
   JG -->|成功| NM --> OK
 ```
 
-逐阶段的关键事实：
+按图中顺序看关键约束：
 
 1. **`validate`** —— `def.params.safeParse(input)`。失败即 `kind: 'validation'` / `code: 'PARAM_INVALID'`，`message` 取第一条 issue 的文案，`issues` 全带。此时 **`attempts === 0`**，一个请求都没发出去。
 2. **`compute` 短路** —— 声明了 `compute` 就直接返回成功信封，跳过 prepare / build / sign / send。全仓仅 B站 AV↔BV 两个端点。
@@ -69,8 +69,8 @@ flowchart TD
 6. **`sign`** —— 签名器解析在此之前完成：字符串查平台签名器表，**查不到就抛**（`未注册的签名器：'x'`，归因为 `internal`）。
 7. **`send`** —— `attachCookie` 在这里把 `ctx.cookie` 写进 `Cookie` 头：cookie 非空、且 spec 尚未自带 cookie 头时才写。取的是**当刻**的值，所以 prepare 换过就发换完的。
 8. **`decode`** —— `def.decode(res.body, res)`，缺省直接用 `res.body`。
-9. **`judge`** —— 调用 `judge(decoded, { status })`，缺省按 HTTP 2xx 判成功。失败时 `kind` / `code` 来自 judge；runtime 再从原始响应提取 `platform.code` 与 `message`，依次检查 `code` / `status_code` / `statusCode` 和 `message` / `status_msg` / `msg`。
-10. **`normalize` / `paginate.merge`** —— 将响应整理为声明的返回类型。非分页端点调用 `normalize`，多分片时传入数组；分页端点调用 `paginate.merge`，传入带 `lastPage` 和跨页截断后 `items` 的 `PaginatedValue`。
+9. **`judge`** —— 调用 `judge(decoded, { status })`，缺省按 HTTP 2xx 判成功。失败时 `kind` / `code` 来自 judge。runtime 再从原始响应提取 `platform.code` 与 `message`，依次检查 `code` / `status_code` / `statusCode` 和 `message` / `status_msg` / `msg`。
+10. **`normalize` / `paginate.merge`** —— 将响应整理为声明的返回类型。非分页端点调用 `normalize`，多分片时传入数组。分页端点调用 `paginate.merge`，传入带 `lastPage` 和跨页截断后 `items` 的 `PaginatedValue`。
 
 ## 永不 reject：唯一一处 catch
 
@@ -80,7 +80,7 @@ flowchart TD
 - `stage === 'decode'` → `kind: 'parse'` / `code: 'DECODE_FAILED'`
 - 其余 → `kind: 'internal'` / `code: 'INTERNAL_ERROR'`，message 带阶段名，`cause` 原样保留
 
-因此，参数校验失败、平台业务错误、网络错误和内部异常都会映射为 `success: false`；管线不会 reject。
+因此，参数校验失败、平台业务错误、网络错误和内部异常都会映射为 `success: false`。管线不会 reject。
 
 源码级测试断言 `execute.ts` 中只有一个 `catch` 子句，且没有 `.catch(`。增加第二个 catch 会导致测试失败。
 
@@ -92,7 +92,7 @@ flowchart TD
 
 ## `meta`：一次调用的可观测账本
 
-每个信封与每条事件负载都带 `meta`：
+每个信封和大多数事件负载都带 `meta`；`log:*` 事件的 `meta` 可选，因为服务启动等日志不属于某次调用：
 
 <auto-type-table path="../../../../../../core/src/contracts/meta.ts" name="AmagiMeta" />
 
@@ -126,7 +126,7 @@ flowchart TD
 | **transport 层** | 可恢复 errno（9 个白名单）、HTTP 429、HTTP ≥500 | 最多 3 次重试 | 1s / 2s / 4s（`base × 2^(n-1)`） |
 | **端点层 `retryOn`** | judge 判定的 `error.code` 在声明的列表里 | 最多 3 次重试 | 同一套退避函数 |
 
-两层独立叠加，理论上一次调用最多产生 `4 × 4 = 16` 个底层请求。`meta.attempts` 会记录实际请求数；v6 中重试叠加不可见，v7 将其显式暴露。
+两层独立叠加，理论上一次调用最多产生 `4 × 4 = 16` 个底层请求。`meta.attempts` 会记录实际请求数。v6 中重试叠加不可见，v7 将其显式暴露。
 
 ### `retryFresh`：重试时换一整套参数
 
@@ -134,7 +134,7 @@ flowchart TD
 
 抖音 Argus 按单次请求的 token 组判定，不锁账号；相同的 `msToken` 和 `a_bogus` 重发仍会得到相同结果。
 
-`EndpointDef.retryFresh` 控制这项行为。启用后，重试会重新执行 `build` 和 `sign`，生成新的 `msToken` 与 `a_bogus`；`msToken` 在 `token` phase 中每签一次都会重新抽取。
+`EndpointDef.retryFresh` 控制这项行为。启用后，重试会重新执行 `build` 和 `sign`，生成新的 `msToken` 与 `a_bogus`。`msToken` 在 `token` phase 中每签一次都会重新抽取。
 
 当前 20 个抖音 Web 端点同时声明 `retryOn: ['ANTIBOT_PAGE']` 与 `retryFresh: true`；所有 `retryFresh` 端点都属于抖音 Web。
 
@@ -147,11 +147,11 @@ flowchart TD
 
 ## `observe`：从响应头回收平台状态
 
-`send` 收到响应后、`decode` 之前，管线调用平台级 `observe(res, ctx)`。它只读，不影响判定；与 `challenge` 一样配置在 `PLATFORM_RUNTIME` 中，client fetcher、静态 fetcher 和 HTTP 路由都会调用。
+`send` 收到响应后、`decode` 之前，管线调用平台级 `observe(res, ctx)`。它只读，不影响判定；与 `challenge` 一样配置在 `PLATFORM_RUNTIME` 中。client fetcher、静态 fetcher 和 HTTP 路由都会调用。
 
 目前只有抖音用 `observe` 回收 `webid`。服务端根据 `ttwid` 计算该值，再通过 `cookie_ttwidinfo_webid` 响应头下发；客户端不能自行计算。
 
-抖音会校验 query 中的 `webid` 与 Cookie 会话。值不匹配时返回 HTTP 200 和空 body，不返回 403 或业务码。因此缓存按 `ttwid` 分键：首次请求可以不带 `webid`，传错才会失败。
+抖音会校验 query 中的 `webid` 与 Cookie 会话。值不匹配时返回 HTTP 200 和空 body，不返回 403 或业务码。因此，缓存按 `ttwid` 分键：首次请求可以不带 `webid`，传错才会失败。
 
 `webid` 在签名管线第一步注入，顺序为 `webid → a_bogus / x_bogus → secsdk`。
 

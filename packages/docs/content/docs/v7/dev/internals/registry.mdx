@@ -10,7 +10,7 @@ v6 的同一个接口需要在 11–15 个文件中分别维护参数类型、�
 
 ## 声明本体
 
-契约位于 `contracts/endpoint.ts`。`EndpointDef` 定义结构，`defineEndpoint` 提供类型推导，运行时原样返回输入；`type<T>()` 声明响应类型，运行时返回空对象。
+契约位于 `contracts/endpoint.ts`。`EndpointDef` 定义结构，`defineEndpoint` 提供类型推导，运行时原样返回输入。`type<T>()` 声明响应类型，运行时返回空对象。
 
 端点需要填写 `name`、`route`、`params` 和 `doc`。其中 `doc` 在类型上可选，但 CI 会检查。以下是一个完整示例：
 
@@ -61,8 +61,9 @@ v6 的同一个接口需要在 11–15 个文件中分别维护参数类型、�
 当前正式注册表共 101 个端点：抖音 47（Web 26 + App 21）、B站 27、快手 14、小红书 13。`endpoint-doc.test.ts`、`method-names.test.ts` 与 OpenAPI 测试都会断言这些数量，增删后需要同步更新，见[新增接口](/docs/v7/dev/add-api)。
 
 <Callout type="info">
-  注册表不对外导出：`src/index.ts` 没有 `export * from './platforms'`，`package.json`
-  的 `exports` 也没有 `./platforms` 子路径。下游只能使用派生出的 fetcher 方法、HTTP 路由与类型。
+  注册表不对外导出：`src/index.ts` 没有 `export * from './platforms'`，`package.json` 的 `exports` 也没有 `./platforms` 子路径。
+
+  下游只能使用派生出的 fetcher 方法、HTTP 路由与类型。
 </Callout>
 
 ## 派生出什么
@@ -100,13 +101,17 @@ flowchart LR
 
 ### fetcher 是 Proxy，不是预生成对象
 
-`createFetcherFromRegistry` 返回一个 Proxy。`get`、`ownKeys`、`has` 和 `getOwnPropertyDescriptor` 都读取当前 registry；访问方法时创建闭包并缓存。因此，方法调用、`Object.keys(client.douyin.fetcher)` 和 `'fetchVideoWork' in ...` 会随注册表同步更新。
+`createFetcherFromRegistry` 返回一个 Proxy。`get`、`ownKeys`、`has` 和 `getOwnPropertyDescriptor` 都读取当前 registry；访问方法时创建闭包并缓存。
+
+因此，方法调用、`Object.keys(client.douyin.fetcher)` 和 `'fetchVideoWork' in ...` 会随注册表同步更新。
 
 绑定形态的方法签名是 `(options, requestConfig?)`；静态形态是 v6 冻结的三参 `(options, cookie?, requestConfig?)`。
 
 ### 方法名是唯一的手写映射
 
-`client/method-names.ts` 有 101 条 `'<平台>.<短名>' → 公开方法名` 的映射。其中 16 条使用不规则命名；抖音 App 的 20 个方法单独使用 `app` 前缀，不套用常规规则；其余 65 条按下面的规则派生。以下列出部分历史命名：
+`client/method-names.ts` 有 101 条 `'<平台>.<短名>' → 公开方法名` 的映射。其中 16 条使用不规则命名；抖音 App 的 20 个方法单独使用 `app` 前缀，不套用常规规则；其余 65 条按下面的规则派生。
+
+以下列出部分历史命名：
 
 | 端点短名 | v6 方法名 |
 | -------- | --------- |
@@ -117,13 +122,15 @@ flowchart LR
 | `videoStream` | `fetchVideoStreamUrl` |
 | `searchNotes`（小红书） | `searchNotes`（没有 `fetch` 前缀） |
 
-Web、B站、快手与小红书的常规方法按 `fetch` + 短名首字母大写派生，运行时与类型层都提供该兜底规则。抖音 App 方法则使用 `appFetch` 前缀或显式保留名称，例如 `appParseWork`。快手弹幕使用短名 `danmakuList`，派生出与抖音一致的 `fetchDanmakuList`，无需单独登记。
+Web、B站、快手与小红书的常规方法按 `fetch` + 短名首字母大写派生，运行时与类型层都提供该兜底规则。抖音 App 方法则使用 `appFetch` 前缀或显式保留名称，例如 `appParseWork`。
+
+快手弹幕使用短名 `danmakuList`，派生出与抖音一致的 `fetchDanmakuList`，无需单独登记。
 
 新的 SDK 业务名集中在 `client/api-names.ts`，抖音按端放在 `client.douyin.web` / `.app`，方法名没有端前缀。历史静态 Fetcher 的 App 方法仍在 `.aweme` 下，保留原名与签名参数顺序；HTTP 的新增 App 路径继续使用 `app_`。
 
 <Callout type="warn">
-  新端点仍须登记方法名，即使名称符合兜底规则。`generate-docs.ts` 在
-  `methodNamesOf(platform)[short]` 为 `undefined` 时抛错，导致 CI 必需的 `pnpm build:docs` 失败。
+  新端点仍须登记方法名，即使名称符合兜底规则。`generate-docs.ts` 在 `methodNamesOf(platform)[short]` 为 `undefined` 时抛错，导致 CI 必需的 `pnpm build:docs` 失败。
+
   `method-names.test.ts` 也会比对映射表与运行时 fetcher 的方法集合，存在差异即失败。
 </Callout>
 
@@ -138,14 +145,16 @@ Web、B站、快手与小红书的常规方法按 `fetch` + 短名首字母大�
 - `summary` 缺失即抛
 - `responses` 只有 200 与 401；`data` **不展开**（v6 的 ReturnDataType 有两万多行，展开会让规范爆炸）
 
-规范使用 2 空格缩进，并保留末尾换行。`pnpm openapi:check` 检查生成的 `response-schemas.generated.ts` 是否与端点响应类型一致；它不会逐字节比对 `openapi.json`。OpenAPI 规范的路径、参数和响应结构由相关测试验证。
+规范使用 2 空格缩进，并保留末尾换行。`pnpm openapi:check` 检查生成的 `response-schemas.generated.ts` 是否与端点响应类型一致，不会逐字节比对 `openapi.json`。
+
+OpenAPI 规范的路径、参数和响应结构由相关测试验证。
 
 ### 文档站的两批生成物
 
 `docs:api` 在 `next build`、`next dev` 和 `typecheck` 前执行 `packages/docs/scripts/generate-docs.ts`，清空旧产物后重新生成：
 
 - **HTTP 101 页** —— `fumadocs-openapi` 的 `generateFiles`，输入是 `openapi.json`，`per: 'operation'` + `groupBy: 'tag'`。`beforeWrite` 钩子补中文标题、平台图标，并追加一份自拼的索引页。
-- **SDK 4 页** —— 遍历 registry，方法名取 `methodNamesOf`，参数表从 `buildOpenApiSpec()` 的 JSON Schema 生成（与 HTTP 侧同一个函数，所以两边的参数表不可能互相矛盾），`doc.summary` 进首句，`doc.deprecated` 变 Callout，`paginate` 变翻页说明，`compute` 变「纯本地计算」。手写散文只有一份 `content/partials/sdk-prose.mdx`，按区段 `<include>` 进来。
+- **SDK 4 页** —— 遍历 registry，方法名取 `methodNamesOf`，参数表从 `buildOpenApiSpec()` 的 JSON Schema 生成（与 HTTP 侧同一个函数，所以两边的参数表不可能互相矛盾）。`doc.summary` 进首句，`doc.deprecated` 变 Callout，`paginate` 变翻页说明，`compute` 变「纯本地计算」。手写散文只有一份 `content/partials/sdk-prose.mdx`，按区段 `<include>` 进来。
 
 示例参数值由生成器的 `SAMPLES` 表维护。取值与 schema 类型不符时生成器会抛错，因此修改参数类型后也要更新示例。
 
@@ -179,23 +188,19 @@ v6 的 `xxxApiUrls` 不经 `utils.ts`，而由 `src/index.ts` 从 `legacy/<平�
 
 包顶层导出的 `douyinApiUrls` 等 v6 构造器位于 `legacy/<平台>/API.ts`；SDK 实际请求使用 `<平台>/api.ts`，通过 `tools.<平台>.apiUrls` 公开。两者是独立实现，修改 URL 行为前先确认目标版本。
 
-签名同理：`legacy/douyin/sign`、`legacy/kuaishou/sign`、`legacy/xiaohongshu/sign` 与 v7 的同名模块是
-**分叉的两份**。只有算法叶子（`a_bogus` / `x_bogus` / `he` / `hudr` / `primitives` / `bv2av` /
-`danmaku` / `config`）在合并时去重成了一份 —— 它们当时逐字节相同，v6 侧改为直接引 v7，少了 8 个副本。
+签名同理：`legacy/douyin/sign`、`legacy/kuaishou/sign`、`legacy/xiaohongshu/sign` 与 v7 的同名模块是**分叉的两份**。
+
+只有算法叶子（`a_bogus` / `x_bogus` / `he` / `hudr` / `primitives` / `bv2av` / `danmaku` / `config`）在合并时去重成了一份。它们当时逐字节相同，v6 侧改为直接引 v7，少了 8 个副本。
 
 `test/platforms/<平台>/sign.test.ts` 等测试以 v6 实现为基准，断言相同输入下 v7 与 v6 的输出一致。这些测试依赖两份实现同时存在，修改前应先检查对应测试。
 
 <Callout type="info">
-  从 `src/index.ts` 开始检查依赖时，`tools.signing` 与 `tools.signSteps` 已包含签名验证和步骤工厂。
-  历史浏览器子入口仍然保留，检查孤立文件时应同时考虑包根和现有子入口；不要依赖旧文件计数。
+  从 `src/index.ts` 开始检查依赖时，`tools.signing` 与 `tools.signSteps` 已包含签名验证和步骤工厂。历史浏览器子入口仍然保留，检查孤立文件时应同时考虑包根和现有子入口，不要依赖旧文件计数。
 
-  这里曾有 7 个不可达文件：`platforms/kuaishou/judge.ts` 与 `platforms/kuaishou/sign/` 下的 6 个文件。
-  原因是 `PLATFORM_RUNTIME` 中的 `kuaishou: {}` 未装配签名器和默认 judge。
-  补齐装配后，这些模块才被实际调用，快手请求也开始携带 `__NS_hxfalcon`，
-  见[传输与签名](/docs/v7/dev/internals/transport)。
+  这里曾有 7 个不可达文件：`platforms/kuaishou/judge.ts` 与 `platforms/kuaishou/sign/` 下的 6 个文件。原因是 `PLATFORM_RUNTIME` 中的 `kuaishou: {}` 未装配签名器和默认 judge。补齐装配后，这些模块才被实际调用，快手请求也开始携带 `__NS_hxfalcon`，见[传输与签名](/docs/v7/dev/internals/transport)。
 
-  定期检查模块可达性可以发现编译和测试未覆盖的装配遗漏。`judge` 与 `signers` 曾分别漏装，
-  `platforms/kuaishou/captcha.ts` 也曾遗漏顶层导出，导致调用方无法获取验证地址。
+  定期检查模块可达性可以发现编译和测试未覆盖的装配遗漏。`judge` 与 `signers` 曾分别漏装，`platforms/kuaishou/captcha.ts` 也曾遗漏顶层导出，导致调用方无法获取验证地址。
+
   检查时还要覆盖所有子入口，避免将仅由子入口引用的文件误判为不可达。
 </Callout>
 

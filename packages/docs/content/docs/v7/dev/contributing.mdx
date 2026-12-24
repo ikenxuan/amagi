@@ -180,7 +180,9 @@ export async function fetchVideoTags(options: { avid: number }, cookie?: string)
 - **样本体积高于预估。** 原估计 61 个端点约占 1~2 MB，实际 12 个端点的 14 份样本已占 3.2 MB，按此密度覆盖全部端点约需 16 MB。其中两份 B站 `comments` 样本占 2.57 MB，只差一个 `number` 参数，对类型没有贡献。
 - **脱敏规则可能遗漏敏感信息。** 已修复的问题包括残留子串、键名与值形状的优先级、字符串中的 JSON、未覆盖的 `caption` 字段，以及长度 ≥ 4、含 CJK / 假名 / 谚文 / 西里尔字符的自然语言。这类文案既不是 URL，也没有连续 ASCII 串，无法被按凭证形状编写的六条规则识别。公开样本越多，泄漏风险越大，且无法从仓库历史中撤回。
 
-  2026-09-05 还发现白名单会放过整个子树：用于保留判别字段的 `type|kind|code|status|result` 规则，误将 B站搜索中的结果列表 `data.result` 全部保留。默认白名单现只保留标量，命中容器后会继续遍历；保留整块内容只能通过调用方显式传入的 `keep` 指定。
+  2026-09-05 还发现白名单会放过整个子树。用于保留判别字段的 `type|kind|code|status|result` 规则，误将 B站搜索中的结果列表 `data.result` 全部保留。
+
+  默认白名单现只保留标量，命中容器后会继续遍历；保留整块内容只能通过调用方显式传入的 `keep` 指定。
 
 `packages/core/test/fixtures/kuaishou/` 中的 6 份样本早于 corpus 工作流，仍由 `test/platforms/kuaishou/fixtures.test.ts` 使用。不要在该目录添加新样本。
 
@@ -206,7 +208,9 @@ export async function fetchVideoTags(options: { avid: number }, cookie?: string)
 
   脱敏只替换值，不改结构和字段名，并须满足两项规则：同一原值替换为同一假值，以保留分组和引用关系；假值的位数和字符集与原值一致，以保留超出 `MAX_SAFE_INTEGER` 等会影响类型推导的特征。
 
-  `packages/typegen` 的 `scrubSample` 已实现这两项规则。假值从原值哈希派生，同一响应重复录制时内容逐字节相同；超界整数替换后仍保持超界。替换清单保存在样本的 `metadata.scrub` 中，不记录原值哈希，避免短值的截断哈希被爆破。清单中的 `suspects` 是疑似凭证但未匹配规则的路径，需要人工决定补充规则或放行。实现说明见 `packages/typegen/src/scrub.ts` 文件头。
+  `packages/typegen` 的 `scrubSample` 已实现这两项规则。假值从原值哈希派生，因此同一响应重复录制时内容逐字节相同；超界整数替换后仍保持超界。
+
+  替换清单保存在样本的 `metadata.scrub` 中，但不记录原值哈希，避免短值的截断哈希被爆破。`suspects` 是疑似凭证但未匹配规则的路径，需要人工决定补充规则或放行。实现说明见 `packages/typegen/src/scrub.ts` 文件头。
 </Callout>
 
 ## corpus 工作流
@@ -221,7 +225,9 @@ export async function fetchVideoTags(options: { avid: number }, cookie?: string)
 | `pnpm gen:types` | 从 `corpus/` 全量重新生成到 `packages/response-types/src/generated/` | 生成器改了，或者要重建整棵树 |
 | `pnpm types:check` | 拿手上的样本重生成一遍，与已提交产物逐字节比对，不一致退出码 1；**零样本时改成验 barrel 与产物树是否一致** | 本地有样本时验「产物与证据一致」；CI 上验「树自洽」 |
 
-服务端和浏览器端都必须启动。只启动浏览器端时，界面仍能打开，但请求会失败：代理到空端口时会报 `Failed to fetch`；代理到其他服务（例如默认占用 4567 端口的 core `pnpm dev`）时，可能收到该服务的 404 HTML。前端会识别 HTML 响应并提示启动后端。
+服务端和浏览器端都必须启动。只启动浏览器端时，界面仍能打开，但请求会失败：代理到空端口时会报 `Failed to fetch`；代理到其他服务（例如默认占用 4567 端口的 core `pnpm dev`）时，可能收到该服务的 404 HTML。
+
+前端会识别 HTML 响应并提示启动后端。
 
 推荐使用 `pnpm console`：它同时启动两侧，只执行一次 `build:core`，且任一侧退出时会停止另一侧。
 
@@ -231,7 +237,9 @@ export async function fetchVideoTags(options: { avid: number }, cookie?: string)
 `AMAGI_COOKIE_BILIBILI` / `AMAGI_COOKIE_KUAISHOU` / `AMAGI_COOKIE_XIAOHONGSHU`。
 进程环境变量优先于 `packages/web/.env`。如果已在 shell 中导出某项值，在界面修改该项不会生效；抽屉中会标注「来自进程环境变量」。
 
-页面不显示 Cookie 值，接口只返回是否存在、长度和来源。控制台默认只监听回环地址；绑定其他地址时必须提供至少 8 位的 `--token`，否则拒绝启动。由于控制台可使用本机 Cookie 发请求，不应无鉴权暴露到局域网。
+页面不显示 Cookie 值，接口只返回是否存在、长度和来源。控制台默认只监听回环地址；绑定其他地址时，必须提供至少 8 位的 `--token`，否则拒绝启动。
+
+由于控制台可使用本机 Cookie 发请求，不应无鉴权暴露到局域网。
 
 使用时注意以下限制：
 
@@ -268,7 +276,9 @@ export async function fetchVideoTags(options: { avid: number }, cookie?: string)
 - **不存在的 pointer 会触发告警。** 路径不存在通常意味着字段已删除或改名，关联注释需要更新。
 - **共用类型只能附加一份注释。** 结构等价的子树共用一个类型。如果两条不同注释指向同一位置，第二条无法挂载，并会报 `conflict`。此时应统一两处注释；只有形状确实不同时才分别生成类型。
 
-`discriminantPath` 可手工指定判别式。样本不足时，自动发现可能选择错误字段，例如每个变体仅有一份样本时，`id_str` 与真实判别式可能同分。应优先补充样本；补齐前可用此字段固定判别路径。填写 `false` 表示不为该端点生成判别联合。
+`discriminantPath` 可手工指定判别式。样本不足时，自动发现可能选择错误字段，例如每个变体仅有一份样本时，`id_str` 与真实判别式可能同分。
+
+应优先补充样本；补齐前可用此字段固定判别路径。填写 `false` 表示不为该端点生成判别联合。
 
 `declaredValues` 列出判别式已声明的全部取值，用于与样本中的实际取值比对。例如 B站动态的手写 enum 共声明了 27 个成员（`MajorType` 17 个、`AdditionalType` 10 个），但只有 6 个 `DYNAMIC_TYPE_*` 建立了模型。填写清单后，生成器会报告两类差异：
 

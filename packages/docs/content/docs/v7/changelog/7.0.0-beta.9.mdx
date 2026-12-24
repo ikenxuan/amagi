@@ -4,9 +4,13 @@ description: 2026-10-12 发布的 v7 第九个 beta —— 小红书签名算法
 icon: Tag
 ---
 
-本版改动主要涉及**小红书**，来自 PR [#202](https://github.com/ikenxuan/amagi/pull/202)（squash 合并为 [`98653496`](https://github.com/ikenxuan/amagi/commit/9865349633607fe74db121bf675740be3c13dfc3)）：内联 `@ikenxuan/xhshow-ts` 的签名算法，将游客 CK 降级逻辑移至平台层，按 2026-10-12 的真机抓包更新签名世代，并同步上游 b1 编码修复。
+本版改动主要涉及**小红书**，来自 PR [#202](https://github.com/ikenxuan/amagi/pull/202)
+（squash 合并为 [`98653496`](https://github.com/ikenxuan/amagi/commit/9865349633607fe74db121bf675740be3c13dfc3)）。
+改动包括内联 `@ikenxuan/xhshow-ts` 签名算法、将游客 CK 降级逻辑移到平台层、按 2026-10-12 的真机抓包更新签名世代，以及同步上游 b1 编码修复。
 
-运行时有**两处行为变更**：小红书 HTTP 461 从 `unknown` / `PLATFORM_ERROR` 改为 `risk` / `RISK_CONTROL`；翻页中途被平台拒绝时返回**部分结果**，不再整体失败（首屏失败仍按整体失败处理；此规则适用于四个平台的分页端点）。此外，`userNoteList` 响应类型收紧，真机测试也推翻了此前关于其签名的结论。升级注意事项见文末。
+运行时有**两处行为变更**：小红书 HTTP 461 从 `unknown` / `PLATFORM_ERROR` 改为 `risk` / `RISK_CONTROL`；
+分页中途被平台拒绝时返回**部分结果**，不再整体失败。首屏失败仍按整体失败处理；此规则适用于四个平台的分页端点。
+此外，`userNoteList` 响应类型收紧，真机测试也推翻了此前关于其签名的结论。升级注意事项见文末。
 
 ## 安装
 
@@ -23,9 +27,15 @@ icon: Tag
 
 ## 新增：签名算法内联，`@ikenxuan/xhshow-ts` 依赖退役
 
-`@ikenxuan/xhshow-ts` v1.1.0 的源码副本迁入 `packages/core/src/platforms/xiaohongshu/sign/xhshow/`（25 个文件、2852 行），同日更新至上游 v1.2.0（29 个源文件）。上游以 MIT 发布（© 2024 Cloxl）；副本保留了 MIT 要求的版权与许可声明（同目录的 `LICENSE`），与 amagi 的 GPL-3.0-only 兼容。amagi 不再依赖单独的 `@ikenxuan/xhshow-ts` 包。
+`@ikenxuan/xhshow-ts` v1.1.0 的源码副本迁入
+`packages/core/src/platforms/xiaohongshu/sign/xhshow/`（25 个文件、2852 行），并于同日更新到上游 v1.2.0（29 个源文件）。
+上游以 MIT 发布（© 2024 Cloxl）；副本保留了 MIT 要求的版权与许可声明（同目录的 `LICENSE`），与 amagi 的 GPL-3.0-only 兼容。amagi 不再依赖独立的 `@ikenxuan/xhshow-ts` 包。
 
-上游此前没有测试，因此内联前建立了特征化基线。固定 `Math.random` 和 `Date.now` 后，上游所有 API 的输出即可确定。16 条签名向量保存在 `test/fixtures/xhshow-vectors.json`，由 `xhshow-vectors.test.ts` 逐字节校验，使用 `gen:xhshow-vectors` 生成。上游 v1.2.0 新增的 42 条 `tests/` 也已全部移植为 vitest 用例，没有跳过项；后续同步时应一并对照上游测试。
+上游此前没有测试，因此内联前先建立特征化基线。固定 `Math.random` 和 `Date.now` 后，
+所有 API 的输出都可确定。16 条签名向量保存在 `test/fixtures/xhshow-vectors.json`，由
+`xhshow-vectors.test.ts` 逐字节校验，并通过 `gen:xhshow-vectors` 生成。
+
+上游 v1.2.0 新增的 42 条 `tests/` 已全部移植为 Vitest 用例，没有跳过项；后续同步时也应对照上游测试。
 
 浏览器端限制不变：`sign/shape.ts` 和 `@ikenxuan/amagi/signing` 不导入依赖 `node:crypto` / `node:zlib` 的算法本体，因此 `signing` 子入口在浏览器中仍只支持形状检查。
 
@@ -43,9 +53,15 @@ icon: Tag
 
 ## 修复：签名世代对齐真机，同步上游 b1 编码修复
 
-此前 `x-s` 的 `x0` 已更新为真机版本 `4.4.3`，而 `x-s-common` 的 `x1` 仍固定为 `4.3.5`。根据 2026-10-12 的真机抓包，现将 `x-s` 的 `x0`、`x-s-common` 的 `x1` 和 webprofile 的 `sdkVersion` 统一为 `4.4.3`；`x4` 和 `webBuild` cookie 更新为 `6.57.2`。站点构建号随发版递增，因此比上游 2026-09-25 记录的值新。
+此前 `x-s` 的 `x0` 已更新为真机版本 `4.4.3`，`x-s-common` 的 `x1` 仍是 `4.3.5`。
+根据 2026-10-12 的真机抓包，本版将 `x-s` 的 `x0`、`x-s-common` 的 `x1` 和 webprofile 的 `sdkVersion`
+统一为 `4.4.3`，并将 `x4` 与 `webBuild` cookie 更新为 `6.57.2`。站点构建号随发版递增，
+因此比上游 2026-09-25 记录的值新。
 
-同日同步了上游两笔提交：[`eb02ad9`](https://github.com/ikenxuan/xhshow-ts/commit/eb02ad985d7ce58766855f9788af47ab4a7c7c42)（v1.2.0：x-s-common 平台字段派生、XYS 的 `x4`~`x7`、webSsk）和 [`b138a4b`](https://github.com/ikenxuan/xhshow-ts/commit/b138a4bf195cdc8f0902022f3043e070157951f4)（b1 按浏览器格式编码）。其中 b1 修复对应此前在本仓观察到的问题。同步时也移除了不再需要的手工补丁：
+同日同步了上游两笔提交：[`eb02ad9`](https://github.com/ikenxuan/xhshow-ts/commit/eb02ad985d7ce58766855f9788af47ab4a7c7c42)
+（v1.2.0：x-s-common 平台字段派生、XYS 的 `x4`~`x7`、webSsk）和
+[`b138a4b`](https://github.com/ikenxuan/xhshow-ts/commit/b138a4bf195cdc8f0902022f3043e070157951f4)
+（b1 改为浏览器格式编码）。其中 b1 修复对应此前在本仓观察到的问题；同步时也移除了不再需要的手工补丁：
 
 - **b1 编码**：旧实现将 RC4 密文再次 `JSON.stringify` 后编码，生成了浏览器不会发送的数字数组文本。真机值为 1592 字符，本地旧值为 1844；修复后为 1596，与真机长度接近。
 - **模板覆盖**：上游已将 `x1` / `x4` 与真机对齐，因此移除手工覆盖。`SIGNATURE_XSCOMMON_TEMPLATE.x12` 是 getter（`${Date.now()};<会话起点>`）；用对象字面量替换整个模板会将其求值为固定字符串，导致请求时间不再更新。现在只保留 `DATA_WEB_BUILD` / `DATA_SDK_VERSION` 两处更新值，其余使用库默认模板。上游的 `forUserAgent()` 也未启用：缺少 UA 时它会回退到 `'PC'`，而真机发送的是 `"Windows"`。
@@ -54,7 +70,10 @@ icon: Tag
 
 ## 行为变更：HTTP 461 归为 `RISK_CONTROL`
 
-461 是小红书的风控状态码。此前它由通用状态码逻辑处理，返回 `kind: 'unknown'` / `code: 'PLATFORM_ERROR'` / `retryable: false`。现在 `xiaohongshuJudge` 会在通用 helper 之前识别 461，并返回 `kind: 'risk'` / `code: 'RISK_CONTROL'` / `retryable: true`，与 403 一致。若业务码已判定失败，仍以业务码为准，判定顺序不变。
+461 是小红书的风控状态码。此前它由通用状态码逻辑处理，返回 `kind: 'unknown'` /
+`code: 'PLATFORM_ERROR'` / `retryable: false`。现在 `xiaohongshuJudge` 会在通用 helper 之前识别 461，
+改为返回 `kind: 'risk'` / `code: 'RISK_CONTROL'` / `retryable: true`，与 403 一致。
+若业务码已判定失败，仍以业务码为准，判定顺序不变。
 
 461 可能返回表面成功的空数据：HTTP 461 配 `{"code":0,"success":true,"msg":"成功","data":{}}`。因此仅检查响应体无法识别该风控响应。461 不会触发传输层自动退避（该逻辑只处理 429 和 ≥500）；调用方可根据 `retryable` 和分钟级恢复窗口决定是否重试。
 
@@ -67,10 +86,20 @@ icon: Tag
 ## 端点与文档：`xsec_token` 会话绑定、`userNoteList` 签名回归 `XYS_`、`noteComments` 限流实测
 
 - **`xsec_token` 与会话绑定**：实测它同时绑定笔记或用户，以及发放 token 的会话。游客跨会话使用会返回 461。`noteDetail`、`noteComments`、`userNoteList`、`userProfile` 四个端点的参数文档已说明：应在同一会话中获取 token，或携带原游客 CK。
-- **`userNoteList` / `userProfile` 的 `xsec_token`**：游客调用必须传 token，有效登录 CK 可省略。`userNoteList` 的参数从必填改为可选；`userProfile` 新增可选参数。缺少 token 时，`userProfile` 返回未水合的空壳页面（HTTP 200，但 `userPageData={}`），`userNoteList` 会被风控软拒。不传 token 时 URL / query 与 v6 逐字节一致，已登录用户的既有请求不变。
-- **`userNoteList` 签名改回 `XYS_`**：2026-10-11 的真机复核显示，同一游客 cookie 下，`user_posted` 使用 `XYS_` 可返回 200 和真实数据，使用 `XYW_` 则返回 461 和空 data。beta.2 以来“数据接口自 2026-03 拒收 XYS_、必须换 XYW_”的结论未经线上验证，现已被推翻。改回后七个端点均使用 `XYS_`；`XYW_` 实现和形状检查仍保留，但当前没有端点引用。按必须使用 `XYW_` 调用会遇到 461。文档站的[小红书签名验证](/docs/v7/dev/sign-verify/xiaohongshu)页、验证器与内部页（`prepare` 计数、签名组织）已同步更新。
+- **`userNoteList` / `userProfile` 的 `xsec_token`**：游客调用必须传 token，有效登录 CK 可省略。
+  `userNoteList` 的参数从必填改为可选，`userProfile` 则新增可选参数。缺少 token 时，`userProfile` 返回未水合的空壳页面
+  （HTTP 200，但 `userPageData={}`），`userNoteList` 会被风控软拒。不传 token 时 URL / query 与 v6 逐字节一致，
+  已登录用户的既有请求不变。
+- **`userNoteList` 签名改回 `XYS_`**：2026-10-11 的真机复核显示，同一游客 cookie 下，`user_posted` 使用 `XYS_`
+  可返回 200 和真实数据；使用 `XYW_` 则返回 461 和空 data。beta.2 以来“数据接口自 2026-03 拒收 XYS_、必须换 XYW_”
+  的结论未经线上验证，现已被推翻。改回后七个端点均使用 `XYS_`；`XYW_` 实现和形状检查仍保留，但当前没有端点引用。
+  按必须使用 `XYW_` 调用会遇到 461。文档站的[小红书签名验证](/docs/v7/dev/sign-verify/xiaohongshu)页、验证器与内部页
+  （`prepare` 计数、签名组织）已同步更新。
 - **`userNoteList` 响应类型收紧**：从 `any` 换成样本派生的具名类型 `XiaohongshuUserNoteListResponse`（response-types 产物同步生成）。
-- **`noteComments` 限流实测**：`/comment/page` 的请求预算比 `/v1/feed` 更紧。同一会话下，`noteDetail` 可成功而评论端点返回 461，这是详情解析成功但评论失败的主要原因。限流和游客翻页限制都返回 461 加空 data，因此错误码无法区分，均归为 `RISK_CONTROL`。限流采用滑动窗口，退避需按分钟计算：实测间隔 1.5 秒连续请求 8 次，从第 3 次起连续失败；窗口空闲时，同一会话可连续成功 7 次。详见[笔记评论](/docs/v7/usage/api/http/xiaohongshu/noteComments)。
+- **`noteComments` 限流实测**：`/comment/page` 的请求预算比 `/v1/feed` 更紧。同一会话下，`noteDetail` 可成功而评论端点返回 461，是详情解析成功但评论失败的主要原因。
+  限流和游客翻页限制都返回 461 加空 data，因此错误码无法区分，均归为 `RISK_CONTROL`。
+  限流采用滑动窗口，退避需按分钟计算：实测间隔 1.5 秒连续请求 8 次，从第 3 次起连续失败；
+  窗口空闲时，同一会话可连续成功 7 次。详见[笔记评论](/docs/v7/usage/api/http/xiaohongshu/noteComments)。
 - **`number` 文档修正**：不传时会按单页上限翻页取满，而不是默认只取一页。`noteComments` 额外说明：省略该参数会多发一次请求，游客调用时第二次请求必被拒绝；传入较小的具体值可将请求数降为 1。快手 `comments` 的同类说明也已修正。
 
 ## 内部：测试串行与仓库卫生

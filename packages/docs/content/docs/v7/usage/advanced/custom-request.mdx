@@ -4,7 +4,9 @@ description: 请求未收录的接口，配置返回方式、请求选项、签�
 icon: PlugZap
 ---
 
-`client.<平台>.request` 基于 axios 实例，保留 `create`、`defaults`、`interceptors` 和 `params` 序列化等原生行为。请求会进入 amagi 执行管线，统一处理签名、cookie、judge、退避重试、事件与 trace，适合访问尚未收录的接口。
+`client.<平台>.request` 基于 axios 实例，保留 `create`、`defaults`、`interceptors` 和 `params` 序列化等原生行为。
+
+请求还会进入 amagi 执行管线，由管线统一处理签名、cookie、judge、退避重试、事件与 trace。它适合访问尚未收录的接口。
 
 四个平台都提供实例级 `request`。静态面没有可绑定的 cookie，因此不提供 `amagi.douyin.request`。
 
@@ -21,7 +23,7 @@ client.xiaohongshu.request
 
 `request` 提供两组结构相同的调用方法，区别在于返回值包装和失败处理。
 
-| | `request.<动词>` | `request.axios.<动词>` |
+| 入口 | `request.<动词>` | `request.axios.<动词>` |
 | --- | --- | --- |
 | 返回 | `AmagiResult<T>` 信封 | `AxiosResponse<AmagiResult<T>>` |
 | 失败 | 返回失败信封，**不抛** | reject `AxiosError` |
@@ -52,7 +54,9 @@ try {
 }
 ```
 
-两组方法都包含 `get`、`delete`、`post`、`put`、`patch` 和 `request`。五个动词使用 `(url, config?)`；`request(config)` 则将 `method`、`url`、`data` 一起传入，适合使用 `apiUrls` 返回的请求描述。两组方法共用实例、`defaults` 和 `interceptors`。
+两组方法都包含 `get`、`delete`、`post`、`put`、`patch` 和 `request`。
+
+五个动词使用 `(url, config?)`；`request(config)` 则将 `method`、`url`、`data` 一起传入，适合使用 `apiUrls` 返回的请求描述。两组方法共用实例、`defaults` 和 `interceptors`。
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -71,7 +75,7 @@ await client.bilibili.request.request({
 
 ### 用泛型标注返回类型
 
-`request` 不执行 `normalize`，返回类型默认为 `unknown`。两组方法都可通过泛型声明平台原始载荷的类型，成功分支的 `data` 会使用该类型。
+`request` 不执行 `normalize`，返回类型默认为 `unknown`。两组方法都可借助泛型声明平台原始载荷的类型；成功后，`data` 会使用该类型。
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -92,7 +96,7 @@ if (r.success) {
 
 ### 请求体放进 `config.data`
 
-五个动词统一使用 `(url, config)`，请求体放在 `config.data` 中。注意，它与 axios 原生的 `post(url, data, config)` 不同。
+五个动词统一使用 `(url, config)`，请求体放在 `config.data` 中；这一点与 axios 原生的 `post(url, data, config)` 不同。
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -127,7 +131,7 @@ await client.kuaishou.request.post(url, payload)
 
 | 字段 | 类型 | 作用 |
 | --- | --- | --- |
-| `sign` | `SignDecl` | 本次怎么签。注册器名（`string`）、`false`（不签），或一份 `SignStep[]` 反爬参数清单（见[精细控制反爬参数](#精细控制反爬参数)）。不给按平台默认 |
+| `sign` | `SignDecl` | 本次使用的签名方式：注册器名（`string`）、`false`（不签），或一份 `SignStep[]` 反爬参数清单（见[精细控制反爬参数](#精细控制反爬参数)）。不给时按平台默认 |
 | `cookie` | `false` | 本次**不带** cookie |
 | `signPath` | `string` | 签名用的接口路径。不给时从 URL 反推 pathname |
 | `dropHeaders` | `readonly string[]` | 从平台默认配置中移除指定请求头，名称不区分大小写 |
@@ -141,7 +145,9 @@ await client.kuaishou.request.post(url, payload)
 | 快手 | `'hxfalcon'` | `live_api` 与 H5 两套接口共用同一个签名器 |
 | 小红书 | 按 method 现算，`POST` 给 `'xhs-post'`，其余给 `'xhs-get'` | `'xhs-get-trace'`（多一个 `x-b3-traceid`）推不出来，要用的显式传 |
 
-裸请求的重试策略也按平台预置，语义和端点声明的 `retryOn` 一样。抖音是 `ANTIBOT_PAGE`（会重新签名换一套新令牌，重放同一套必被拦），B站是 `RISK_CONTROL`，快手是 `PLATFORM_UNAVAILABLE`，小红书没有默认重试。
+裸请求的重试策略也按平台预置，语义与端点声明的 `retryOn` 相同。
+
+抖音是 `ANTIBOT_PAGE`（重试会重新签名并换一套新令牌，重放同一套必被拦）；B站是 `RISK_CONTROL`；快手是 `PLATFORM_UNAVAILABLE`；小红书没有默认重试。
 
 ### cookie 与删头
 
@@ -187,7 +193,9 @@ await client.kuaishou.request.post(url, {
 
 ## 精细控制反爬参数
 
-通常按注册名选择预设签名即可，例如 `sign: 'a-bogus'`。需要调整 `msToken` 长度、移除某个步骤或自定义组合时，可用 `tools.signSteps` 提供的 step 工厂构建清单，再传给 `sign`。step 按 `douyin`、`bilibili`、`kuaishou`、`xiaohongshu` 四个命名空间组织。
+通常按注册名选择预设签名即可，例如 `sign: 'a-bogus'`。需要调整 `msToken` 长度、移除某个步骤或自定义组合时，可用 `tools.signSteps` 提供的 step 工厂构建清单，再传给 `sign`。
+
+这些 step 按 `douyin`、`bilibili`、`kuaishou`、`xiaohongshu` 四个命名空间组织。
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -201,7 +209,7 @@ const { douyin } = tools.signSteps
 await client.douyin.web.request.get(url, { amagi: { sign: [douyin.msToken(200), douyin.aBogus()] } })
 ```
 
-每个 step 负责计算一个参数，并写入 query 或 header。运行时会先按 `phase` 稳定排序（`prepare` → `token` → `sign` → `finalize`），再执行清单，而不是直接使用传入顺序。
+每个 step 负责计算一个参数，并写入 query 或 header。运行时会先按 `phase` 稳定排序（`prepare` → `token` → `sign` → `finalize`），再执行清单；传入顺序不会直接生效。
 
 | 命名空间 | step | phase | 作用 |
 | --- | --- | --- | --- |
@@ -218,17 +226,21 @@ await client.douyin.web.request.get(url, { amagi: { sign: [douyin.msToken(200), 
 | `bilibili` | `qtparam()` | `sign` | 视频流专属的整套签名 |
 | `kuaishou` | `hxfalcon()` | `sign` | `__NS_hxfalcon`，`live_api` 与 H5 两套接口通用 |
 
-默认 `'a-bogus'` 等价于 `douyin.douyinBogus(184)`。184 是抖音作品详情类接口的 `msToken` 长度，其余接口使用 116。自定义 step、注册名和平台默认签名共用同一批实现。内部结构见[签名与反爬](/docs/v7/dev/internals/signing)。
+默认 `'a-bogus'` 等价于 `douyin.douyinBogus(184)`。184 是抖音作品详情类接口的 `msToken` 长度，其余接口使用 116。自定义 step、注册名和平台默认签名共用同一批实现；内部结构见[签名与反爬](/docs/v7/dev/internals/signing)。
 
-各平台挑 step 时要注意的点如下。
+各平台的 step 注意事项如下。
 
-**抖音**按 `msToken` → `a_bogus` / `x_bogus` → `secsdk` 执行。`msToken()` 会覆盖 URL 中已有的值，供 `retryFresh` 重试生成新令牌。`secsdk()` 仅对策略表内的 path 生效，例如 `musicInfo` 和作品详情；对 `emojiList`、`search` 无效。三个 step 都要求**绝对 URL**；`xBogus()` 还要求 pathname 至少三段且带查询串。不满足时会在发出请求前返回 `kind: 'internal'` 的失败信封。
+**抖音**按 `msToken` → `a_bogus` / `x_bogus` → `secsdk` 执行。`msToken()` 会覆盖 URL 中已有的值，供 `retryFresh` 重试生成新令牌。`secsdk()` 仅对策略表内的 path 生效，例如 `musicInfo` 和作品详情；对 `emojiList`、`search` 无效。
+
+三个 step 都要求**绝对 URL**；`xBogus()` 还要求 pathname 至少三段且带查询串。不满足时会在发出请求前返回 `kind: 'internal'` 的失败信封。
 
 <Callout type="warn">
   想自己掌控 `msToken`（比如复用固定值），就不要把 `douyin.msToken()` 放进清单，只给 `[douyin.aBogus(), douyin.secsdk()]`，URL 里自己拼的 `msToken` 会原样保留，代价是 `retryFresh` 重试时不换新令牌。
 </Callout>
 
-**小红书**的 `xs(method, protocol)` 一次注入四个头。`method` 为 `'get'` 时签 query，为 `'post'` 时签 body；`protocol` 使用 `'xys'`，内置 13 条端点均采用该协议。另一种 `'xyw'` 使用 AES-128-CBC，目前没有端点采用，也未经验证。签名只使用路径，需通过 `amagi.signPath` 传入。
+**小红书**的 `xs(method, protocol)` 一次注入四个头。`method` 为 `'get'` 时签 query，为 `'post'` 时签 body；`protocol` 使用 `'xys'`，内置 13 条端点均采用该协议。
+
+另一种 `'xyw'` 使用 AES-128-CBC，目前没有端点采用，也未经验证。签名只使用路径，需通过 `amagi.signPath` 传入。
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -246,12 +258,18 @@ await client.xiaohongshu.request.request({
 ```
 
 <Callout type="warn">
-  **小红书 GET 用 step 手挑时，query 签不进去。** GET 的 `x-s` 要把 query 一起签进去，而这份参数只有接口声明在 `build` 时才产出，裸请求路径产不出。所以小红书的 GET 数据接口优先走 `fetcher`，或用注册名 `sign: 'xhs-get'`（带 `x-b3-traceid` 的用 `'xhs-get-trace'`）；手挑清单适合 POST。`traceId()` / `rap()` 这两个只补头的 step 不受影响。
+  **小红书 GET 用 step 手挑时，query 签不进去。** GET 的 `x-s` 要把 query 一起签进去，而这份参数只有接口声明在 `build` 时才产出，裸请求路径产不出。
+
+  所以小红书的 GET 数据接口优先走 `fetcher`，或用注册名 `sign: 'xhs-get'`（带 `x-b3-traceid` 的用 `'xhs-get-trace'`）；手挑清单适合 POST。`traceId()` / `rap()` 这两个只补头的 step 不受影响。
 </Callout>
 
-**B站**的 `wbi()` 给 URL 追加 `wts` / `w_rid`，`qtparam()` 是视频流专属，把登录判断、fnval 清晰度、wbi 签名整套封在一起，不能拆开自己拼。两者共用同一个签名器实例和 `/nav` 的 key 缓存，手挑和默认注册名不会多打一次 `/nav`。
+**B站**的 `wbi()` 给 URL 追加 `wts` / `w_rid`，`qtparam()` 是视频流专属，把登录判断、fnval 清晰度、wbi 签名整套封在一起，不能拆开自己拼。
 
-**快手**的 `live_api`（`/rest/k/*`）和 H5（`/rest/wd/*`）共用 `hxfalcon()`。签名需要 query、`signPath` 和 POST body，其中 body **必须是普通对象**。签名与 transport 会分别执行 `JSON.stringify`，两者结果必须一致；提前传入序列化字符串会报错。
+两者共用同一个签名器实例和 `/nav` 的 key 缓存，手挑和默认注册名不会多打一次 `/nav`。
+
+**快手**的 `live_api`（`/rest/k/*`）和 H5（`/rest/wd/*`）共用 `hxfalcon()`。签名需要 query、`signPath` 和 POST body，其中 body **必须是普通对象**。
+
+签名与 transport 会分别执行 `JSON.stringify`，两者结果必须一致；提前传入序列化字符串会报错。
 
 ## 可观测性
 
@@ -297,12 +315,14 @@ client.douyin.web.request.defaults.timeout = 8000
 ```
 
 <Callout type="info">
-  `create` 按字段合并 `amagi`。例如先配置 `amagi: { cookie: false }`，再在派生模块中配置 `amagi: { sign: false }`，前者仍会保留。与 axios 一样，派生实例继承默认值，但**不继承拦截器**，需要重新注册。
+  `create` 按字段合并 `amagi`。例如先配置 `amagi: { cookie: false }`，再在派生模块中配置 `amagi: { sign: false }`，前者仍会保留。
+
+  与 axios 一样，派生实例继承默认值，但**不继承拦截器**，需要重新注册。
 </Callout>
 
 ## 与 fetcher 的分工
 
-| | 平台业务方法（抖音先选 `web` / `app`） | `client.<平台>.request.<动词>` |
+| 对比项 | 平台业务方法（抖音先选 `web` / `app`） | `client.<平台>.request.<动词>` |
 | --- | --- | --- |
 | 请求哪类接口 | 注册表里声明过的端点 | 任何 URL |
 | 参数 | 端点声明的类型 + 运行时校验 | 自己拼 |
@@ -314,7 +334,10 @@ client.douyin.web.request.defaults.timeout = 8000
 
 ## 已知边界
 
-- **业务参数由调用方构造。** 签名器只补充签名参数，业务参数优先使用 `tools.<平台>.apiUrls`（抖音 23 个构造器中有 18 个包含 `verifyFp`）。URL 已有 `verifyFp` / `fp` 时，`aBogus()` / `xBogus()` 会在签名前将其对齐到 Cookie 的 `s_v_web_id`；Cookie 缺少该值或格式不符时保留原值。签名器不会自动添加这两个参数，构造器未覆盖的接口需自行判断，例如 `getGuestUserInfo` 等四条免鉴权接口均不含它们。命中 ttwid 缓存时，抖音签名器还会注入 `webid`，冷启动时不添加；省略安全，但传错会导致请求失败。
+- **业务参数由调用方构造。** 签名器只补充签名参数，业务参数优先使用 `tools.<平台>.apiUrls`（抖音 23 个构造器中有 18 个包含 `verifyFp`）。
+- **`verifyFp` / `fp` 只做对齐。** URL 已有 `verifyFp` / `fp` 时，`aBogus()` / `xBogus()` 会在签名前将其对齐到 Cookie 的 `s_v_web_id`；Cookie 缺少该值或格式不符时保留原值。
+- **签名器不会自动添加 `verifyFp` / `fp`。** 构造器未覆盖的接口需自行判断，例如 `getGuestUserInfo` 等四条免鉴权接口均不含它们。
+- **`webid` 依赖 ttwid 缓存。** 命中 ttwid 缓存时，抖音签名器还会注入 `webid`，冷启动时不添加；省略安全，但传错会导致请求失败。
 - **`signal` 取消不返回信封。** 取消时两组方法都会 reject `CanceledError`，需自行捕获异常。
 - **相对 URL 会在签名前置校验处失败。** 抖音 `a-bogus` 要求绝对地址，使用相对路径会在发出请求前返回 `kind: 'internal'` 的失败信封。
 - **不支持 `adapter`。** 类型通过 `Omit` 排除了该配置，运行时也会检查，避免绕开签名与信封处理。
@@ -327,7 +350,7 @@ client.douyin.web.request.defaults.timeout = 8000
 
 ## 与 `tools.<平台>.apiUrls` 配对
 
-`tools.<平台>.apiUrls` 是 **v7 的 URL 构造器**，只构造，不发请求。v6 那份不在 v7 门面上，要它从包顶层拿（`import { douyinApiUrls } from '@ikenxuan/amagi'`），或走 [`@ikenxuan/amagi/compat`](/docs/v7/usage/migration-v7)。
+`tools.<平台>.apiUrls` 是 **v7 的 URL 构造器**，只构造 URL，不发请求。v6 的同类实现不在 v7 门面上；需要时从包顶层导入（`import { douyinApiUrls } from '@ikenxuan/amagi'`），或使用 [`@ikenxuan/amagi/compat`](/docs/v7/usage/migration-v7) 入口。
 
 各平台构造器的返回形态不同：
 
@@ -375,7 +398,9 @@ const r = await client.xiaohongshu.request.request({
 })
 ```
 
-GET 那几条（`noteComments` / `userProfile` / `userNoteList` / `emojiList`）没有 `Body`。`userProfile` 的 `Url` 是 HTML 页地址，要签的 `apiPath` 是另一条路径。`userNoteList` 还得显式给 `sign: 'xhs-get-trace'`，四个 GET 里只有它走那个签名器。
+GET 那几条（`noteComments` / `userProfile` / `userNoteList` / `emojiList`）没有 `Body`。`userProfile` 的 `Url` 是 HTML 页地址，要签的 `apiPath` 是另一条路径。
+
+`userNoteList` 还需显式设置 `sign: 'xhs-get-trace'`，四个 GET 里只有它走那个签名器。
 
 ### 快手的三种描述对象
 
@@ -408,7 +433,9 @@ const r = await client.kuaishou.request.request({
 ```
 
 <Callout type="warn">
-  **`live_api` 描述不能套用上述写法。** 它的 `requiresSign` 可选，端点层和执行管线不读取该字段；是否签名由端点声明的 `sign` 决定。这批端点使用 `sign: 'hxfalcon'`，包括标注 `requiresSign: false` 的 `liveDetail`。因此 `live_api` 请求应省略 `sign` 使用平台默认值，或显式设为 `'hxfalcon'`。描述中也没有 `referer`，需按接口要求自行设置。
+  **`live_api` 描述不能套用上述写法。** 它的 `requiresSign` 可选，端点层和执行管线不读取该字段；是否签名由端点声明的 `sign` 决定。这批端点使用 `sign: 'hxfalcon'`，包括标注 `requiresSign: false` 的 `liveDetail`。
+
+  因此 `live_api` 请求应省略 `sign` 使用平台默认值，或显式设为 `'hxfalcon'`。描述中也没有 `referer`，需按接口要求自行设置。
 </Callout>
 
 ```ts twoslash
@@ -425,4 +452,4 @@ const r = await client.kuaishou.request.request({
 })
 ```
 
-GraphQL 那份要自己写 `method: 'POST'`，body 交给 `config.data`。它完全免鉴权，`amagi: { sign: false }` 就够。
+GraphQL 描述对象需要自行设置 `method: 'POST'`，请求体交给 `config.data`。这类接口完全免鉴权，设置 `amagi: { sign: false }` 即可。

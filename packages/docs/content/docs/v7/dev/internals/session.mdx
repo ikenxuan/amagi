@@ -33,13 +33,13 @@ return { lastPage, pages, items: collected.slice(0, target), interrupted? }
 
 翻页循环有以下约束：
 
-- `resolveTarget` 对非有限数使用 `maxPageSize`，负数取 0，其余值经 `Math.trunc` 截断。`number: 0` 不发请求，结果进入 `PaginateOutcome` 的 `empty: true` 分支，不含 `lastPage`。
+- `resolveTarget` 对非有限数使用 `maxPageSize`，负数取 0，其余值经 `Math.trunc` 截断。`number: 0` 不发请求；结果进入 `PaginateOutcome` 的 `empty: true` 分支，不含 `lastPage`。
 - 每轮都将 `pageSize` 写回 `countKey`，第一页也会限制页大小。
 - 停止条件先检查 `hasMore`，再检查本页 items 是否为空。
 - 不限制最大页数，目标条数是唯一硬边界；未达到目标时，由上述两个条件结束翻页。
 - `pageIntervalMs` 只作用于相邻两页之间，首页前和末页后不等待。等待函数由 `execute` 注入，测试可替换 `sleep`。
 
-`execute` 在首次 build / sign 前进入翻页分支。每页都会重新 `build` 和 `sign`，再执行 send、decode、judge 与 `retryOn`。因此 `meta.attempts` 为页数加各页重试次数；从第 2 页起，trace 的 `reason` 为 `page`。
+`execute` 在首次 build / sign 前进入翻页分支。每页都会重新 `build` 和 `sign`，再执行 send、decode、judge 与 `retryOn`。因此，`meta.attempts` 为页数加各页重试次数。从第 2 页起，trace 的 `reason` 为 `page`。
 
 ### 20 个端点的共同约定
 
@@ -50,7 +50,9 @@ return { lastPage, pages, items: collected.slice(0, target), interrupted? }
 3. 声明 `partial: 'tolerate'`，中途失败时保留已取数据，见下文「中途失败」。
 4. 快手的 5 个翻页端点设置 `pageIntervalMs`：评论、评论回复与用户作品为 `1200`，沿用 ksp 参考实现；两个搜索端点对连续翻页更敏感，设为 `10_000`。其余平台不设间隔。
 
-`merge` 通常浅拷贝最后一页，再将跨页累积的 items 写回列表字段。`lastPage` 必定有值，可直接展开 `...lastPage`，无需 `?? {}` 或额外类型断言。调用方得到的仍是平台原始响应结构，而不是分页内部结构：
+`merge` 通常浅拷贝最后一页，再将跨页累积的 items 写回列表字段。`lastPage` 必定有值，可直接展开 `...lastPage`，无需 `?? {}` 或额外类型断言。
+
+调用方得到的仍是平台原始响应结构，而不是分页内部结构：
 
 | 平台端点 | maxPageSize | items 字段 | hasMore 判据 |
 | -------- | ----------- | ---------- | ------------ |
@@ -79,8 +81,7 @@ SDK 不额外提供总页数或是否还有下一页等分页元信息。实际�
 完整结果的 `meta` 不含 `incomplete`。调用方需要区分完整与部分结果时，应检查该字段。
 
 <Callout type="info">
-  快手评论的 `pcursor` 由 `api.ts` 写入 GraphQL variables。`userWorkList` 的 `build` 曾丢失
-  `pcursor`，导致每页都请求首屏，现已修复；`endpoints.test.ts` 会检查第二页 URL 是否携带第一页游标。
+  快手评论的 `pcursor` 由 `api.ts` 写入 GraphQL variables。`userWorkList` 的 `build` 曾丢失 `pcursor`，导致每页都请求首屏，现已修复；`endpoints.test.ts` 会检查第二页 URL 是否携带第一页游标。
 </Callout>
 
 ## 会话（扫码登录）
@@ -111,7 +112,9 @@ stateDiagram-v2
 
 `LoginState` 是以 `phase` 为判别字段的联合类型，共 8 种状态。其中 `success`、`expired`、`rejected`、`risk` 和 `failed` 为终止态。
 
-`Credential` 结构为 `{ cookie, expiresAt?, raw }`。当前四个平台都只填写 `cookie` 和 `raw`，因为平台响应未提供可靠的会话过期时间。`Qrcode.expiresAt` 表示二维码的过期时间，不是凭证过期时间；例如 B站二维码在取码后 3 分钟过期。
+`Credential` 结构为 `{ cookie, expiresAt?, raw }`。当前四个平台都只填写 `cookie` 和 `raw`，因为平台响应未提供可靠的会话过期时间。
+
+`Qrcode.expiresAt` 表示二维码的过期时间，不是凭证过期时间；例如 B站二维码在取码后 3 分钟过期。
 
 ### 三种消费方式
 
@@ -149,9 +152,9 @@ const next = await session.next()
 ```
 
 <Callout type="warn">
-  **`watch()` 不返回 `AmagiResult`。** 返回类型为 `{ ok: true, credential } | { ok: false, error }`，
-  不含 `success`、`data`、`message` 或 `meta`。应读取 `outcome.credential.cookie`，而不是早期设计稿中的
-  `result.data.cookie`。`SmsChallenge.sendCode()` 与策略的三个方法同样使用 `{ ok }` 判别联合。
+  **`watch()` 不返回 `AmagiResult`。** 返回类型为 `{ ok: true, credential } | { ok: false, error }`，不含 `success`、`data`、`message` 或 `meta`。
+
+  应读取 `outcome.credential.cookie`，而不是早期设计稿中的 `result.data.cookie`。`SmsChallenge.sendCode()` 与策略的三个方法同样使用 `{ ok }` 判别联合。
 </Callout>
 
 ### 实现与设计文档的其余差异
@@ -173,7 +176,7 @@ const next = await session.next()
 
 ### 会话请求不带 Cookie 头
 
-会话的 HttpClient 构造 config 后会执行 `headers.delete('cookie')`，而会话流程没有对应的 `attachCookie` 步骤。因此 `ctx.cookie` 仅作为 B站策略中 `mergeSetCookie` 的初始值，不会作为请求头发送。
+会话的 HttpClient 构造 config 后会执行 `headers.delete('cookie')`，而会话流程没有对应的 `attachCookie` 步骤。因此，`ctx.cookie` 仅作为 B站策略中 `mergeSetCookie` 的初始值，不会作为请求头发送。
 
 ### v6 的登录方法仍在
 

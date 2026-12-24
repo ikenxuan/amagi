@@ -9,7 +9,7 @@ icon: FingerprintPattern
 平台签名代码位于 `src/platforms/<平台>/sign/`，通用机制定义在 `contracts/endpoint.ts`。
 
 <Callout type="info">
-本页介绍签名的组织方式。抖音会抽样校验签名，因此请求成功不能证明签名正确。验证方法见[签名验证](/docs/v7/dev/sign-verify)。
+  抖音会抽样校验签名，因此请求成功不能证明签名正确。验证方法见[签名验证](/docs/v7/dev/sign-verify)。
 </Callout>
 
 ## 两层：steps 是实现，signers 是薄壳
@@ -22,7 +22,9 @@ icon: FingerprintPattern
 依赖方向为 `signers.ts` → `steps.ts`。签名逻辑应放在 steps 中，不要在 signers 中重复实现。
 
 <Callout type="warn">
-端点声明使用 step 清单，`client.<平台>.request` 使用名称查表。过去两条路径各自实现签名逻辑，容易产生难以通过测试发现的差异。现在签名实现集中在 steps 中，其余入口只作封装。修改签名逻辑时应只改 `steps.ts`。
+  端点声明使用 step 清单，`client.<平台>.request` 使用名称查表。过去两条路径各自实现签名逻辑，容易产生难以通过测试发现的差异。
+
+  现在签名实现集中在 steps 中，其余入口只作封装。修改签名逻辑时应只改 `steps.ts`。
 </Callout>
 
 ## `SignPhase`：执行顺序由机制层保证
@@ -36,7 +38,9 @@ icon: FingerprintPattern
 | `sign` | 主签名 | `a_bogus` / `x_bogus` / `wbi` / `x-s` / `hxfalcon` |
 | `finalize` | 收尾 | 抖音 `secsdk` 重写整条 URL、小红书追加 `x-b3-traceid` |
 
-`stepsToSigner(steps)` 将 step 清单转换为签名函数。它先按 `phase` 稳定排序（`prepare` → `token` → `sign` → `finalize`），保留同阶段内的声明顺序，再依次调用 `apply`。因此 `[aBogus(), msToken()]` 与 `[msToken(), aBogus()]` 的执行顺序相同，token 阶段总在 sign 阶段之前。
+`stepsToSigner(steps)` 将 step 清单转换为签名函数。它先按 `phase` 稳定排序（`prepare` → `token` → `sign` → `finalize`），保留同阶段内的声明顺序，再依次调用 `apply`。
+
+因此，`[aBogus(), msToken()]` 与 `[msToken(), aBogus()]` 的执行顺序相同，token 阶段总在 sign 阶段之前。
 
 ```ts
 // contracts/endpoint.ts —— 两条路共用这一个函数
@@ -63,7 +67,7 @@ export const stepsToSigner = (steps: readonly SignStep[]): SignFn => {
 两种入口最终都使用 `steps.ts` 中的工厂和同一个 `stepsToSigner`。因此，手动指定 `[wbi()]` 与使用默认名称 `'wbi'` 会执行相同的签名实现。
 
 <Callout type="info">
-`SignDecl` 也支持注册名字符串和一次性函数。字符串用于引用平台预设；函数用于一次性自定义签名。二者与 step 清单共存。
+  `SignDecl` 也支持注册名字符串和一次性函数。字符串用于引用平台预设；函数用于一次性自定义签名。二者与 step 清单共存。
 </Callout>
 
 ## 有状态的签名器是进程内共享的
@@ -74,11 +78,13 @@ export const stepsToSigner = (steps: readonly SignStep[]): SignFn => {
 - **快手 `hxfalcon`**：`__NS_hxfalcon` 的计算带有调用计数、启动随机数与匿名 kww 缓存，由模块级的 `sharedKuaishouSigner = createKuaishouSigner()` 持有。`count` 每签一次递增，`startupRandom` 在签名器创建时随机一次，此后整个进程复用同一个值。
 
 <Callout type="warn">
-`sharedWbi` 和 `sharedKuaishouSigner` 是模块级常量，因此新建客户端不会重置状态。多个实例使用同一份 `/nav` 缓存和 hxfalcon 计数。测试需要隔离状态时，分别调用 `resetSharedWbiCache()` 和 `resetKuaishouSignerState()`。
+  `sharedWbi` 和 `sharedKuaishouSigner` 是模块级常量，因此新建客户端不会重置状态。多个实例使用同一份 `/nav` 缓存和 hxfalcon 计数。
+
+  测试需要隔离状态时，分别调用 `resetSharedWbiCache()` 和 `resetKuaishouSignerState()`。
 </Callout>
 
 这样设计是因为 `/nav` key 与账号无关，而 hxfalcon 计数表示同一浏览器会话累计发送的请求数。
 
 ## 一句话记住分层
 
-修改签名逻辑时编辑 `steps.ts`；添加注册名时编辑 `signers.ts`；调整执行顺序时修改 step 的 `phase`，不要依赖端点中的数组顺序。验证方法见[签名验证](/docs/v7/dev/sign-verify)，请求成功并不能证明签名正确。
+修改签名逻辑时编辑 `steps.ts`；添加注册名时编辑 `signers.ts`；调整执行顺序时修改 step 的 `phase`，不要依赖端点中的数组顺序。验证方法见[签名验证](/docs/v7/dev/sign-verify)。

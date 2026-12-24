@@ -4,7 +4,7 @@ description: 15 个事件的触发点、meta 关联信息与 v6/v7 总线的区�
 icon: Antenna
 ---
 
-v6 的事件总线是**全局单例**，事件负载也没有关联 ID；多实例并发时，监听器无法判断事件来自哪个实例。v7 改为实例级总线，并在负载中加入关联 ID。
+v6 的事件总线是**全局单例**，事件负载也没有关联 ID。多实例并发时，监听器无法判断事件来自哪个实例。v7 改为实例级总线，并在负载中加入关联 ID。
 
 仓库目前仍保留两套名称相近的事件系统，而且两套都在公开导出面上：
 
@@ -22,7 +22,9 @@ v6 的事件总线是**全局单例**，事件负载也没有关联 ID；多实�
 | 谁在写它 | v7 管线（execute / transport / session） | `transport/legacy.ts`、抖音 passport、`/compat` 的迁移提示 |
 
 <Callout type="warn">
-  `amagi.events` 与 `client.events` **不是同一个对象**：前者等于 v6 单例 `amagiEvents`，后者是实例级总线。监听 v7 事件请使用 `client.events` 或 `client.on(...)`；`amagi.on(...)` 收不到 v7 事件。测试也断言不同 client 的总线互不相同。
+  `amagi.events` 与 `client.events` **不是同一个对象**。前者等于 v6 单例 `amagiEvents`，后者是实例级总线。
+
+  监听 v7 事件请使用 `client.events` 或 `client.on(...)`；`amagi.on(...)` 收不到 v7 事件。测试也断言不同 client 的总线互不相同。
 </Callout>
 
 三条 KNOWN-DEFECT 用例和快照记录了 v6 总线的现状：负载没有关联 ID、已声明的 `http:*` 事件从不触发、自由函数会写入全局单例。由于它仍是公开导出，不能直接删除。
@@ -35,7 +37,9 @@ v6 的事件总线是**全局单例**，事件负载也没有关联 ID；多实�
 2. 逐平台传进 `makeClientCtx` 的 `assembly.bus` → `ctx.bus` 让 `execute` 能发 `api:*`；
 3. `ctx.scope` 在每次调用时把 `createTransportEmitter(bus, meta)` 装进那一次的 `HttpClient` → `http:*` / `network:*` / `log:warn` / `log:error` 才真的发出去。
 
-三条连接都必须完成，否则 `client.events` 收不到事件。这个问题曾实际发生：事件槽位与装配方分别定义，却没有接通。现在装配使用具名的 `CtxAssembly` 对象，便于发现未接入的槽位。
+三条连接都必须完成，否则 `client.events` 收不到事件。这个问题曾实际发生：事件槽位与装配方分别定义，却没有接通。
+
+现在装配使用具名的 `CtxAssembly` 对象，便于发现未接入的槽位。
 
 只有 `createClient` 传入 `assembly`。静态 Fetcher、bound Fetcher 和 HTTP 路由不传，因此不会发送实例总线事件。
 
@@ -83,7 +87,9 @@ flowchart LR
   T --> E --> B
 ```
 
-`meta()` 是闭包，每次调用现算 `durationMs` 与 `attempts`。所以两条 `http:request` 事件上的 `attempts` 依次是 `1`、`2` —— 有测试直接断言这个序列，它同时证明了惰性求值和「一次调用共享一个 `requestId`」。
+`meta()` 是闭包，每次调用现算 `durationMs` 与 `attempts`。因此，两条 `http:request` 事件上的 `attempts` 依次是 `1`、`2`。
+
+有测试直接断言这个序列，它同时证明了惰性求值和「一次调用共享一个 `requestId`」。
 
 ### `debug` 不影响事件发射
 
@@ -92,9 +98,9 @@ flowchart LR
 1. 失败信封多一个 `error.raw`（原始响应）；
 2. 信封的 `meta.trace` 带每次底层请求的明细。
 
-trace 始终登记并计数，也始终出现在 `http:*` 事件负载中；`debug` 只决定是否把明细附在信封上。`trace` 与 `error.raw` 共用同一个开关，没有单独的 trace 开关。
+trace 始终登记并计数，也始终出现在 `http:*` 事件负载中。`debug` 只决定是否把明细附在信封上。`trace` 与 `error.raw` 共用同一个开关，没有单独的 trace 开关。
 
-关闭时，信封不包含这两个键，而非将其值设为 `undefined`，以保持运行时形状与类型声明一致。
+开关关闭时，信封不包含这两个键，而非将其值设为 `undefined`，以保持运行时形状与类型声明一致。
 
 ### 会话事件用的是另一套 id 空间
 
@@ -104,7 +110,7 @@ trace 始终登记并计数，也始终出现在 `http:*` 事件负载中；`deb
 
 ### 还有一条零消费者的全局总线
 
-`runtime/events.ts` 还定义了 `defaultEventBus = createEventBus('global')`。源码注释注明它在生产代码中没有消费者；它既不是 v6 的 `amagiEvents`，也没有订阅者。
+`runtime/events.ts` 还定义了 `defaultEventBus = createEventBus('global')`。源码注释注明它在生产代码中没有消费者：它既不是 v6 的 `amagiEvents`，也没有订阅者。
 
 ## 使用事件
 

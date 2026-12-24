@@ -4,9 +4,9 @@ description: AmagiResult、AmagiError、EndpointDef 的结构，以及结果信�
 icon: ShieldCheck
 ---
 
-`packages/core/src/contracts/` 定义全仓共用的契约，共九个文件、约 1300 行。仓库内的其他模块可以依赖它，但它不依赖仓库内的模块；外部依赖仅有 zod 和 axios 的类型导入。
+`packages/core/src/contracts/` 定义全仓共用的契约，共 11 个文件、约 1900 行。仓库内的其他模块可以依赖它，但它自身不依赖仓库内的模块。外部依赖仅有 zod 和 axios 的类型导入。
 
-## 九个文件
+## 11 个文件
 
 | 文件 | 内容 |
 | ---- | ---- |
@@ -95,7 +95,17 @@ const maybe = r.data
 
 `ErrorKind` 12 个大类（按声明顺序）：`validation` / `auth` / `rate_limit` / `risk` / `not_found` / `forbidden` / `unavailable` / `network` / `timeout` / `parse` / `internal` / `unknown`。
 
-`AmagiErrorCode` 按类分组：参数（`PARAM_INVALID` / `PARAM_MISSING`）、身份（`COOKIE_MISSING` / `COOKIE_EXPIRED` / `LOGIN_REQUIRED`）、风控（`RATE_LIMITED` / `RISK_CONTROL` / `CAPTCHA_REQUIRED` / `SIGNATURE_REFUSED`）、可见性（`NOT_FOUND` / `DELETED` / `PRIVATE` / `GEO_RESTRICTED` / `PAID_CONTENT` / `SOURCE_RESTRICTED` / `CONTENT_FILTERED`）、网络（`PLATFORM_ERROR` / `PLATFORM_UNAVAILABLE` / `NETWORK_ERROR` / `TIMEOUT`）、解析（`EMPTY_RESPONSE` / `DECODE_FAILED` / `ANTIBOT_PAGE`）、兜底（`INTERNAL_ERROR` / `UNKNOWN_ERROR`）。
+`AmagiErrorCode` 按类分组：
+
+| 类别 | 错误码 |
+| ---- | ------ |
+| 参数 | `PARAM_INVALID` / `PARAM_MISSING` |
+| 身份 | `COOKIE_MISSING` / `COOKIE_EXPIRED` / `LOGIN_REQUIRED` |
+| 风控 | `RATE_LIMITED` / `RISK_CONTROL` / `CAPTCHA_REQUIRED` / `SIGNATURE_REFUSED` |
+| 可见性 | `NOT_FOUND` / `DELETED` / `PRIVATE` / `GEO_RESTRICTED` / `PAID_CONTENT` / `SOURCE_RESTRICTED` / `CONTENT_FILTERED` |
+| 网络 | `PLATFORM_ERROR` / `PLATFORM_UNAVAILABLE` / `NETWORK_ERROR` / `TIMEOUT` |
+| 解析 | `EMPTY_RESPONSE` / `DECODE_FAILED` / `ANTIBOT_PAGE` |
+| 兜底 | `INTERNAL_ERROR` / `UNKNOWN_ERROR` |
 
 这里使用 `as const` 数组和联合类型，不使用 `enum`；源码注释记录了这一选择与 v6 的两处 enum 缺陷。
 
@@ -122,7 +132,9 @@ type Judge = (raw: unknown, http: { status: number; headers?: JudgeHeaders }) =>
 
 `http.headers` 是本次响应的头。`JudgeHeaders` 只要求大小写不敏感的 `get` 方法，`AmagiHeaders` 满足这一要求。`execute` 总会传入 headers；直接调用 judge 时可以省略，此时按没有响应头处理。
 
-这个参数用于识别抖音验证中心的滑块或文字验证：这类响应的 HTTP 状态仍为 200，验证指令只出现在 `bdturing-verify` / `x-vc-bdturing-parameters` 头中，body 可能为空或看起来正常。抖音 judge 因此优先检查「2xx + 验证头」，判为 `risk` / `CAPTCHA_REQUIRED`；`subtype` 为 `nocaptcha_collect` 的无感采集除外。
+这个参数用于识别抖音验证中心的滑块或文字验证。这类响应的 HTTP 状态仍为 200，验证指令只出现在 `bdturing-verify` / `x-vc-bdturing-parameters` 头中，body 可能为空或看起来正常。
+
+抖音 judge 因此优先检查「2xx + 验证头」，判为 `risk` / `CAPTCHA_REQUIRED`；`subtype` 为 `nocaptcha_collect` 的无感采集除外。
 
 ## 请求与响应描述
 
@@ -131,7 +143,7 @@ type Judge = (raw: unknown, http: { status: number; headers?: JudgeHeaders }) =>
 `RawResponse` 是 transport 的产物：`status` / `headers` / `body` / `durationMs` / `url` 必填，`statusText` / `setCookie` 可选。
 
 <Callout type="info">
-`setCookie` 单独保留原始数组。`headers` 中的 `set-cookie` 会用 `'; '` 合并成字符串，无法再还原为原始数组；游客 cookie 身份切换和 B站会话登录都需要逐条处理。
+  `setCookie` 单独保留原始数组。`headers` 中的 `set-cookie` 会用 `'; '` 合并成字符串，无法再还原为原始数组。游客 cookie 身份切换和 B站会话登录都需要逐条处理。
 </Callout>
 
 `AmagiHeaders` 是大小写不敏感的 header 容器。内部 Map 以小写名称为 key，value 保留最后一次写入的名称大小写和值。
@@ -152,15 +164,19 @@ type Judge = (raw: unknown, http: { status: number; headers?: JudgeHeaders }) =>
 
 **`type<T>()` 是幻影令牌。** 它只有一个 `readonly __type?: T` 字段，运行时返回空对象。`TData` 从该字段推导。
 
-**`compute` 参与 `TData` 推导，可能覆盖 `response`。** 仅声明 `compute` 时，类型可由返回值推导；同时声明 `response` 时，应显式标注 `compute` 的返回类型，避免 `data` 被宽松推导。
+**`compute` 参与 `TData` 推导，可能覆盖 `response`。** 仅声明 `compute` 时，类型可由返回值推导。同时声明 `response` 时，应显式标注 `compute` 的返回类型，避免 `data` 被宽松推导。
 
-**`normalize`、`aggregate` 和 `paginate.merge` 的返回类型均包在 `NoInfer<TData>` 中，只做检查，不参与推导。** 非 `compute` 端点的 `TData` 由 `response` 令牌确定；整形钩子返回的形状不符时会编译报错，不会放宽 `data` 类型。
+**`normalize`、`aggregate` 和 `paginate.merge` 的返回类型均包在 `NoInfer<TData>` 中，只做检查，不参与推导。** 非 `compute` 端点的 `TData` 由 `response` 令牌确定。整形钩子返回的形状不符时会编译报错，不会放宽 `data` 类型。
 
 **三种结果整形方式最多选一种：** `normalize` 用于通用整形，`aggregate` 用于同构分段并发，`paginate.merge` 用于翻页结果。
 
-其中，`aggregate` 与 `normalize` 在类型层互斥。同构分段并发时，execute 只使用 `aggregate`，会忽略 `normalize`；因此 `defineXxxEndpoint` 的入参使用 `ExclusiveShaping`（`{ aggregate?: undefined } | { normalize?: undefined }`），在编译时阻止同时声明两者。`test/contracts/endpoint-paginate.test.ts` 也有同名检查，提供中文错误提示。
+其中，`aggregate` 与 `normalize` 在类型层互斥。同构分段并发时，execute 只使用 `aggregate`，会忽略 `normalize`。
 
-`AnyEndpointDef` 使用 `any` 而不是 `unknown`，因为 `TParams`（`build` 等的形参）与 `TPage` / `TItem`（`paginate.items` 的形参）位于逆变位置。使用 `unknown` 会导致具体端点无法赋值。`ParsedOf` / `DataOf` 等 helper 的 `extends` 模式和 `execute` 的 `def` 形参也因此使用 `any`。
+因此，`defineXxxEndpoint` 的入参使用 `ExclusiveShaping`（`{ aggregate?: undefined } | { normalize?: undefined }`），在编译时阻止同时声明两者。`test/contracts/endpoint-paginate.test.ts` 也有同名检查，提供中文错误提示。
+
+`AnyEndpointDef` 使用 `any` 而不是 `unknown`，因为 `TParams`（`build` 等的形参）与 `TPage` / `TItem`（`paginate.items` 的形参）位于逆变位置。使用 `unknown` 会导致具体端点无法赋值。
+
+`ParsedOf` / `DataOf` 等 helper 的 `extends` 模式和 `execute` 的 `def` 形参也因此使用 `any`。
 
 三个类型提取器分别为 `ParsedOf`（校验后的形状）、`ParamsSchemaOf` 和 `DataOf`。SDK fetcher 使用 `ParsedOf` 声明参数，避免 `zod.coerce` 的 input 类型 `unknown` 放宽数字参数。HTTP 入口仍接收未校验的输入，经 schema coerce 后可将数字字符串转为数字。
 
@@ -168,13 +184,15 @@ type Judge = (raw: unknown, http: { status: number; headers?: JudgeHeaders }) =>
 
 端点的 `response` 引用 `@ikenxuan/amagi-response-types` 的生成类型，如 `BilibiliCommentsResponse` 和 `DouyinVideoWorkResponse`。这些类型由 `packages/typegen` 从真实响应样本派生，名称带完整平台前缀。
 
-当前注册表有 101 个端点：85 个使用生成响应类型，两个 B站 AV↔BV `compute` 端点使用本地声明；其余 14 个没有录制样本，暂用 `any`，并在 `response-mapping.test-d.ts` 中逐条以 `toBeAny()` 断言登记。补充样本并运行 `pnpm gen:types` 后，`test/contracts/response-source.test.ts` 会提示可替换的端点声明。
+当前注册表有 101 个端点。85 个使用生成响应类型，两个 B站 AV↔BV `compute` 端点使用本地声明。其余 14 个没有录制样本，暂用 `any`，并在 `response-mapping.test-d.ts` 中逐条以 `toBeAny()` 断言登记。
+
+补充样本并运行 `pnpm gen:types` 后，`test/contracts/response-source.test.ts` 会提示可替换的端点声明。
 
 响应类型只使用生成树或 `any`，不引用手写协议类型。`xiaohongshu/userProfile` 是生成树已有类型但仍保留 `any` 的例外：现有生成类型描述的是已弃用的 HTML 形状，需重录样本后替换。
 
 v6 的实测快照树 `src/types/ReturnDataType/`（168 文件）**仍在导出、仍是 v6 兼容面**，但**不再是端点声明的来源**。
 
-生成树和 v6 快照树的响应类型在顶层与嵌套层都带索引签名（`[property: string]: any`）。读取平台新增的未声明字段不会产生编译错误，因此平台新增字段不算 breaking change；类型测试会逐平台检查这一约定。
+生成树和 v6 快照树的响应类型在顶层与嵌套层都带索引签名（`[property: string]: any`）。读取平台新增的未声明字段不会产生编译错误，因此平台新增字段不算 breaking change。类型测试会逐平台检查这一约定。
 
 <Callout type="warn">
   索引签名使用 `any`，不是 `unknown`，类型测试通过 `toBeAny()` 检查这一点。
@@ -188,7 +206,7 @@ v6 的实测快照树 `src/types/ReturnDataType/`（168 文件）**仍在导出�
 - 它**不是**平台 API 的版本，也不是 amagi 的版本。
 - 它的语义是「**同一判别式取值下仍然存在无法合并的形状差异**」时的形状序号。
 
-当前没有 `_V1`。此前转发动态的 `DYNAMIC_TYPE_AV` 和 `DYNAMIC_TYPE_DRAW` 各有一个，逐字段比对后确认属于抓包差异，并非独立变体：同一接口的两次响应中，一份有 `editable`，另一份有 `decoration_card`；`topic` 在一份中为对象，在另一份中为 `null`。
+当前没有 `_V1`。此前转发动态的 `DYNAMIC_TYPE_AV` 和 `DYNAMIC_TYPE_DRAW` 各有一个，逐字段比对后确认属于抓包差异，并非独立变体。同一接口的两次响应中，一份有 `editable`，另一份有 `decoration_card`；`topic` 在一份中为对象，在另一份中为 `null`。
 
 2026-09-04 将它们分别合并为带可选字段的类型，手写树减少约 990 行。`packages/typegen` 的第一个测试用例由这两份类型反推样本，检查合并器能否将其合为一个形状。
 

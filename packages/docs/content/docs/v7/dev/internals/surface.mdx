@@ -22,7 +22,9 @@ const bv = tools.bilibili.avToBv(170001)
 
 <auto-type-table path="../../../../../../core/src/client/options.ts" name="ClientOptions" />
 
-配置按平台和端分组。请求配置依次合并全局 `request`、平台 `request`、抖音端 `request` 和方法第二参，后者优先。`douyin.web.cookie` 仅用于 Web；App 通过 `douyin.app.signerBaseUrl` 指向的服务维护身份与签名。
+配置按平台和端分组。请求配置依次合并全局 `request`、平台 `request`、抖音端 `request` 和方法第二参，后者优先。
+
+`douyin.web.cookie` 仅用于 Web；App 通过 `douyin.app.signerBaseUrl` 指向的服务维护身份与签名。
 
 ### 实例形状
 
@@ -36,7 +38,9 @@ const bv = tools.bilibili.avToBv(170001)
 | `client.bilibili` | 业务方法、`request`、`auth`，续期在 `auth.refresh` |
 | `client.kuaishou` / `client.xiaohongshu` | 业务方法、`request`、`auth` |
 
-方法名定义在 `client/api-names.ts`。`createApi` 复用由 registry 派生的方法，数据接口继续共用 runtime、签名、judge、翻页与事件。`DataApi` 和 `AuthApi` 根据注册表与名称映射推导参数和响应类型；具名接口可避免 IDE 展开整张端点表。
+方法名定义在 `client/api-names.ts`。`createApi` 复用由 registry 派生的方法，数据接口继续共用 runtime、签名、judge、翻页与事件。
+
+`DataApi` 和 `AuthApi` 根据注册表与名称映射推导参数和响应类型；具名接口可避免 IDE 展开整张端点表。
 
 `debug` 同时控制 `error.raw` 与 `meta.trace`，默认关闭。实例事件总线与历史静态 `amagi.events` 全局总线互相独立。
 
@@ -76,7 +80,9 @@ const bv = tools.bilibili.avToBv(170001)
 
 ## `/compat`
 
-`/compat` 的默认导入保留 v6 参数、`.fetcher`、`.login` 和 `<平台>ApiUrls`。业务结果经包装后恢复顶层 `code` 与旧错误字段，参数校验失败时重新抛出 `ValidationError`；HTTP 路由仍返回 v7 信封。兼容层会在整个 v7 版本中保留，计划于 v8 移除。
+`/compat` 的默认导入保留 v6 参数、`.fetcher`、`.login` 和 `<平台>ApiUrls`。业务结果经包装后恢复顶层 `code` 与旧错误字段，参数校验失败时重新抛出 `ValidationError`；HTTP 路由仍返回 v7 信封。
+
+兼容层会在整个 v7 版本中保留，计划于 v8 移除。
 
 兼容入口的具名 `createClient`、`amagi` 和 `CreateApp` 仍指向新门面。只有默认导入以及显式覆盖的旧工厂和 Fetcher 使用兼容语义。
 

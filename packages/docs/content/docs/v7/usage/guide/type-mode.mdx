@@ -95,10 +95,10 @@ const work = unwrap(await client.bilibili.videoInfo({ bvid: 'BV1xx411c7mD' }))
 console.log(work.View)
 ```
 
-`unwrap` 抛出 `AmagiThrownError`（`Error` 子类）。`kind`、`code`、`message`、`retryable` 等字段直接位于异常实例上；`catch (e) { (e as AmagiError).kind }` 可以读取对应字段。原始错误保存在 `e.error`，`error.cause` 原样传给 `Error.cause`。
+`unwrap` 失败时抛出 `AmagiThrownError`（`Error` 子类）。异常实例直接提供 `kind`、`code`、`message` 和 `retryable` 等字段；在 `catch` 中将 `e` 断言为 `AmagiError` 后即可读取。`e.error` 保留原始 `AmagiError`，底层原因会传给 `Error.cause`。
 
 <Callout type="info">
-  执行管线将参数校验失败、平台业务错误、网络错误和内部异常映射为 `success: false`，不会 reject。`unwrap` 只是调用方显式将失败转为异常。如需恢复 v6 信封与抛出语义（含顶层 `code`），使用 [`@ikenxuan/amagi/compat`](/docs/v7/usage/guide/sdk)。
+  执行管线会将参数校验失败、平台业务错误、网络错误和内部异常映射为 `success: false`，不会 reject。调用 `unwrap` 才会显式把失败转为异常。需要恢复 v6 信封与抛出语义（包括顶层 `code`）时，使用 [`@ikenxuan/amagi/compat`](/docs/v7/usage/guide/sdk)。
 </Callout>
 
 ## 失败分支里的 `error.challenge`
@@ -124,7 +124,9 @@ if (!r.success && r.error.challenge) {
 
 amagi 不识别验证码、不模拟轨迹，也不自动处理滑块。
 
-抖音、快手和小红书支持验证信号提取；B站的 `error.challenge` 恒为 `undefined`。抖音 WAF / VMP 的纯工作量证明由管线处理并立即重放（`trace.reason === 'challenge'`，不退避）；滑块仍需真人操作，会返回 `CAPTCHA_REQUIRED`，且不自动重试。`error.challenge` 不受 `debug` 影响，client、HTTP 路由和静态 fetcher 均可读取。
+抖音、快手和小红书支持提取验证信号；B站的 `error.challenge` 恒为 `undefined`。抖音 WAF / VMP 的纯工作量证明由管线处理并立即重放（`trace.reason === 'challenge'`，不退避）。滑块仍需真人操作，会返回 `CAPTCHA_REQUIRED`，且不会自动重试。
+
+`error.challenge` 不受 `debug` 影响，client、HTTP 路由和静态 Fetcher 均可读取。
 
 ## 字段表
 

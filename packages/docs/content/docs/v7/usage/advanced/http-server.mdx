@@ -25,7 +25,7 @@ client.startServer(4567)
 启动后：
 
 - 平台路由挂在 `/api/<platform>` 下，见下方「路由结构」
-- 根路径 `/` 与 `/docs` 会 301 跳到站外的 Apifox 文档（兼容旧入口）；v7 的接口清单在本站，见下方「接口清单」
+- 根路径 `/` 会 301 跳到 Apifox；默认情况下 `/docs` 也跳到 Apifox。启用 OpenAPI 后，`/docs` 改跳本站的端点参考
 
 ## 路由结构
 
@@ -40,14 +40,12 @@ client.startServer(4567)
 
 ## 接口清单
 
-端点、参数和响应结构见侧边栏的 **HTTP 端点参考**。参考按平台分组，每个端点一页，例如 [B站 · 视频作品详细信息](/docs/v7/usage/api/http/bilibili/videoInfo)。
-
-端点清单由注册表生成，增删改名会直接反映到这里。
+端点、参数和响应结构见侧边栏的 **HTTP 端点参考**。清单由注册表生成并按平台分组，每个端点一页，例如 [B站 · 视频作品详细信息](/docs/v7/usage/api/http/bilibili/videoInfo)；注册表的增删改名会同步到参考页。
 
 <Callout type="warn">
-参考页自带的 playground 直连本地 amagi 服务（默认 `http://127.0.0.1:4567`），使用前需先启动服务。
+参考页的 playground 会请求本机 amagi 服务（默认 `http://127.0.0.1:4567`），使用前先启动服务。
 
-playground 请求本机端口时可能被跨域策略拦截。可改用 curl / Postman 请求本机端口，或按下方「自定义路由」添加 CORS 中间件。
+浏览器可能因跨域策略拦截本机请求。可改用 curl / Postman，或按下方「自定义路由」添加 CORS 中间件。
 
 </Callout>
 
@@ -106,7 +104,7 @@ playground 请求本机端口时可能被跨域策略拦截。可改用 curl / P
 ## 鉴权与监听地址
 
 <Callout type="warn">
-  `client.startServer(port)` 沿用 v6 行为：**没有任何鉴权**，且监听在 `'::'`（公网 IPv4/IPv6 双栈）。服务端拿着你的四平台 cookie，任何能连到这个端口的人都能用你的身份取数据 —— 不要暴露到公网。
+  `client.startServer(port)` 沿用 v6 行为：**没有鉴权**，且监听在 `'::'`（公网 IPv4/IPv6 双栈）。任何能连到这个端口的人都能使用服务端配置的 Cookie 发请求；不要暴露到公网。
 </Callout>
 
 `client.startServer` 的第二个参数可选。设为 `{ openapi: true }` 后，服务会增加 `GET /openapi.json`，按本机版本即时生成规范，并将 `/docs` 改为跳转本站端点参考。省略时保持 v6 行为。
@@ -138,7 +136,7 @@ playground 请求本机端口时可能被跨域策略拦截。可改用 curl / P
 
 ## 自定义路由
 
-四个平台均公开导出路由工厂。可选择需要的路由挂到自己的 Express 应用上，`client.startServer` 内部也使用这些工厂：
+四个平台都公开导出路由工厂，可按需挂到自己的 Express 应用。`client.startServer` 内部也使用这些工厂：
 
 ```ts twoslash
 import { express } from '@ikenxuan/amagi'
@@ -154,14 +152,18 @@ app.use('/api/douyin', createDouyinRoutes('ttwid=...'))
 app.listen(3000, '127.0.0.1')
 ```
 
-四个工厂分别是 `createDouyinRoutes`、`createBilibiliRoutes`、`createKuaishouRoutes` 和 `createXiaohongshuRoutes`，签名均为 `(cookie: string, requestConfig?: RequestConfig) => Router`。它们与 `startServer` 挂载相同的注册表路由。省略第二个参数时会使用平台默认的 UA、超时和必需 header，通常无需额外配置。
+工厂名为 `createDouyinRoutes`、`createBilibiliRoutes`、`createKuaishouRoutes` 和 `createXiaohongshuRoutes`，签名均为 `(cookie: string, requestConfig?: RequestConfig) => Router`。它们挂载与 `startServer` 相同的注册表路由。
+
+省略第二个参数时，工厂使用平台默认的 UA、超时和必需 header，通常无需额外配置。
 
 ## 抖音 App 路由
 
-初始化 `amagi({ douyin: { app: { signerBaseUrl: 'http://127.0.0.1:8787' } } })` 后启动服务，
-新版 App 签名接口与 Web 接口位于同一个 `/api/douyin` 下，路由使用 `app_` 前缀。
-例如 `GET /api/douyin/app_fetch_work_comments?aweme_id=7700469970560611833&number=20`。
-签名地址默认空；未配置时路由返回 HTTP 200，响应体为 `success:false` 和
-`error.code: APP_SIGNER_NOT_CONFIGURED`。调用方不需要传设备 ID、版本或签名头。
+配置 `amagi({ douyin: { app: { signerBaseUrl: 'http://127.0.0.1:8787' } } })` 后启动服务。新版 App 签名接口与 Web 接口共用 `/api/douyin`，App 路由使用 `app_` 前缀：
 
-历史免签 Android 资源路径 `/api/douyin/fetch_emoji_resource_meta` 保留，SDK 归入 `client.douyin.app.guestEmojiResource()`；该路径使用 App 网络配置，不发送 Web Cookie。
+```text title="示例路由"
+GET /api/douyin/app_fetch_work_comments?aweme_id=7700469970560611833&number=20
+```
+
+签名地址默认为空。未配置时，路由返回 HTTP 200，响应体包含 `success: false` 和 `error.code: APP_SIGNER_NOT_CONFIGURED`。调用方无需传设备 ID、版本或签名头。
+
+历史免签 Android 资源路径 `/api/douyin/fetch_emoji_resource_meta` 仍保留，对应 SDK 方法为 `client.douyin.app.guestEmojiResource()`。该路径使用 App 网络配置，不发送 Web Cookie。

@@ -22,12 +22,12 @@ icon: Tag
 ## 修复：发版脚本的幻影暂存
 
 beta.3 的 `pnpm run release` 通过 bumpp 执行 Git 操作。bumpp 使用带路径的提交
-（`git commit -- <文件>`），Git 会在临时索引中运行钩子。
-pre-commit 更新的 timestamp 因而进入提交，却未同步到真实暂存区，导致工作区与索引不一致，表现为发版后的 `MM package.json`。
+（`git commit -- <文件>`），Git 会在临时索引中运行钩子。pre-commit 更新的 timestamp 会进入该提交，
+但不会同步到真实暂存区，导致工作区与索引不一致；发版后会看到 `MM package.json`。
 
-现在 bumpp 只负责交互式选择版本和修改文件，关闭其 `commit` / `tag` / `push`。
-`scripts/release.ts` 依次执行全量 `add`、普通提交、打 tag、推送分支与 tag。
-用户取消版本选择且 bumpp 未写入文件时，脚本会直接退出。
+现在 bumpp 只交互式选择版本并修改文件，`commit`、`tag` 和 `push` 由
+`scripts/release.ts` 接管。脚本依次执行全量 `add`、普通提交、打 tag，再推送分支与 tag。
+如果用户取消版本选择，且 bumpp 未写入文件，脚本会直接退出。
 
 ## 修复：openapi 产物版本号跟随发版
 

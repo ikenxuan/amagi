@@ -22,7 +22,9 @@ v7 的架构有三项核心设计：
 
 <auto-files dir="../../../../../core/src" pattern="**/*.ts" />
 
-仓库仍处于 v6 → v7 迁移收尾阶段。`src/` 下还保留 `model/`、`validation/`、`types/`、`utils/` 等旧目录，以及 `transport/legacy.ts` 等标记为 `@deprecated` 的 v6 低阶入口；这些内容正按阶段 6 的清理清单移除。v6 平台实现已移入 `platforms/legacy/`，原先并列的 `platform/` 目录于 2026-09-14 合并。
+仓库仍处于 v6 → v7 迁移收尾阶段。`src/` 下还保留 `model/`、`validation/`、`types/`、`utils/` 等旧目录，以及 `transport/legacy.ts` 等标记为 `@deprecated` 的 v6 低阶入口。这些内容正按阶段 6 的清理清单移除。
+
+v6 平台实现已移入 `platforms/legacy/`。原先并列的 `platform/` 目录于 2026-09-14 合并。
 
 本文描述 v7 的目标结构。新增代码应放在上述六层中，不要放入旧目录。
 
@@ -51,7 +53,9 @@ v7 的架构有三项核心设计：
 | `trace.ts`  | `RequestTrace` 收集 |
 | `legacy.ts` | v6 低层网络入口（`fetchData` / `fetchResponse` 等，@deprecated 保留） |
 
-只有 `transport` 可以发请求。端点要请求 guest cookie 或 wbi key 时，必须调用由 transport 注入的 `ctx.send`。因此 v6 中 `wbi.ts` 绕过 `fetchData`、直接调用 axios 的问题（缺陷 A5）在新结构中不会出现。
+只有 `transport` 可以发请求。端点要请求 guest cookie 或 wbi key 时，必须调用由 transport 注入的 `ctx.send`。
+
+因此，v6 中 `wbi.ts` 绕过 `fetchData`、直接调用 axios 的问题（缺陷 A5）在新结构中不会出现。
 
 ### `platforms/<platform>` —— 平台实现
 
@@ -102,7 +106,9 @@ flowchart TD
   server --> client --> runtime --> platforms --> transport --> contracts
 ```
 
-因此，`transport` 只能依赖 `contracts`，`platforms` 只能依赖 `transport` 和 `contracts`。依赖范围随层级向上扩大；反向或跨层依赖都不允许。CI 使用 `dpdm` 检查循环依赖，目标是 0 环。v6 曾有 36 处循环依赖（缺陷 1），促成了这一分层设计。
+因此，`transport` 只能依赖 `contracts`，`platforms` 只能依赖 `transport` 和 `contracts`。依赖范围随层级向上扩大；反向或跨层依赖都不允许。CI 使用 `dpdm` 检查循环依赖，目标是 0 环。
+
+v6 曾有 36 处循环依赖（缺陷 1），促成了这一分层设计。
 
 两处容易形成反向依赖的地方通过依赖倒置处理：
 
@@ -111,7 +117,7 @@ flowchart TD
 
 ## 数据流
 
-一次 fetcher 调用按图中顺序经过各阶段。`build` 返回数组时，③ 之后会并发发送多个请求并聚合结果；未指定 `judge` 时使用平台默认实现。
+一次 fetcher 调用按图中顺序经过各阶段。`build` 返回数组时，③ 之后会并发发送多个请求并聚合结果。未指定 `judge` 时，使用平台默认实现。
 
 ```mermaid
 flowchart TD
@@ -133,7 +139,9 @@ flowchart TD
   P7 -.->|paginate：下一页回到 ③ 重新签名| P3
 ```
 
-虚线表示声明式翻页（`paginate`）。每页都会重新执行 ③ → ⑦ 并签名，最后由 `paginate.merge` 合并各页条目；分页结果不经过端点级 `normalize`。一次逻辑调用始终使用同一个 `requestId`，实际请求数记录在 `meta.attempts` 中。
+虚线表示声明式翻页（`paginate`）。每页都会重新执行 ③ → ⑦ 并签名，最后由 `paginate.merge` 合并各页条目；分页结果不经过端点级 `normalize`。
+
+一次逻辑调用始终使用同一个 `requestId`，实际请求数记录在 `meta.attempts` 中。
 
 ## 端点声明
 
@@ -141,7 +149,9 @@ flowchart TD
 
 <include lang="ts" meta='title="packages/core/src/platforms/douyin/web/endpoints/videoWork.ts"'>../../../../../core/src/platforms/douyin/web/endpoints/videoWork.ts</include>
 
-示例使用平台专属的 `defineDouyinEndpoint`，它会在编译期校验抖音签名器名称；运行时行为与 `defineEndpoint` 相同。`TParams` 从 `params` 推导，`TData` 从 `response`、`normalize` 或 `compute` 推导。`response` 引用 `@ikenxuan/amagi-response-types` 中的生成类型；两个 B站 `compute` 端点使用本地声明。v6 的 `types/ReturnDataType` 仍供兼容 API 导出，不再作为 v7 端点类型来源。详情见[新增接口](/docs/v7/dev/add-api)。
+示例使用平台专属的 `defineDouyinEndpoint`。它会在编译期校验抖音签名器名称，运行时行为与 `defineEndpoint` 相同。`TParams` 从 `params` 推导，`TData` 从 `response`、`normalize` 或 `compute` 推导。
+
+`response` 引用 `@ikenxuan/amagi-response-types` 中的生成类型，两个 B站 `compute` 端点使用本地声明。v6 的 `types/ReturnDataType` 仍供兼容 API 导出，不再作为 v7 端点类型来源。详情见[新增接口](/docs/v7/dev/add-api)。
 
 可选槽位（每种对应一种非常规端点形态）：
 
@@ -162,7 +172,9 @@ flowchart TD
 | `retryOn`   | 命中这些错误码时重试（如 B站 `-412` → `RISK_CONTROL`、抖音 Argus → `ANTIBOT_PAGE`） |
 | `retryFresh` | 重试时重新 build + 重新签名，而不是重放同一个请求（抖音换 msToken / a_bogus 过 Argus） |
 
-每个平台的 `endpoints/index.ts` 将声明汇总为 registry。fetcher 方法集合由 registry 派生；生成路由时会检查唯一性，同平台的 `route` 重复会直接报错。这项检查修复了 v6 抖音 5 个端点共用路由的问题（#47/#48/#54）。
+每个平台的 `endpoints/index.ts` 将声明汇总为 registry，fetcher 方法集合由 registry 派生。生成路由时会检查唯一性，同平台的 `route` 重复会直接报错。
+
+这项检查修复了 v6 抖音 5 个端点共用路由的问题（#47/#48/#54）。
 
 ### 声明派生出什么
 
@@ -174,7 +186,9 @@ flowchart TD
 | 响应类型 | `response` / `normalize` / `aggregate` / `compute` 推导 |
 | registry 结构测试 | `test/platforms/<platform>/endpoints.test.ts` 锁注册表规模与路由 |
 
-Fetcher 方法名默认按「`fetch` + 端点短名首字母大写」派生。不规则名称（如 `parseWork`、`searchContent`、`convertAvToBv`，共 16 个）需要在 `client/method-names.ts` 中指定。该文件保存全仓唯一的方法名映射，测试会将四个平台的映射与实际 fetcher 方法逐项核对。
+Fetcher 方法名默认按「`fetch` + 端点短名首字母大写」派生。不规则名称（如 `parseWork`、`searchContent`、`convertAvToBv`，共 16 个）需要在 `client/method-names.ts` 中指定。
+
+该文件保存全仓唯一的方法名映射，测试会将四个平台的映射与实际 fetcher 方法逐项核对。
 
 ## 统一响应信封
 
@@ -208,11 +222,11 @@ if (r.success) {
 
 ## 事件总线与 `meta`
 
-v6 的事件系统全库共用一个 `amagiEvents` 单例，事件负载中也没有关联 ID，多实例并发时无法区分事件来源（缺陷 10）。v7 将总线改为实例级，并在事件负载中加入关联信息。
+v6 的事件系统全库共用一个 `amagiEvents` 单例，事件负载中也没有关联 ID。多实例并发时，无法区分事件来源（缺陷 10）。v7 将总线改为实例级，并在事件负载中加入关联信息。
 
 每个 `amagi()` 实例都有自己的事件总线，可通过 `client.events`、`client.on` 和 `client.once` 访问；实例之间互不影响。静态 fetcher（`amagi.douyinFetcher.fetchXxx(...)`）保留 v6 的三参签名，没有注入总线的位置，因此不发事件。需要观测事件时使用 client 形态。
 
-所有事件负载都带 `meta`。15 个事件中，12 个与 v6 同名，另有 3 个 v7 专属的 `session:*` 事件。完整列表见[事件系统](/docs/v7/usage/advanced/events)；常用事件如下：
+15 个事件中，12 个与 v6 同名，另有 3 个 v7 专属的 `session:*` 事件。完整列表见[事件系统](/docs/v7/usage/advanced/events)，常用事件如下：
 
 | 事件           | 时机                     | 负载                |
 | -------------- | ------------------------ | ------------------- |
@@ -221,19 +235,25 @@ v6 的事件系统全库共用一个 `amagiEvents` 单例，事件负载中也�
 | `http:request` | 一次底层请求即将发出     | `{ meta, trace }`   |
 | `http:response`| 一次底层请求已经结束     | `{ meta, trace }`   |
 
-`meta` 挂在每个信封与每条事件负载上：
+`meta` 挂在每个信封和大多数事件负载上；`log:*` 事件的 `meta` 可选，因为服务启动等日志不属于某次调用：
 
 <auto-type-table path="../../../../../core/src/contracts/meta.ts" name="AmagiMeta" />
 
-`trace` 中每条请求都有 `reason`：`initial`（首次）、`retry`（重试）、`challenge`（通过反爬挑战后重放）、`page`（翻页）、`segment`（分段并发）或 `prepare`（前置请求）。例如翻 3 页并重试 1 次时，`attempts === 4`，trace 中有 4 条记录，可用于排查重试叠乘（A4）和事件归因问题。
+`trace` 中每条请求都有 `reason`：`initial`（首次）、`retry`（重试）、`challenge`（通过反爬挑战后重放）、`page`（翻页）、`segment`（分段并发）或 `prepare`（前置请求）。
+
+例如翻 3 页并重试 1 次时，`attempts === 4`，trace 中有 4 条记录，可用于排查重试叠乘（A4）和事件归因问题。
 
 ## 会话（登录）
 
-扫码登录等多步有状态流程不属于端点。四个平台的 `client.<platform>.login` 都提供 `qrcode()`（新建会话）和 `resume()`（从 `serialize()` 结果恢复）；B站另提供 `refreshCredential` 续期 Cookie。
+扫码登录等多步有状态流程不属于端点。四个平台都提供 `auth.qrcode()`（新建会话）和 `auth.resume()`（从 `serialize()` 结果恢复）；抖音的入口是 `client.douyin.web.auth`，其他平台使用 `client.<platform>.auth`。B站另提供 `auth.refresh` 续期 Cookie。
 
-引擎（`runtime/session.ts`）负责轮询、退避、超时、取消和 challenge 编排；平台策略（`platforms/<platform>/session/qrcode.ts`）负责协议细节。`LoginState` 通过 `phase` 表示状态：`pending`（二维码就绪）、`scanned`（已扫描，等待确认）、`challenge`（需要短信或图形验证码）和 `success`（产出 `credential`）。终止状态包括 `expired`、`rejected`、`risk` 和 `failed`。
+引擎（`runtime/session.ts`）负责轮询、退避、超时、取消和 challenge 编排；平台策略（`platforms/<platform>/session/qrcode.ts`）负责协议细节。
 
-会话有三种消费方式：通过 `watch()` 注册回调（`onQrcode`、`onScanned`、`onChallenge`、`onSuccess` 等）、使用 `for await` 遍历 AsyncIterable，或调用 `start()` 和 `next()` 手动推进。v6 抖音 passport 的 4 个顶层方法（如 `requestPassportQrcode`）仍作为 `@deprecated` 方法保留在静态 fetcher 上；新代码应使用 login 会话。
+`LoginState` 通过 `phase` 表示状态：`pending`（二维码就绪）、`scanned`（已扫描，等待确认）、`challenge`（需要短信或图形验证码）和 `success`（产出 `credential`）。终止状态包括 `expired`、`rejected`、`risk` 和 `failed`。
+
+会话有三种消费方式：通过 `watch()` 注册回调（`onQrcode`、`onScanned`、`onChallenge`、`onSuccess` 等）、使用 `for await` 遍历 AsyncIterable，或调用 `start()` 和 `next()` 手动推进。
+
+v6 抖音 passport 的 4 个顶层方法（如 `requestPassportQrcode`）仍作为 `@deprecated` 方法保留在静态 fetcher 上。新代码应使用 login 会话。
 
 ## 术语
 

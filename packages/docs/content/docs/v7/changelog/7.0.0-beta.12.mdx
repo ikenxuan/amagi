@@ -58,11 +58,16 @@ const video = await client.bilibili.videoInfo({ bvid: tools.bilibili.avToBv(1700
 
 需要签名的 App 接口须配置 `douyin.app.signerBaseUrl`，未配置时返回 `APP_SIGNER_NOT_CONFIGURED`。`emojiResource`、`shareSettings` 和 `shareCarrierParse` 无需签名；`webCookieWork` 使用已有的抖音 Web Cookie。
 
-首次调用需要游客会话的接口时，Amagi 会创建设备身份并保存游客 Cookie，供后续调用和重启后复用。默认会话文件位于 Amagi 包目录；如需在更新或重装包后继续使用原会话，可通过 `douyin.app.sessionFile` 指定固定路径。`douyin.app.appVersion` 用于调整 App 版本，默认值为 `40.7.0`。[App 接口用法](/docs/v7/usage/guide/sdk#抖音-app-接口)
+首次调用需要游客会话的接口时，Amagi 会创建设备身份并保存游客 Cookie，供后续调用和重启后复用。
+默认会话文件位于 Amagi 包目录。若要在更新或重装包后继续使用原会话，可用 `douyin.app.sessionFile`
+指定固定路径。`douyin.app.appVersion` 用于调整 App 版本，默认值为 `40.7.0`。
+[App 接口用法](/docs/v7/usage/guide/sdk#抖音-app-接口)
 
 ## 抖音移动网页版与图集详情
 
-作品详情、评论和回复方法新增可选参数 `request_mode: 'web-mobile'`。移动浏览器组合有时能返回图集贴纸文字或作品发布地，部分视频也可能缺少普通 Web 模式返回的码率或独立音轨。两种模式的评论列表也可能不同，对照结果时可按评论 CID 匹配。
+作品详情、评论和回复方法新增可选参数 `request_mode: 'web-mobile'`。
+移动浏览器组合有时能返回图集贴纸文字或作品发布地；部分视频也可能缺少普通 Web 模式返回的码率或独立音轨。
+两种模式的评论列表可能不同，对照结果时可按评论 CID 匹配。
 
 - `client.douyin.web.slidesInfo({ aweme_id })` 新增动图和图集详情查询，返回数据位于 `aweme_details` 数组。
 - `client.douyin.web.comments()` 新增可选参数 `insert_ids`，可传入评论 CID 请求平台插入指定评论；平台不保证插入成功。
@@ -70,7 +75,9 @@ const video = await client.bilibili.videoInfo({ bvid: tools.bilibili.avToBv(1700
 
 ## 分享口令与作品工具
 
-新增的 `client.douyin.app.commandTrans({ command })` 会请求 App 分享口令解析接口，需配置 App 签名服务。beta.11 的 `getCommandTrans` 仅构造请求 URL，现在位于 `tools.douyin.apiUrls.getCommandTrans({ command })`。两种方式传入的 `command` 都是分享口令正文。解析得到的长作品 ID 保留为字符串。
+新增的 `client.douyin.app.commandTrans({ command })` 会请求 App 分享口令解析接口，需配置 App 签名服务。
+beta.11 中仅构造 URL 的 `getCommandTrans` 现在位于 `tools.douyin.apiUrls.getCommandTrans({ command })`。
+两种方式传入的 `command` 都是分享口令正文；解析得到的长作品 ID 保留为字符串。
 
 App 分享规则可通过 `client.douyin.app.shareSettings()` 获取。按 `command_patterns` 匹配出正文后，调用 `client.douyin.app.shareCarrierParse({ code_info })` 解析分享载体。`tools.douyin` 新增以下工具：
 

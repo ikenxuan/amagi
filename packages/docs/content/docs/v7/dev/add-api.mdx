@@ -20,7 +20,11 @@ v7 将参数类型、校验、请求构造、签名、路由和返回类型集�
 <include lang="ts" meta='title="packages/core/src/platforms/douyin/web/endpoints/videoWork.ts"'>../../../../../core/src/platforms/douyin/web/endpoints/videoWork.ts</include>
 
 <Callout type="info">
-  `defineXxxEndpoint` 会把 `sign` 收窄为本平台签名器表推导出的联合类型：抖音为 `'a-bogus' | 'x-bogus'`，B站为 `'wbi' | 'qtparam'`，快手为 `'hxfalcon'`，小红书为七个 `xhs-*` 名称。名称写错（例如 `'a-bogas'`）会在编译期报错，无需等到运行时抛出 `未注册的签名器`。该函数运行时仍是恒等函数，其余行为与 `defineEndpoint` 相同；直接导入通用 `defineEndpoint` 则不会收窄 `sign`。因此端点文件应从对应的 `define.ts` 导入 `defineXxxEndpoint` 和 `type`。
+  `defineXxxEndpoint` 会把 `sign` 收窄为本平台签名器表推导出的联合类型：抖音为 `'a-bogus' | 'x-bogus'`，B站为 `'wbi' | 'qtparam'`，快手为 `'hxfalcon'`，小红书为七个 `xhs-*` 名称。
+
+  名称写错（例如 `'a-bogas'`）会在编译期报错，无需等到运行时抛出 `未注册的签名器`。该函数运行时仍是恒等函数，其余行为与 `defineEndpoint` 相同。
+
+  直接导入通用 `defineEndpoint` 不会收窄 `sign`。端点文件应从对应的 `define.ts` 导入 `defineXxxEndpoint` 和 `type`。
 </Callout>
 
 按新接口替换以下字段。`name`、`route`、`doc` 和 `params` 为必填项：
@@ -38,9 +42,9 @@ v7 将参数类型、校验、请求构造、签名、路由和返回类型集�
 
 `doc` 在类型上可选，因此已有端点可以暂时不改；新增端点必须填写。`packages/core/test/contracts/endpoint-doc.test.ts` 会检查四个平台的 `doc.summary` 非空、不超过 40 字、不以句号结尾，且同平台内不重复。
 
-### 响应类型：**在 Web 控制台录一份样本**
+### 响应类型：在 Web 控制台录制样本
 
-响应类型应基于实际样本生成并保留样本。过去常把响应复制到 JSON→TS 工具后丢弃原始 JSON。转换本身只需十分钟，但字段可选性和响应变体因此缺少可追溯证据，修改类型时还得重新抓取响应。
+响应类型应基于实际样本生成，并保留样本作为证据。不要把响应复制到 JSON→TS 工具后丢弃原始 JSON；否则字段可选性和响应变体无法追溯，修改类型时还得重新抓取。
 
 可用本地 Web 控制台（`packages/web`，Vite + React + Tailwind + HeroUI）录制样本。一条命令启动服务端和浏览器端：
 
@@ -52,24 +56,34 @@ pnpm console   # Node 侧（默认只监听 127.0.0.1:7345）+ 浏览器侧（Vi
 
 Cookie 从环境变量读取（`AMAGI_COOKIE_DOUYIN`、`AMAGI_COOKIE_BILIBILI`、`AMAGI_COOKIE_KUAISHOU`、`AMAGI_COOKIE_XIAOHONGSHU`）；页面不会显示 Cookie 值。
 
-操作流程：搜索端点、填写参数、发送请求或按参数矩阵批量录制，然后在三栏视图中检查请求、响应和类型。类型栏包含「已提交」「diff」「对比」三个页面。确认样本后选择保留或丢弃，再生成类型。表单由端点的 zod schema 派生，不需要手写。
+操作流程：
+
+1. 搜索端点并填写参数，发送请求或按参数矩阵批量录制。
+2. 在三栏视图中检查请求、响应和类型。类型栏包含「已提交」「diff」「对比」三个页面。
+3. 确认样本后选择保留或丢弃，再生成类型。
+
+表单由端点的 zod schema 派生，无需手写。
 
 生成类型写入独立包 `packages/response-types/src/generated/`，由 core 以 devDependency 引入并向下游提供。全量重建使用 `pnpm gen:types`，之后运行 `pnpm test:types` 验证。core 构建、类型检查和类型测试都会先重建 `packages/response-types/dist/`。
 
-录制和入库分开，是因为系统无法可靠判断样本是否应保留。错误页和风控页也是合法 JSON；若误存，业务字段可能全部变成可选或可空，而且不会触发测试失败。响应形状相同的样本也不会扩展类型，例如那两份 B站 `comments` 样本只差 `number` 参数，占 2.57 MB，但没有增加类型信息。
+录制和入库分开，是因为系统无法可靠判断样本是否应保留。错误页和风控页也是合法 JSON；误存后，业务字段可能全部变成可选或可空，而且不会触发测试失败。
+
+响应形状相同的样本不会扩展类型。例如，两份 B站 `comments` 样本只差 `number` 参数，占 2.57 MB，却没有增加类型信息。
 
 <Callout type="info">
-  样本只保存在本地，不提交到 git。`.gitignore` 忽略 `corpus/**/*.json`，仅保留人工维护的
-  `seeds.json`、`*.doc.json` 和 `*.requests.json`。样本用于重新生成类型；产物文件头会记录样本数量、参数哈希、录制日期和 amagi 版本。
+  样本只保存在本地，不提交到 git。`.gitignore` 忽略 `corpus/**/*.json`，仅保留人工维护的 `seeds.json`、`*.doc.json` 和 `*.requests.json`。样本用于重新生成类型；产物文件头会记录样本数量、参数哈希、录制日期和 amagi 版本。
+
   设计原因见[贡献指南](/docs/v7/dev/contributing)的「响应样本留在本地，不进 git」一节。
 
-  `packages/typegen` 的 `scrubSample` 会自动脱敏，但仍需人工检查脱敏清单中的 `suspects`，这些路径看起来像凭证，却没有匹配到现有规则。
+  `packages/typegen` 的 `scrubSample` 会自动脱敏，但仍需人工检查脱敏清单中的 `suspects`。这些路径看起来像凭证，却没有匹配到现有规则。
+
   `pnpm record:corpus` 可批量录制样本；录制结果仍需在控制台逐份审核。命令说明见[贡献指南的「corpus 工作流」](/docs/v7/dev/contributing#corpus-工作流)。
 </Callout>
 
 <Callout type="warn">
   样本尚未覆盖所有端点，多数端点也只有一份。不透明 ID（`aweme_id`、`sec_uid`、`bvid`）只能来自 `corpus/seeds.json` 或依赖图；多数平台还没有配置完整种子。
-  没有成功样本的端点暂时使用 `response: type<any>()`，录制样本并生成类型后再替换为生成的类型令牌。生成类型和手写类型会并存，名称前缀不同，例如生成类型为 `BilibiliEmojiList_V0`，手写类型为 `BiliEmojiList`。
+
+  没有成功样本的端点暂时使用 `response: type<any>()`。录制样本并生成类型后，再替换为生成的类型令牌。生成类型和手写类型会并存，名称前缀不同，例如 `BilibiliEmojiList_V0` 与 `BiliEmojiList`。
 
   录制样本不会取代手写类型，而是为后续修改提供依据。
 </Callout>
@@ -140,7 +154,7 @@ Cookie 从环境变量读取（`AMAGI_COOKIE_DOUYIN`、`AMAGI_COOKIE_BILIBILI`�
 
 1. 将声明和响应类型加入文件末尾的 re-export 列表。
 2. 在 `client/method-names.ts` 中添加映射。每个新端点都要登记，包括符合默认命名规则的端点。
-3. 更新测试中的端点计数。当前共有 101 个端点：抖音 47 个（Web 26、App 21，其中 App 含 1 个历史免签资源接口）、B站 27 个、快手 14 个、小红书 13 个。新增端点后更新以下断言：
+3. 更新测试中的端点计数。当前共有 101 个端点：抖音 47 个（Web 26、App 21，其中 App 含 1 个历史免签资源接口）、B站 27 个、快手 14 个、小红书 13 个。新增端点后，更新以下断言：
 
    | 文件 | 要改什么 |
    | ---- | -------- |
@@ -208,7 +222,9 @@ pnpm build:docs    # 文档站整站构建，含 101 页端点文档的重新生
 
 还需在 `client/api-names.ts` 的 `API_NAMES` 中登记业务名，例如 `comments`，不要添加 `fetch`、`app` 或 `web` 前缀。`API_NAMES` 服务新门面，`METHOD_NAMES` 保留历史静态 Fetcher 的方法名；类型约束会检查端点是否完整映射。
 
-抖音应注册到对应的 `douyinWebRegistry` / `awemeRegistry`；历史 Android 免签资源在 `douyinGuestAppRegistry`。已实测支持匿名访问的 App 接口可使用 `app/define.ts` 的 `defineAnonymousAwemeEndpoint` 和 `app/api.ts` 的 `anonymousAppRequest`，例如 `shareSettings`、`shareCarrierParse`；它们不初始化设备或调用签名服务。`douyinChannelOf` 同时决定 SDK 文档路径和 HTTP 运行上下文，不能只靠名字是否有 `app` 前缀判断协议。
+抖音应注册到对应的 `douyinWebRegistry` / `awemeRegistry`；历史 Android 免签资源在 `douyinGuestAppRegistry`。已实测支持匿名访问的 App 接口可使用 `app/define.ts` 的 `defineAnonymousAwemeEndpoint` 和 `app/api.ts` 的 `anonymousAppRequest`，例如 `shareSettings`、`shareCarrierParse`；它们不初始化设备或调用签名服务。
+
+`douyinChannelOf` 同时决定 SDK 文档路径和 HTTP 运行上下文，不能只靠名字是否有 `app` 前缀判断协议。
 
 ## 想知道派生链路的全貌
 
