@@ -34,7 +34,7 @@ icon: Radio
   `deriveKuaishouHeHashFieldHex` 进行比对。
 </Callout>
 
-## HUDR 段：拆不开，说了就是答案
+## `HUDR` 段：拆不开，说了就是答案
 
 HUDR 载荷经过掩码和 ChaCha 加密，验证器无法还原内容。只能检查外层的 `HUDR_` 前缀与 base64url 字符集。该设计用于阻止外部拼装签名。
 

@@ -131,7 +131,7 @@ build:core → docs:api → check:includes → check:sidebar → next build → 
   无法发现。先检查改动是否破坏实现，不要通过更新快照消除失败。
 </Callout>
 
-### known-defects
+### `known-defects`
 
 已知缺陷用例以 `KNOWN-DEFECT: ` 开头。专门的测试会递归扫描 `test/`、收集这些标题并生成快照，同时检查清单非空且标题长度符合要求。
 
@@ -239,7 +239,7 @@ CI 没有本地响应样本，因此 `types:check` 会明确跳过端点内容�
 
 `*.snap` 由 vitest 写回，不需要手动重建。
 
-## codemod
+## `codemod`
 
 `packages/codemod` 用于将消费方代码从 v6 迁移到 v7，仅供仓库内使用，不发布。它按纯文本规则改写，不解析 AST。
 

@@ -47,7 +47,7 @@ const PROSE = './content/partials/sdk-prose.mdx'
  * 那一格图标位悄悄空着。`scripts/check-sidebar.mjs` 逐个核过 lucide 的导出名。
  */
 const PLATFORM_ICONS: Record<Platform, string> = {
-  douyin: 'Music',
+  douyin: 'AudioLines',
   bilibili: 'Tv',
   kuaishou: 'Zap',
   xiaohongshu: 'BookHeart'
@@ -450,7 +450,7 @@ if (result.success) {
  * @returns 该方法的 Markdown 小节
  */
 const methodSection = (platform: Platform, short: string, def: AnyEndpointDef, op: SpecOperation, sections: Set<string>): string => {
-  const parts = [`### ${apiPathOf(platform, short).replace(/^client\./, '')}`, '']
+  const parts = [`### \`${apiPathOf(platform, short).replace(/^client\./, '')}\``, '']
   if (op.deprecated === true) {
     parts.push('<Callout type="warn">**已废弃（`@deprecated`）**：端点声明里标了 `doc.deprecated`，后续版本会移除。</Callout>', '')
   }

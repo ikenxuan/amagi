@@ -1,7 +1,7 @@
 ---
 title: 抖音
 description: a_bogus / X-Bogus / secsdk / 访客令牌 —— 四个验证器，以及各自的常量表与边界
-icon: Music2
+icon: AudioLines
 ---
 
 下面这个验证器跑的就是 `@ikenxuan/amagi/signing` **本身** —— 与 oracle 测试、与线上签名同一份代码。它有意的没有自带一份解码逻辑：这个页面存在的意义是证明**实现**还是对的，如果页面自己实现一遍，它证明的只是页面自己。
@@ -17,7 +17,7 @@ icon: Music2
 | `x-secsdk-web-signature` | 点赞、收藏等敏感操作 | 确定性 MD5 | 重算比对 |
 | `verify_fp` / `msToken` / `ttwid` | cookie 与 query 附参 | 随机骨架 / 平台签发 | 骨架校验；真伪辨不了 |
 
-## a_bogus：盐值判定
+## `a_bogus`：盐值判定
 
 `a_bogus` 使用盐值等常量，抖音更新 `bdms.js` 时这些常量可能变化。`packages/core` 中数据接口使用的 `a_bogus` 曾采用 `cus`，该值来自 2024-08 流传的公开片段。2026-09 新增的 passport 版本使用正确值 `dhzx`，但现有测试无法发现两者之间的差异。
 
@@ -86,7 +86,7 @@ query       observed=(19, 103, 137)   cus_predicted=(105, 123, 88)    MISMATCH
   再怀疑 fixture 记错了输入。结构检查会先告诉你是不是后者。
 </Callout>
 
-## X-Bogus：老签名的指纹
+## `X-Bogus`：老签名的指纹
 
 X-Bogus 是站点上一代签名，载荷里封着三条 **MD5** 摘要链（各留 2 个字节，16 位证据）、秒级时间戳、和一个 canvas 常量。它比 `a_bogus` 弱 —— 证据位少、也没有 `a_bogus` 那个覆盖五十个标量的校验和 —— 但常量指纹依然够用：
 
@@ -97,7 +97,7 @@ X-Bogus 是站点上一代签名，载荷里封着三条 **MD5** 摘要链（各
 
 时间戳是 X-Bogus 唯一能**原样读回**的载荷 —— 验证器会把它解出来给你看。移植史上有两个坑都会产出「看着像模像样」的错签名（字节顺序还原、十六进制半字节补零），详见 `packages/core/src/platforms/douyin/web/sign/x_bogus.ts` 的文件头。
 
-## secsdk：确定性 MD5，重算即比对
+## `secsdk`：确定性 MD5，重算即比对
 
 `x-secsdk-web-signature` 是最简单的一层：明文 `{uifid}_{ts}_{盐}_{规范化 query + &timestamp}` 的 MD5，盐写死在 secsdk VM 常量池里，与账号会话无关。确定性算法没有「拆开」可言 —— 验证就是**重算**：
 
@@ -105,7 +105,7 @@ X-Bogus 是站点上一代签名，载荷里封着三条 **MD5** 摘要链（各
 - `uifid` 参与明文：query 里没有时，SDK 会从 `UIFID` cookie 取值追加（注意别被 `UIFID_TEMP` 骗到）；
 - 签名算的是**规范化后**的 query —— 所以必须发送管线返回的 URL，不能拿原始 URL 直接发。
 
-## tokens：哪些能验，哪些是「说了就是答案」
+## `tokens`：哪些能验，哪些是「说了就是答案」
 
 抖音的访客令牌一族，验证强度差别极大：
 

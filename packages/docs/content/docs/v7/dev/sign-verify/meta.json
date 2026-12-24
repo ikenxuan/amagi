@@ -2,5 +2,5 @@
   "title": "签名验证",
   "description": "每个平台的每个签名，都给一个能直接在浏览器里跑的验证器 —— 与实现共用同一份代码，不会漂移",
   "icon": "FingerprintPattern",
-  "pages": ["index", "douyin", "bilibili", "kuaishou", "xiaohongshu"]
+  "pages": ["douyin", "bilibili", "kuaishou", "xiaohongshu"]
 }

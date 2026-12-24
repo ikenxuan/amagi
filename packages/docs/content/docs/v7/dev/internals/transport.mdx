@@ -4,13 +4,16 @@ description: HTTP 传输、请求头合并、重试策略、平台签名与传�
 icon: Cable
 ---
 
-只有 `transport/` 可以发起网络请求。端点需要发送前置请求（如获取游客 cookie 或 wbi key）时，必须通过 `ctx.send`，由 transport 提供发送能力。这样可避免 v6 中签名模块绕过统一入口、直接调用 axios 的问题。
+只有 `transport/` 可以发起网络请求。端点的前置请求（如获取游客 cookie 或 wbi key）必须使用 `ctx.send`，由 transport 统一发送。这样可避免 v6 中签名模块绕过入口、直接调用 axios。
 
-## HttpClient.send 做的事
+## `HttpClient.send` 做的事
 
 `send` 按以下顺序执行：
 
-1. **构造 axios 配置**：header 按平台基线、实例 `requestConfig.headers`、单次 `perCall.headers`、`spec.headers` 的顺序合并。每次都从输入重建大小写不敏感的 `AmagiHeaders`，再按 `spec.dropHeaders` 删除指定项（见下文）。UA 原样发送，不作改写。签名与平台指纹使用同一个 UA，包括 a_bogus 摘要、`sec-ch-ua` 品牌、抖音 `browser_name` 和小红书 webprofile 指纹。此前处理会剥掉 `Edg/x.y`（2026-10-07 前）。
+1. **构造 axios 配置**：
+   - Header 按平台基线、实例 `requestConfig.headers`、单次 `perCall.headers`、`spec.headers` 的顺序合并。
+   - 每次从输入重建大小写不敏感的 `AmagiHeaders`，再按 `spec.dropHeaders` 删除指定项（见下文）。
+   - UA 原样发送，不作改写。签名与平台指纹共用该 UA，包括 a_bogus 摘要、`sec-ch-ua` 品牌、抖音 `browser_name` 和小红书 webprofile 指纹。2026-10-07 前的处理会剥掉 `Edg/x.y`。
 2. **登记 trace 并计数**：调用 `tracer.begin(...)`。`meta.attempts` 等于登记条数，与 `debug` 无关。
 3. **发送 `http:request` 事件**（配置事件总线时）。
 4. **调用 `axios(config)`**。
@@ -25,7 +28,9 @@ icon: Cable
 
 ## `client.<平台>.request`：第二个入口，同一条管线
 
-`client.<平台>.request` 是 fetcher 之外的请求入口，详见[自定义请求](/docs/v7/usage/advanced/custom-request)。它不另建执行流程：adapter 将 axios 归一化配置转换为 `RequestSpec`，生成一次性 `EndpointDef`（`client/request/adapter.ts` 的 `makeRequestDef`），再交给 `callEndpoint`。因此它也复用以下机制：
+`client.<平台>.request` 是 fetcher 之外的请求入口，详见[自定义请求](/docs/v7/usage/advanced/custom-request)。
+
+adapter 将 axios 配置转换成 `RequestSpec`，再用 `client/request/adapter.ts` 的 `makeRequestDef` 生成一次性 `EndpointDef` 并交给 `callEndpoint`。因此它复用以下机制：
 
 | 管线提供的东西 | 在 request 这条路上的形态 |
 | -------------- | -------------------------- |
@@ -40,14 +45,19 @@ icon: Cable
 
 adapter 负责两项 axios 与 amagi 语义转换：
 
-- **`toRequestConfig`** 将配置传给 transport，并从 `NOT_FORWARDED_KEYS` 排除十三个键：`url`、`method` 和 `data` 已写入 `RequestSpec`；`params`、`paramsSerializer` 和 `baseURL` 已由 `instance.getUri(config)` 合并进 URL，不能再传给内层 axios；`headers` 改从 `requestConfig.headers` 读取，供签名使用；向内层传递 `adapter` 会覆盖签名与信封逻辑；漏传 `transformRequest` 或 `transformResponse` 会使 body 无法序列化；`validateStatus` 会与 judge 冲突；`responseType` 写入 `spec.responseType`，由 adapter 处理。
-- **`toAxiosResponse`** 将信封包装为 `AxiosResponse`。这个 adapter 始终 resolve；axios 不会对自定义函数 adapter 的结果执行状态校验。因此，`client/request/index.ts` 根据信封决定是否抛错，与 HTTP 状态码无关。没有响应时以 `0` 表示状态，`AxiosError.response` 保持为空。
+- **`toRequestConfig`** 将配置传给 transport，并从 `NOT_FORWARDED_KEYS` 排除 13 个键：
+  - `url`、`method`、`data` 已写入 `RequestSpec`；`params`、`paramsSerializer` 和 `baseURL` 已由 `instance.getUri(config)` 合并进 URL，不再传给内层 axios。
+  - `headers` 改从 `requestConfig.headers` 读取，供签名使用；`adapter` 不转发，以免覆盖签名和信封逻辑。
+  - `transformRequest` / `transformResponse` 必须保留，否则 body 无法序列化；`validateStatus` 会与 judge 冲突；`responseType` 写入 `spec.responseType`，由 adapter 处理。
+- **`toAxiosResponse`** 将信封包装为 `AxiosResponse`。adapter 始终 resolve，axios 不会对自定义函数 adapter 的结果执行状态校验；`client/request/index.ts` 根据信封决定是否抛错，与 HTTP 状态码无关。没有响应时状态为 `0`，`AxiosError.response` 保持为空。
 
 直接调用 `HttpClient.send` 会绕过上述机制，并与端点行为不同；自定义请求应通过 adapter 发送。
 
 ## 抖音的 cookie 审计：缺访客 id 时自动铸造
 
-受 secsdk 保护的端点（如 `/aweme/v1/web/music/detail/` 等 14 个 GET）要求 cookie 包含访客 id（`UIFID` 家族）。passport 扫码流程只发身份 cookie，不会提供该 id。缺少访客 id 时，这些端点会返回 `403 Blocked by ArgusSecurityPlugin Uifid Not Found`，判为 `SIGNATURE_REFUSED`。
+受 secsdk 保护的端点（如 `/aweme/v1/web/music/detail/` 等 14 个 GET）要求 Cookie 带访客 ID（`UIFID` 家族）。passport 扫码只发身份 Cookie，不会提供访客 ID。
+
+缺少访客 ID 时，这些端点返回 `403 Blocked by ArgusSecurityPlugin Uifid Not Found`，并判为 `SIGNATURE_REFUSED`。
 
 `PLATFORM_RUNTIME.douyin.ensureCookie` 会在每次调用中检查 cookie，执行时机在 prepare 之后、build/sign 之前。缺少访客 id 时，它会通过 HTTP 请求生成并合并 cookie。流程如下：
 
@@ -61,7 +71,11 @@ adapter 负责两项 axios 与 amagi 语义转换：
 - **审计失败不阻断原请求**：网络错误、响应结构变化或签名被拒时，审计返回原结果，不抛错；请求继续原有流程，可能仍以 `SIGNATURE_REFUSED` 失败。
 - **只补缺失的 cookie 项**：已有 `ttwid` 的登录态只追加 `UIFID_TEMP`，不会修改调用方设备标识。缓存按 cookie 和 UA 区分，不设过期，仅缓存成功的铸造结果；ttwid 回退结果不缓存。
 
-登录完成时，`session/qrcode.ts` 也会检查 cookie，让扫码登录直接生成带访客 id 的凭证。未配置 cookie 时会生成完整访客 cookie。Vitest 默认不访问外网；测试铸造流程时应注入 `MintDeps.getHome`，见 `mint.test.ts`。纯签名函数由 `ac-signature.test.ts` 使用真实挑战页作为 oracle 检查。铸造请求由 amagi 主动发起，可通过 `AMAGI_DISABLE_DOUYIN_MINT=1` 关闭；关闭后 cookie 保持原样，受保护端点仍可能以 `SIGNATURE_REFUSED` 失败。
+登录完成时，`session/qrcode.ts` 也会检查 Cookie，让扫码登录生成带访客 ID 的凭证；未配置 Cookie 时会生成完整访客 Cookie。
+
+Vitest 默认不访问外网。测试铸造流程时注入 `MintDeps.getHome`（见 `mint.test.ts`）；`ac-signature.test.ts` 用真实挑战页作为 oracle 检查纯签名函数。
+
+铸造请求由 amagi 主动发起，可通过 `AMAGI_DISABLE_DOUYIN_MINT=1` 关闭。关闭后 Cookie 保持原样，受保护端点仍可能返回 `SIGNATURE_REFUSED`。
 
 ## `spec.dropHeaders`：端点也能删基线头
 
@@ -104,7 +118,9 @@ transport 不单独实现超时，由 axios 的 `timeout` 控制。四个平台�
 
 ## 四个平台的签名机制
 
-签名器表与默认 judge 在 `client/runtime.ts` 的 `PLATFORM_RUNTIME` 里一次性装配，四个入口共用同一张表。这张表也是签名器名的事实源：每个平台用 `keyof` 从它推出名字联合（如抖音 `'a-bogus' | 'x-bogus'`），`defineXxxEndpoint` 拿来把端点 `sign` 的字符串分支收窄，写错名字编译期即报错 —— 与下面各签名器运行时查表（查不到抛 `未注册的签名器`）是同一份名字的两端。
+`client/runtime.ts` 的 `PLATFORM_RUNTIME` 一次性装配签名器表和默认 judge，四个入口共用。
+
+签名器名称也从这张表派生：每个平台用 `keyof` 推导名称联合，例如抖音的 `'a-bogus' | 'x-bogus'`。`defineXxxEndpoint` 用它收窄 `sign` 字段，拼错名称会在编译期报错；运行时查表失败也会抛出 `未注册的签名器`。
 
 ### 抖音
 
@@ -340,17 +356,25 @@ transport 不单独实现超时，由 axios 的 `timeout` 控制。四个平台�
   当验证页交出去。
 </Callout>
 
-### 其余三个平台的 judge
+### 抖音判定
 
-| 平台 | 判定要点 |
-| ---- | -------- |
-| 抖音 | **最先**看 2xx 响应上的验证头 `bdturing-verify` / `x-vc-bdturing-parameters` → `risk` / `CAPTCHA_REQUIRED`（弹滑块 / 文字验证时 HTTP 是 200、body 常为空串，无感采集 `nocaptcha_collect` 除外），验证页地址由 `parseDouyinCaptcha` 从同一份头拼出；body 里的 `verify_center_decision_conf` 同样判 `CAPTCHA_REQUIRED`；`status_code` 缺失视为成功，非 0 一律 `unknown` / `PLATFORM_ERROR`（**刻意不按码分类** —— 抖音没有公开业务码表，同一个码在不同接口含义不同，真实码在 `error.platform.code`）；`filter_detail.filter_reason` → `forbidden`，`private_filter` / `status_self_see` → `PRIVATE`，`base_charge_limit_source` → `SOURCE_RESTRICTED`，其余原因 → `CONTENT_FILTERED`；空响应体 → `auth` / `EMPTY_RESPONSE`；Argus 拦截文本 → `risk` / `ANTIBOT_PAGE`（可重试），其中点名签名的（`uifid not found` 等四种）→ `risk` / `SIGNATURE_REFUSED`（**不可**重试 —— 是 amagi 侧签名/访客 id 的问题，不是账号被风控，换 cookie 无用；cookie 审计会先尝试自动铸造访客 id，走到这个码说明铸造也没能救回来） |
-| B站 | `code` 缺失或 0 成功；`-412` → `risk` / `RISK_CONTROL`；`-101` → `auth`；`-404` → `not_found` |
-| 小红书 | 响应含 `<html>` → `risk` / `ANTIBOT_PAGE`，且标 `retryable` |
+- **验证信号**：优先检查 2xx 响应头 `bdturing-verify` 和 `x-vc-bdturing-parameters`，命中后返回 `risk` / `CAPTCHA_REQUIRED`。滑块或文字验证通常是 HTTP 200、空 body；无感采集 `nocaptcha_collect` 除外。`parseDouyinCaptcha` 从同一组响应头提取验证页地址。
+- **响应体与状态码**：`verify_center_decision_conf` 也会触发 `CAPTCHA_REQUIRED`。缺少 `status_code` 视为成功；非 0 返回 `unknown` / `PLATFORM_ERROR`，不按码分类，因为同一个码在不同接口含义不同，原始码保留在 `error.platform.code`。
+- **作品过滤**：`filter_detail.filter_reason` 返回 `forbidden`；`private_filter` 和 `status_self_see` 对应 `PRIVATE`，`base_charge_limit_source` 对应 `SOURCE_RESTRICTED`，其他原因对应 `CONTENT_FILTERED`。
+- **空响应**：返回 `auth` / `EMPTY_RESPONSE`。
+- **Argus 拦截**：普通拦截文本返回可重试的 `risk` / `ANTIBOT_PAGE`。点名签名问题的文本（如 `uifid not found`，共四种）返回不可重试的 `risk` / `SIGNATURE_REFUSED`。这是签名或访客 ID 问题，不是账号风控；Cookie 审计会先尝试铸造访客 ID，仍到达此错误表示铸造未能解决问题。
+
+### B站判定
+
+缺少 `code` 或值为 0 时成功；`-412` 返回 `risk` / `RISK_CONTROL`，`-101` 返回 `auth`，`-404` 返回 `not_found`。
+
+### 小红书判定
+
+响应含 `<html>` 时返回可重试的 `risk` / `ANTIBOT_PAGE`。
 
 端点自带的 `judge` 优先于平台默认。
 
-## cookie 的完整穿线
+## `cookie` 的完整穿线
 
 ```mermaid
 flowchart LR

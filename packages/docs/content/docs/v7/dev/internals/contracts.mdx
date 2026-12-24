@@ -148,7 +148,7 @@ type Judge = (raw: unknown, http: { status: number; headers?: JudgeHeaders }) =>
 
 端点的 `response` 引用 `@ikenxuan/amagi-response-types` 的生成类型，如 `BilibiliCommentsResponse` 和 `DouyinVideoWorkResponse`。这些类型由 `packages/typegen` 从真实响应样本派生，名称带完整平台前缀。
 
-80 个端点中有 66 个使用生成类型（含 B站 AV↔BV 两条 `compute` 的本地声明）；另有 14 个没有录制样本，均使用 `any`，并在 `response-mapping.test-d.ts` 中逐条以 `toBeAny()` 断言登记。补充样本并运行 `pnpm gen:types` 后，`test/contracts/response-source.test.ts` 会提示替换端点声明。
+当前注册表有 101 个端点：85 个使用生成响应类型，两个 B站 AV↔BV `compute` 端点使用本地声明；其余 14 个没有录制样本，暂用 `any`，并在 `response-mapping.test-d.ts` 中逐条以 `toBeAny()` 断言登记。补充样本并运行 `pnpm gen:types` 后，`test/contracts/response-source.test.ts` 会提示可替换的端点声明。
 
 响应类型只使用生成树或 `any`，不引用手写协议类型。`xiaohongshu/userProfile` 是生成树已有类型但仍保留 `any` 的例外：现有生成类型描述的是已弃用的 HTML 形状，需重录样本后替换。
 

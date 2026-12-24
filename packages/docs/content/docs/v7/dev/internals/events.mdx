@@ -8,7 +8,9 @@ v6 的事件总线是**全局单例**，事件负载也没有关联 ID；多实�
 
 仓库目前仍保留两套名称相近的事件系统，而且两套都在公开导出面上：
 
-## 先分清两套总线
+## 总线结构
+
+### 先分清两套总线
 
 | | v7 实例级 | v6 全局单例 |
 | --- | --- | --- |
@@ -25,7 +27,7 @@ v6 的事件总线是**全局单例**，事件负载也没有关联 ID；多实�
 
 三条 KNOWN-DEFECT 用例和快照记录了 v6 总线的现状：负载没有关联 ID、已声明的 `http:*` 事件从不触发、自由函数会写入全局单例。由于它仍是公开导出，不能直接删除。
 
-## 实例级总线怎么接起来的
+### 实例级总线怎么接起来的
 
 `createClient` 调用 `createEventBus('client')` 创建实例总线，并完成三处连接：
 
@@ -37,7 +39,9 @@ v6 的事件总线是**全局单例**，事件负载也没有关联 ID；多实�
 
 只有 `createClient` 传入 `assembly`。静态 Fetcher、bound Fetcher 和 HTTP 路由不传，因此不会发送实例总线事件。
 
-## 15 个事件
+## 事件行为
+
+### 15 个事件
 
 事件名常量分两组：12 个与 v6 逐名对齐，3 个是 v7 独占的 `session:*`。
 
@@ -67,7 +71,7 @@ v6 的事件总线是**全局单例**，事件负载也没有关联 ID；多实�
 网络请求失败 [<errno 或 HTTP xxx>]，<delayMs>ms 后进行第 <attempt> 次重试...
 ```
 
-## meta 是在出口惰性补上的
+### `meta` 是在出口惰性补上的
 
 transport 层**不能**反向依赖 runtime（依赖方向是 `contracts ← transport ← runtime`），所以它发出的负载里没有 `meta`。补 `meta` 发生在 `createTransportEmitter` 这个出口函数里：
 
@@ -81,7 +85,7 @@ flowchart LR
 
 `meta()` 是闭包，每次调用现算 `durationMs` 与 `attempts`。所以两条 `http:request` 事件上的 `attempts` 依次是 `1`、`2` —— 有测试直接断言这个序列，它同时证明了惰性求值和「一次调用共享一个 `requestId`」。
 
-## debug 不影响事件发射
+### `debug` 不影响事件发射
 
 `ClientOptions.debug` 只影响信封中的两个字段，不控制事件发射：
 
@@ -92,17 +96,19 @@ trace 始终登记并计数，也始终出现在 `http:*` 事件负载中；`deb
 
 关闭时，信封不包含这两个键，而非将其值设为 `undefined`，以保持运行时形状与类型声明一致。
 
-## 会话事件用的是另一套 id 空间
+### 会话事件用的是另一套 id 空间
 
 会话引擎生成 `session-<base36>-<rand>` 格式的 ID，`clientId` 固定为 `'session'`，`durationMs` 和 `attempts` **恒为 0**。会话 ID 与 fetcher 的 `requestId` 不共用命名空间，也没有 `trace`。
 
 会话期间的底层请求**不发** `http:*` / `network:*`：会话用的 HttpClient 虽然建了 trace 收集器，但没有注入 `emit` 出口。想观测扫码登录的网络细节，目前只能靠 `session:*` 三个事件。
 
-## 还有一条零消费者的全局总线
+### 还有一条零消费者的全局总线
 
 `runtime/events.ts` 还定义了 `defaultEventBus = createEventBus('global')`。源码注释注明它在生产代码中没有消费者；它既不是 v6 的 `amagiEvents`，也没有订阅者。
 
-## 实际用法
+## 使用事件
+
+### 实际用法
 
 订阅示例和完整负载类型见[事件系统](/docs/v7/usage/advanced/events)。监听 v7 事件时使用 client 的实例级总线：
 

@@ -130,23 +130,23 @@ amagi 不识别验证码、不模拟轨迹，也不自动处理滑块。
 
 以下字段表在构建时通过 `<auto-type-table>` 从 `packages/core` 的 TypeScript 源码生成，字段名、类型与说明均来自 TSDoc。
 
-### AmagiSuccess
+### `AmagiSuccess`
 
 <auto-type-table path="../../../../../../core/src/contracts/result.ts" name="AmagiSuccess" />
 
-### AmagiFailure
+### `AmagiFailure`
 
 <auto-type-table path="../../../../../../core/src/contracts/result.ts" name="AmagiFailure" />
 
-### AmagiError
+### `AmagiError`
 
 <auto-type-table path="../../../../../../core/src/contracts/error.ts" name="AmagiError" />
 
-### AmagiMeta
+### `AmagiMeta`
 
 <auto-type-table path="../../../../../../core/src/contracts/meta.ts" name="AmagiMeta" />
 
-### ClientOptions
+### `ClientOptions`
 
 <auto-type-table path="../../../../../../core/src/client/createClient.ts" name="ClientOptions" />
 
@@ -156,7 +156,7 @@ amagi 不识别验证码、不模拟轨迹，也不自动处理滑块。
 
 - 平台**新增**字段不算破坏性变更（类型可能一时没有它）
 - 平台**删除或改名**字段时，类型会随修复版本更新
-- 每个响应类型都带顶层索引签名，读未声明字段返回 `unknown` 而不是编译错误
+- 每个响应类型都带顶层索引签名。未声明字段可读取，静态类型为 `any`，不会触发编译错误
 
 ## 自定义响应类型 [#三条逃生舱]
 
@@ -171,8 +171,8 @@ const client = amagi({ bilibili: { cookie: '' } })
 const result = await client.bilibili.videoInfo({ bvid: 'BV1xx411c7mD' })
 
 if (result.success) {
-  // 未声明字段：类型是 unknown，自己收窄
-  const extra = result.data['newFieldFromPlatform']
+  // 索引签名返回 any；赋给 unknown 后再做运行时检查
+  const extra: unknown = result.data['newFieldFromPlatform']
   if (typeof extra === 'string') console.log(extra.toUpperCase())
 }
 ```

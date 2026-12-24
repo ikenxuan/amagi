@@ -7,8 +7,9 @@
  * `createProgram` / `convert` / `generateJson`）。TS7 的包入口只剩 `lib/version.cjs`
  * （只导出 `version` 与 `versionMajorMinor`，`createProgram` 是 `undefined`），
  * 而 TypeDoc 的 peer 范围停在 `5.0.x || … || 6.0.x`，没有支持 TS7 的版本 ——
- * 实测它在 TS7 下连 `import` 都会炸。这里改用 TS7 的原生接口
- * `typescript/unstable/sync`，整个仓库就不必为了文档站留一份 TS6。
+ * 实测它在 TS7 下连 `import` 都会炸。这里改用 TS7 的原生接口，整个仓库就不必
+ * 为文档站留一份 TS6。TS 7.1 将这些接口从 `typescript/unstable/*` 移到稳定的
+ * `typescript/ast` 和 `typescript/sync` 子路径。
  *
  * ## 为什么产出仍然是 TypeDoc 的 JSON 形状
  *
@@ -44,8 +45,8 @@
 import { readFileSync } from 'node:fs'
 import { relative, sep } from 'node:path'
 
-import { SyntaxKind, type Node } from 'typescript/unstable/ast'
-import { API, SymbolFlags, type Checker, type Project, type Symbol as TsSymbol } from 'typescript/unstable/sync'
+import { SyntaxKind, type Node } from 'typescript/ast'
+import { API, SymbolFlags, type Checker, type Project, type Symbol as TsSymbol } from 'typescript/sync'
 
 // ─────────────────────────────── 形状（沿用 TypeDoc 的 JSON schema） ───────────────────────────────
 
@@ -740,8 +741,8 @@ export const extractApi = (options: ExtractOptions): ProjectJson => {
   const api = new API()
   const textCache = new Map<string, string>()
   try {
-    const snapshot = api.updateSnapshot({ openProjects: [options.tsconfig] })
-    const project = snapshot.getProject(options.tsconfig)
+    const snapshot = api.createSnapshot({ openProjects: [options.tsconfig] })
+    const project = snapshot.getConfiguredProject(options.tsconfig)
     if (!project) throw new Error(`打不开工程：${options.tsconfig}`)
     const checker = project.checker
 
@@ -781,7 +782,7 @@ export const extractApi = (options: ExtractOptions): ProjectJson => {
         // 语义节点（checker 造出来的）跨文件引用时会带上 import("../x").Foo 这种限定前缀，
         // 那是给编译器看的，页面上只要 Foo。用循环剥而不是正则 —— 正则里的转义
         // 在这个文件里已经被 shell 与模板字符串轮番吃过一次了
-        let text = project.emitter.printNode(node)
+        let text = api.printer.printNode(node)
         for (;;) {
           const at = text.indexOf(OPEN_IMPORT)
           if (at < 0) break

@@ -56,7 +56,7 @@ const bv = tools.bilibili.avToBv(170001)
 
 小红书 `fetchUserProfile` 改为 JSON 用户资料，平台原始响应的字段为 `data.basic_info`、`data.interactions`、`data.tab_public`。SDK 成功信封的 `result.data` 才是这份平台响应，因此应从 `result.data.data` 读取资料，并检查可选字段；原来的主页 HTML 初始状态路径不再适用。`fetchUserNoteList` 补全响应类型，主页 `xsec_token` 仍为必填。`fetchSubComments` 使用 `number` 自动分页；笔记搜索支持排序与类型筛选，手动翻页时复用搜索会话标识。详细参数见[小红书 SDK 参考](/docs/v7/usage/api/sdk/xiaohongshu)。
 
-默认 JSON 解析会将超出安全整数范围的裸整数转为字符串，普通安全整数仍是数字，因此响应 ID 的类型可能为 `string | number`。大整数 ID 应按字符串传递，不要先用 `Number()` 转换。显式文本响应和自定义 `transformResponse` 由调用方控制；缺少完整响应样本的字段保留为 `unknown`，使用前应检查其结构。
+默认 JSON 解析会将超出安全整数范围的裸整数转为字符串，普通安全整数仍是数字，因此响应 ID 的类型可能为 `string | number`。大整数 ID 应按字符串传递，不要先用 `Number()` 转换。显式文本响应和自定义 `transformResponse` 由调用方控制；样本不足以描述的字段可能为 `unknown`，使用前应检查其结构。
 
 小红书已收录端点在未提供 Cookie 时可自动初始化游客身份，并按客户端和请求配置缓存五分钟、合并并发初始化。显式传入 `web_session` 或 `userId` 却缺少 `a1` 时，会返回 `auth / COOKIE_MISSING`，请补充同一会话的完整 Cookie。
 

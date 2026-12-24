@@ -25,7 +25,7 @@ icon: FingerprintPattern
 端点声明使用 step 清单，`client.<平台>.request` 使用名称查表。过去两条路径各自实现签名逻辑，容易产生难以通过测试发现的差异。现在签名实现集中在 steps 中，其余入口只作封装。修改签名逻辑时应只改 `steps.ts`。
 </Callout>
 
-## SignPhase：执行顺序由机制层保证
+## `SignPhase`：执行顺序由机制层保证
 
 多步签名需要按顺序执行。执行阶段由 `contracts/endpoint.ts` 中的 `SignPhase` 定义，共四个：
 

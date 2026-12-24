@@ -19,9 +19,11 @@ icon: Tag
 @ikenxuan/amagi@beta
 ```
 
-## 破坏性变更：仅发布 ESM
+## 破坏性变更：仅支持 ESM
 
-从这一版开始，包及其子路径只提供 ESM 导出，不再生成 CommonJS 文件或提供 `require` 条件。CommonJS 项目需迁移到 ESM，改用 `import`；原有 ESM 项目无需调整导入方式。
+从这一版开始，`@ikenxuan/amagi` 只发布 ESM，不提供 CommonJS 文件或 `require` 导出条件。ESM 项目继续使用 `import`；CommonJS 项目不能再用 `require()` 加载此包。
+
+暂时保留 CommonJS 项目结构时，可使用异步 `import()`；也可以将项目迁移到 ESM。
 
 ## 扫码登录：恢复后继续轮询原二维码
 
@@ -53,7 +55,7 @@ const state = await session.next() // 轮询 blob 中保存的二维码
 
 ## 升级
 
-- **CommonJS 项目**：移除 `require()` 导入，将项目迁移到 ESM 并使用 `import`。
+- **CommonJS 调用方**：`require()` 不再可用。改用 ESM `import`，或在 CommonJS 中使用动态 `import()`。
 - **扫码登录调用方**：跨进程恢复后可直接调用 `next()` 继续轮询原二维码，无需重新开始会话。
 - **抖音作品调用方**：检查 `PRIVATE` 分支；来源受限和其它过滤原因现在分别返回 `SOURCE_RESTRICTED` 与 `CONTENT_FILTERED`。
 - 使用 ESM 的其他调用方无需为本版调整 API 调用方式。

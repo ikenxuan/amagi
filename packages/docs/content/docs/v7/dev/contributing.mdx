@@ -172,7 +172,7 @@ export async function fetchVideoTags(options: { avid: number }, cookie?: string)
 
 ## 响应样本留在本地，不进 git
 
-录制样本保存在 `corpus/<平台>/<端点>/<参数哈希>.json`。`.gitignore` 通过 `corpus/**/*.json` 忽略样本，仅保留人工维护的 `corpus/seeds.json` 和 `corpus/**/*.doc.json`。生成类型保存在 `packages/response-types/src/generated/`，需要提交到 git。
+录制样本保存在 `corpus/<平台>/<端点>/<参数哈希>.json`。`.gitignore` 通过 `corpus/**/*.json` 忽略样本，仅保留人工维护的 `corpus/seeds.json`、`corpus/**/*.doc.json` 和 `corpus/**/*.requests.json`。生成类型保存在 `packages/response-types/src/generated/`，需要提交到 git。
 
 2026-09-04 起，项目不再提交脱敏后的代表性样本，原因如下：
 
@@ -302,7 +302,7 @@ export async function fetchVideoTags(options: { avid: number }, cookie?: string)
 - **启动 `tsc` 二进制的工具**可以使用 TS7，例如 vitest 的 `--typecheck` 和 Next 的 `useTypeScriptCli`。
 - **通过 `import ts from 'typescript'` 调用编译器 API 的工具**需自带 TS 副本，或固定使用 6.x。`dpdm` 和 `ts-json-schema-generator` 都以普通依赖而非 peer 引入 5.9.3，因此不受影响。
 
-TS7 的包入口是 `lib/version.cjs`，只导出 `version` 和 `versionMajorMinor`，`createProgram` 等旧 API 均为 `undefined`。错误调用可能在后续步骤才报错。新的 API 位于 `typescript/unstable/sync` 和 `typescript/unstable/ast`。
+TS7 的包入口是 `lib/version.cjs`，只导出 `version` 和 `versionMajorMinor`，`createProgram` 等旧 API 均为 `undefined`。错误调用可能在后续步骤才报错。TS 7.1 起，原生 API 位于 `typescript/sync` 和 `typescript/ast`。
 
 ### 文档站兼容 TS7 的处理
 

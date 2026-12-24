@@ -26,7 +26,7 @@ v7 的架构有三项核心设计：
 
 本文描述 v7 的目标结构。新增代码应放在上述六层中，不要放入旧目录。
 
-### contracts —— 零依赖叶子层
+### `contracts` —— 零依赖叶子层
 
 其他层都可以依赖 `contracts`；它不依赖仓库内的其他模块，外部依赖只有 zod 类型。
 
@@ -42,7 +42,7 @@ v7 的架构有三项核心设计：
 | `session.ts`  | 会话契约：`LoginState` / `LoginSession` / `QrcodeLoginStrategy` |
 | `ua.ts`       | 浏览器指纹基线（UA / Sec-Ch-Ua，四个平台的版本号集中一处） |
 
-### transport —— 全仓唯一发请求的地方
+### `transport` —— 全仓唯一发请求的地方
 
 | 文件        | 内容 |
 | ----------- | ---- |
@@ -53,7 +53,7 @@ v7 的架构有三项核心设计：
 
 只有 `transport` 可以发请求。端点要请求 guest cookie 或 wbi key 时，必须调用由 transport 注入的 `ctx.send`。因此 v6 中 `wbi.ts` 绕过 `fetchData`、直接调用 axios 的问题（缺陷 A5）在新结构中不会出现。
 
-### platforms/\<platform\> —— 平台实现
+### `platforms/<platform>` —— 平台实现
 
 | 路径                    | 内容 |
 | ----------------------- | ---- |
@@ -67,7 +67,7 @@ v7 的架构有三项核心设计：
 | `endpoints/*.ts`        | 每端点一份 `defineEndpoint` 声明 |
 | `endpoints/index.ts`    | 汇总成平台 registry |
 
-### runtime —— 管线与横切能力
+### `runtime` —— 管线与横切能力
 
 | 文件         | 内容 |
 | ------------ | ---- |
@@ -76,7 +76,7 @@ v7 的架构有三项核心设计：
 | `events.ts`  | 事件总线（实例级） |
 | `session.ts` | 登录会话引擎（轮询循环 / 退避 / 超时 / challenge 编排） |
 
-### client 与 server
+### `client` 与 `server`
 
 | 路径                 | 内容 |
 | -------------------- | ---- |
@@ -141,7 +141,7 @@ flowchart TD
 
 <include lang="ts" meta='title="packages/core/src/platforms/douyin/web/endpoints/videoWork.ts"'>../../../../../core/src/platforms/douyin/web/endpoints/videoWork.ts</include>
 
-示例使用平台专属的 `defineDouyinEndpoint`。它在类型层面把 `sign` 收窄为抖音签名器名（`'a-bogus' | 'x-bogus'`），写错名称会在编译期报错；运行时行为与 `defineEndpoint` 相同。`TParams` 从 `params` 推导，`TData` 从 `response`、`normalize` 或 `compute` 推导。响应类型复用 v6 的 `types/ReturnDataType` 快照类型，映射键与端点短名一一对应。v6 快照带顶层索引签名，因此平台新增字段不构成 breaking change。详情见[新增接口](/docs/v7/dev/add-api)。
+示例使用平台专属的 `defineDouyinEndpoint`，它会在编译期校验抖音签名器名称；运行时行为与 `defineEndpoint` 相同。`TParams` 从 `params` 推导，`TData` 从 `response`、`normalize` 或 `compute` 推导。`response` 引用 `@ikenxuan/amagi-response-types` 中的生成类型；两个 B站 `compute` 端点使用本地声明。v6 的 `types/ReturnDataType` 仍供兼容 API 导出，不再作为 v7 端点类型来源。详情见[新增接口](/docs/v7/dev/add-api)。
 
 可选槽位（每种对应一种非常规端点形态）：
 
@@ -206,7 +206,7 @@ if (r.success) {
 
 每个平台用一个 `judge.ts` 纯函数把原始响应映射为成功或某个 `kind`。v6 中分散在 4 个 `internal.ts` 和 `GlobalGetData` 的判定逻辑（缺陷 A2）在 v7 中统一到这里。
 
-## 事件总线与 meta
+## 事件总线与 `meta`
 
 v6 的事件系统全库共用一个 `amagiEvents` 单例，事件负载中也没有关联 ID，多实例并发时无法区分事件来源（缺陷 10）。v7 将总线改为实例级，并在事件负载中加入关联信息。
 

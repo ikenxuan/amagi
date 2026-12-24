@@ -55,7 +55,7 @@ client.once('log:mark', (d) => console.log(d.message))
 
 | 事件名 | 什么时候发 | 负载 |
 | ------ | ---------- | ---- |
-| `api:success` | 一次逻辑调用成功返回（覆盖全部 80 个端点） | `{ meta, data }` |
+| `api:success` | 一次端点调用成功返回（覆盖注册表中的 101 个端点） | `{ meta, data }` |
 | `api:error` | 一次逻辑调用失败返回（含参数校验失败，此时 `attempts` 为 0） | `{ meta, error }` |
 | `http:request` | 每发出一条底层请求 | `{ meta, trace }` |
 | `http:response` | 每条底层请求结束（含非 2xx 与传输失败） | `{ meta, trace }` |
@@ -91,7 +91,7 @@ for (const name of AMAGI_BUS_EVENT_NAMES) {
 
 `log:info` 和 `log:debug` 保留在类型中，监听代码可以编译，但 v7 核心链路没有对应的 emit 点。v7 不发 info 级日志；原有 debug 日志由 `partial: 'tolerate'` 和 `meta.trace` 表达。已弃用的 passport 路径仍会向全局单例发 `log:debug`。保留这两个名称是为了与五个 `log:*` 级别保持一致。
 
-## meta：事件之间怎么关联
+## `meta`：事件之间怎么关联
 
 一次逻辑调用只有一个 `requestId`，该调用产生的事件都会带上它。可据此关联同一次调用中的多条 HTTP 请求：
 
