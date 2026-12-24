@@ -1,6 +1,7 @@
 import { highlight, type HighlightOptions } from 'fumadocs-core/highlight'
 import { transformerTwoslash } from 'fumadocs-twoslash'
 import { Popup, PopupContent, PopupTrigger } from 'fumadocs-twoslash/ui'
+import { Bot } from 'lucide-react'
 import Link from 'next/link'
 
 import { highlighter } from '@/lib/highlighter'
@@ -46,6 +47,13 @@ client.startServer(4567)`
               className="inline-flex items-center rounded-full border border-fd-border bg-fd-accent/60 px-3 py-1 text-fd-muted-foreground transition-colors hover:bg-fd-accent"
             >
               v7 文档（预览版）
+            </Link>
+            <Link
+              href="/docs/v7/ai"
+              className="inline-flex items-center gap-1.5 rounded-full border border-fd-border bg-fd-primary/10 px-3 py-1 text-fd-primary transition-colors hover:bg-fd-primary/15"
+            >
+              <Bot aria-hidden className="size-3.5" />
+              Agent Skills
             </Link>
             <Link
               href="/docs/v6/usage"
@@ -117,7 +125,7 @@ client.startServer(4567)`
             <FeatureCard icon={<CodeIcon />} title="SDK + HTTP" description="支持 SDK 直接调用或启动本地 HTTP 服务，灵活选择" />
             <FeatureCard icon={<ShieldIcon />} title="参数校验" description="基于 Zod 的严格参数验证，统一的响应格式" />
             <FeatureCard icon={<TypeIcon />} title="类型安全" description="完整的 TypeScript 类型定义，支持 strict 模式" />
-            <FeatureCard icon={<PackageIcon />} title="双模块输出" description="同时支持 ESM 与 CJS，兼容各种项目环境" />
+            <FeatureCard icon={<PackageIcon />} title="仅支持 ESM" description="仅提供 ESM 导出，使用 import；不支持 require()" />
             <FeatureCard icon={<EventIcon />} title="事件驱动" description="v6 全新事件系统，灵活的日志与监控" />
           </div>
         </div>

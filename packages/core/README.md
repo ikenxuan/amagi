@@ -34,7 +34,7 @@
 - **事件与可观测**：每个实例自带一条事件总线（15 个事件），每次调用的 `meta` 带 `requestId`、耗时、重试与翻页的账本。
 - **类型安全**：响应类型由真实响应样本派生，字段级精确；平台新增字段不算破坏性变更。
 - **签名可验证**：签名的解码与校验工具通过包根 `tools.signing` 使用，用来确认签名实现没有过期。
-- **双模块输出**：同时支持 ESM 与 CJS。
+- **仅支持 ESM**：仅提供 ESM 导出，使用静态 `import`；不支持 `require()`。CommonJS 项目可使用动态 `import()`，或迁移到 ESM。
 
 ```typescript
 import amagi, { tools } from '@ikenxuan/amagi'
