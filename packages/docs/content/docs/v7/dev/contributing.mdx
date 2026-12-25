@@ -32,6 +32,8 @@ Merge / Revert / Initial commit 这类 Git 自动生成的信息在豁免名单�
 
 维护者在本地运行 `pnpm run release` 发版：通过 bumpp 选择版本、提交、创建 `v*` tag 并推送。tag 推送会触发 `.github/workflows/release.yml`，由 changelogithub 按提交类型整理 GitHub Release，再发布到 npm 和 GitHub Packages。提交类型会决定 Release 页的分组。2026-09-21 之前使用的 release-please 已停用。
 
+文档站的 v7 发布说明在每条实际变更的标题内写分类标签，例如 `## 新增接口文档<ChangelogTags tags={['feat', 'docs']} />`。标题文字与组件之间不加空格，间距由组件控制，以保持原标题锚点。标签属于具体变更，不放在版本 frontmatter；一个版本可以同时包含多种类型。安装、升级等说明性标题不需要分类标签。「所有版本」页在生成时自动汇总并去重每个版本的标签，放在版本标题下方，无需重复维护。
+
 ### 提交信息格式
 
 ```

@@ -9,6 +9,7 @@ import { TypeTable } from 'fumadocs-ui/components/type-table'
 import defaultMdxComponents from 'fumadocs-ui/mdx'
 import type { MDXComponents } from 'mdx/types'
 
+import { ChangelogTags } from '@/components/mdx/changelog-tags'
 import { Mermaid } from '@/components/mdx/mermaid'
 import { SignVerifier } from '@/components/sign-verifier'
 import { highlighter } from '@/lib/highlighter'
@@ -38,6 +39,7 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     ...FilesComponents,
     // ` ```mermaid ` 块（source.config.ts 的 remarkMdxMermaid）编译产物是这个标签
     Mermaid,
+    ChangelogTags,
     // 签名验证器。它 import 的是 `@ikenxuan/amagi/signing` —— 与 oracle 测试、
     // 与线上签名走的是同一份代码，所以这个页面证明的是实现本身，不是页面自己
     SignVerifier,

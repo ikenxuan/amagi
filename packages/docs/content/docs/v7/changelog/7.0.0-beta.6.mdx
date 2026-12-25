@@ -19,7 +19,7 @@ icon: Tag
 @ikenxuan/amagi@beta
 ```
 
-## 新增：`@ikenxuan/amagi/sign-steps` 子入口（精细控制反爬参数，#198）
+## 新增：`@ikenxuan/amagi/sign-steps` 子入口（精细控制反爬参数，#198）<ChangelogTags tags={['feat']} />
 
 过去，`client.<平台>.request` 的 `sign` 只能选择一个注册名（如 `sign: 'a-bogus'`），或设为 `false` 关闭签名。
 调用方无法组合出“调整 `msToken` 长度但保留 `a_bogus`”或“使用 `x_bogus`、省略 secsdk 收尾”这类步骤。
@@ -45,19 +45,19 @@ step 工厂按平台归入 `douyin`、`bilibili`、`kuaishou` 和 `xiaohongshu` 
 自选 step、注册名和平台默认签名共用同一批实现、签名器实例与缓存；相同步骤下签名结果一致。用法见
 [精细控制反爬参数](/docs/v7/usage/advanced/custom-request#精细控制反爬参数)。
 
-## 修复：抖音裸请求丢 `msToken`（#198）
+## 修复：抖音裸请求丢 `msToken`（#198）<ChangelogTags tags={['fix']} />
 
 统一签名步骤时也修复了裸请求缺少 `msToken` 的问题。此前，`client.douyin.request` 使用注册名
 `'a-bogus'` 或 `'x-bogus'` 时，签名链没有加入 `msToken`。现在这两个注册名也会执行包含
 `msToken()` 的步骤，裸请求与端点请求使用相同的签名链，因此不会再因缺少 `msToken` 被风控。
 
-## 类型：fetcher 与 client 返回类型改名义接口（#199）
+## 类型：fetcher 与 client 返回类型改名义接口（#199）<ChangelogTags tags={['types', 'refactor']} />
 
 此前 `client.<平台>.fetcher` 与 `amagi({})` 的类型会内联展开整个端点注册表，`client.douyin.fetcher` 的悬停内容约十万字符，影响 IDE 补全、`.d.ts` 和文档站类型标注。本版将返回类型从泛型别名改为名义接口：容器显示类型名，具体方法仍显示完整签名。
 
 类型保持等价。`amagi({})` 的显示内容从 107,713 字符降到个位数，`client.douyin.fetcher` 从 107,364 降到两位数，改善 IDE 悬停与类型提示的响应速度。
 
-## 文档站：twoslash 逐页恢复
+## 文档站：twoslash 逐页恢复<ChangelogTags tags={['docs', 'fix']} />
 
 [beta.5](/docs/v7/changelog/7.0.0-beta.5) 曾因 CI 构建 OOM 移除 twoslash 类型标注。本版开始逐页恢复，并提高 CI 内存上限。此调整不进入 npm 包，不影响 SDK 调用。
 

@@ -19,13 +19,13 @@ icon: Tag
 @ikenxuan/amagi@beta
 ```
 
-## 类型：SDK 方法参数从 `unknown` 收口为 `number`
+## 类型：SDK 方法参数从 `unknown` 收口为 `number`<ChangelogTags tags={['types']} />
 
 此前，fetcher 与静态 fetcher 的 options 使用 zod 输入类型。数字参数的 schema 使用 `coerce`，
 其输入类型为 `unknown`，导致 IDE 悬停类型与文档中的 `number` 不一致。本版改用解析后的类型，
 数字参数现在显示为 `number`；运行时对非法值的处理不变。
 
-## 类型：B站评论 `type` / `mode` 收窄到字面量联合
+## 类型：B站评论 `type` / `mode` 收窄到字面量联合<ChangelogTags tags={['types']} />
 
 `client.bilibili.comments` / `client.bilibili.commentReplies` 的参数进一步收窄：
 
@@ -43,7 +43,7 @@ const type: CommentType = 17 // 评论区类型代码，17 = 动态
 await client.bilibili.fetcher.fetchComments({ oid: '170001', type, mode: 3 })
 ```
 
-## 内部参数退出公开签名与文档
+## 内部参数退出公开签名与文档<ChangelogTags tags={['breaking', 'types']} />
 
 原先有 10 处翻页相关参数（`pagination_str` / `max_cursor` / `cursor` / `search_id` + `offset` / `room_id`）
 公开在 fetcher 签名与 OpenAPI 文档中。描述虽写着“不用传”，类型系统仍允许调用方传入。本版引入
@@ -55,13 +55,13 @@ await client.bilibili.fetcher.fetchComments({ oid: '170001', type, mode: 3 })
 
 升级影响见「升级」。
 
-## 修复：抖音弹幕的 duration 保险丝与分片限流
+## 修复：抖音弹幕的 duration 保险丝与分片限流<ChangelogTags tags={['fix', 'perf']} />
 
 - `danmaku` 的 `duration` 此前无上限，天文数字入参会在同步切段循环里卡死进程——现在加上限 **7 天**，超限直接报参数错误。
 - 弹幕分片此前经全量 `Promise.allSettled` 同时发出，没有并发闸——现在改为 `SEGMENT_CONCURRENCY = 10` 的限额池，完成一个补一个；这项限流对**所有分段派发类端点**统一生效。
 - v6 兼容门面的平行校验 schema 同步收紧（常量自端点导出，两处不会漂移）。
 
-## 内部：URL 构造器参数类型回归端点治理
+## 内部：URL 构造器参数类型回归端点治理<ChangelogTags tags={['refactor', 'types']} />
 
 本版移除 36 个重复的手写 `XxxParams` interface，改从端点 schema 派生构造器参数类型。
 存在循环依赖的类型通过显式标注 `build` 返回类型处理。OpenAPI 产物逐字节不变，对外 API 也不变。

@@ -25,7 +25,7 @@ icon: Tag
 @ikenxuan/amagi@beta
 ```
 
-## 新增：签名算法内联，`@ikenxuan/xhshow-ts` 依赖退役
+## 新增：签名算法内联，`@ikenxuan/xhshow-ts` 依赖退役<ChangelogTags tags={['refactor', 'chore']} />
 
 `@ikenxuan/xhshow-ts` v1.1.0 的源码副本迁入
 `packages/core/src/platforms/xiaohongshu/sign/xhshow/`（25 个文件、2852 行），并于同日更新到上游 v1.2.0（29 个源文件）。
@@ -39,7 +39,7 @@ icon: Tag
 
 浏览器端限制不变：`sign/shape.ts` 和 `@ikenxuan/amagi/signing` 不导入依赖 `node:crypto` / `node:zlib` 的算法本体，因此 `signing` 子入口在浏览器中仍只支持形状检查。
 
-## 新增：游客 CK 自动铸造上移到平台级，全端点打通
+## 新增：游客 CK 自动铸造上移到平台级，全端点打通<ChangelogTags tags={['feat', 'refactor']} />
 
 此前只有 `homeFeed` 声明游客降级；现在由 `defineXiaohongshuEndpoint` 注入该逻辑。cookie 缺少 `a1`（未配置或不是有效用户 CK）时会自动铸造游客 CK，当前七个端点均生效，新端点也会继承此逻辑。端点自带的 `prepare` 在降级后运行，其结果优先。
 
@@ -51,7 +51,7 @@ icon: Tag
 
 全新部署无需配置 cookie 即可使用游客身份。已有用户 CK（含 `a1`）会跳过铸造。游客仍无法调用 `searchNotes`：该接口要求登录，返回 `PLATFORM_ERROR`；本轮真机回归将此结果作为预期行为保留。
 
-## 修复：签名世代对齐真机，同步上游 b1 编码修复
+## 修复：签名世代对齐真机，同步上游 b1 编码修复<ChangelogTags tags={['fix']} />
 
 此前 `x-s` 的 `x0` 已更新为真机版本 `4.4.3`，`x-s-common` 的 `x1` 仍是 `4.3.5`。
 根据 2026-10-12 的真机抓包，本版将 `x-s` 的 `x0`、`x-s-common` 的 `x1` 和 webprofile 的 `sdkVersion`
@@ -68,7 +68,7 @@ icon: Tag
 
 随后重录基线，9 条向量发生变化。重录前运行真机回归，游客 CK 和用户 CK 的全端点共 9/9 符合预期，其中包括游客无法调用的接口。
 
-## 行为变更：HTTP 461 归为 `RISK_CONTROL`
+## 行为变更：HTTP 461 归为 `RISK_CONTROL`<ChangelogTags tags={['behavior', 'fix']} />
 
 461 是小红书的风控状态码。此前它由通用状态码逻辑处理，返回 `kind: 'unknown'` /
 `code: 'PLATFORM_ERROR'` / `retryable: false`。现在 `xiaohongshuJudge` 会在通用 helper 之前识别 461，
@@ -77,13 +77,13 @@ icon: Tag
 
 461 可能返回表面成功的空数据：HTTP 461 配 `{"code":0,"success":true,"msg":"成功","data":{}}`。因此仅检查响应体无法识别该风控响应。461 不会触发传输层自动退避（该逻辑只处理 429 和 ≥500）；调用方可根据 `retryable` 和分钟级恢复窗口决定是否重试。
 
-## 行为变更：翻页中途失败返回部分结果
+## 行为变更：翻页中途失败返回部分结果<ChangelogTags tags={['behavior']} />
 
 声明式翻页此前在任一中间页失败时都会整体失败。现在首屏成功后，若后续页面被平台拒绝，则返回已获取的部分结果，不额外标注该结果不完整。首屏失败仍返回整体失败。`hasMore` 为假、本页为空或某一页被拒时，翻页都会提前结束。
 
 此规则适用于四个平台的所有分页端点。`success: true` 不再表示已取满目标条数；需要精确数量时，调用方应比较 `data` 中的条目数与目标值。小红书游客评论是一个例子：首屏返回 10 条，第二页遇到 461 时，端点会返回这 10 条，而不是整体失败。这是 v7 与 v6 的有意差异。
 
-## 端点与文档：`xsec_token` 会话绑定、`userNoteList` 签名回归 `XYS_`、`noteComments` 限流实测
+## 端点与文档：`xsec_token` 会话绑定、`userNoteList` 签名回归 `XYS_`、`noteComments` 限流实测<ChangelogTags tags={['behavior', 'fix', 'docs', 'types']} />
 
 - **`xsec_token` 与会话绑定**：实测它同时绑定笔记或用户，以及发放 token 的会话。游客跨会话使用会返回 461。`noteDetail`、`noteComments`、`userNoteList`、`userProfile` 四个端点的参数文档已说明：应在同一会话中获取 token，或携带原游客 CK。
 - **`userNoteList` / `userProfile` 的 `xsec_token`**：游客调用必须传 token，有效登录 CK 可省略。
@@ -102,7 +102,7 @@ icon: Tag
   窗口空闲时，同一会话可连续成功 7 次。详见[笔记评论](/docs/v7/usage/api/http/xiaohongshu/noteComments)。
 - **`number` 文档修正**：不传时会按单页上限翻页取满，而不是默认只取一页。`noteComments` 额外说明：省略该参数会多发一次请求，游客调用时第二次请求必被拒绝；传入较小的具体值可将请求数降为 1。快手 `comments` 的同类说明也已修正。
 
-## 内部：测试串行与仓库卫生
+## 内部：测试串行与仓库卫生<ChangelogTags tags={['test', 'chore']} />
 
 - `vitest` 的 `fileParallelism` 从 `true` 改为 `false`。配置此前为并行，但注释要求串行；CPU 争用会导致毫秒时钟跨界，使抖音 mint 中「同一 nonce 两次签名一致」的测试间歇失败。改为串行后，全量测试连续运行稳定。
 - 新增 `corpus/xiaohongshu/userNoteList.requests.json` 请求集合，可读、可重放且不包含凭证。`work/` 与 `artifacts/` 加入 `.gitignore`；逆向 case 产物和抓包文件包含实际流量与会话衍生字段，和 `.reverse-uifid/` 一样需要忽略。

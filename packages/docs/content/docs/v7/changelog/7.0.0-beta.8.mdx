@@ -19,7 +19,7 @@ icon: Tag
 @ikenxuan/amagi@beta
 ```
 
-## 新增：签名验证入口 `@ikenxuan/amagi/signing`
+## 新增：签名验证入口 `@ikenxuan/amagi/signing`<ChangelogTags tags={['feat']} />
 
 此入口用于验证签名实现，不用于日常取数；日常请求仍走主入口，由 runtime 自动签名。
 
@@ -32,7 +32,7 @@ icon: Tag
 
 除小红书算法本体外，依赖链不引用 Node 内置模块；MD5 使用纯 TypeScript 实现，可在浏览器中运行。文档站的「签名验证」板块也改为总览加四个平台页面，每页顶部提供交互验证器，并与库实现共用代码。
 
-## 修复：抖音 403「Uifid Not Found」的根因与归因
+## 修复：抖音 403「Uifid Not Found」的根因与归因<ChangelogTags tags={['fix']} />
 
 **现象**：扫码登录取得新 cookie 后，请求受 secsdk 保护的端点会稳定返回
 `403 Blocked by ArgusSecurityPlugin Uifid Not Found`。这类端点共有 14 条 GET，例如
@@ -69,7 +69,7 @@ if (!result.success) {
 }
 ```
 
-## 新增：访客 id 自动铸造（cookie 审计）
+## 新增：访客 id 自动铸造（cookie 审计）<ChangelogTags tags={['feat']} />
 
 `PLATFORM_RUNTIME.douyin` 新增第五个槽位 `ensureCookie`。它在每次请求的 prepare 之后、build/sign 之前审计 cookie；缺少访客 id 时通过纯 HTTP 铸造并合并。扫码登录完成时也会审计 cookie。
 

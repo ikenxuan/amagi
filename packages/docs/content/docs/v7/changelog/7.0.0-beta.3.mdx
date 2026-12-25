@@ -20,7 +20,7 @@ icon: Tag
 @ikenxuan/amagi@beta
 ```
 
-## 发版链路：release-please → 自研脚本
+## 发版链路：release-please → 自研脚本<ChangelogTags tags={['ci', 'chore']} />
 
 发版从 release-please 换成 tag 触发的自研脚本。维护者本地跑 `pnpm run release`
 （`scripts/release.ts`，bumpp 交互式选版本 → 提交 → 打 `v*` tag → 推送），
@@ -45,7 +45,7 @@ tag 推送触发 `release.yml` 完成发布。
 
 发版流程与提交规范详见[贡献指南](/docs/v7/dev/contributing)与[仓库与工程](/docs/v7/dev/internals/repo)。
 
-## 修复：openapi.json 每次发版 / 合并必红
+## 修复：openapi.json 每次发版 / 合并必红<ChangelogTags tags={['fix', 'build']} />
 
 此前 CI 会逐字节比较 `openapi.json` 与重新生成的内容。该文件供文档站与 Apifox 使用，
 其中 `info.version` 来自 `package.json`。release-please 更新版本后不会重新生成，经 API 创建的提交也不触发 pre-commit，

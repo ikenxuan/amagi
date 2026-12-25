@@ -25,7 +25,7 @@ icon: Tag
 @ikenxuan/amagi@beta
 ```
 
-## 新增：抖音风控挑战自动处理
+## 新增：抖音风控挑战自动处理<ChangelogTags tags={['feat']} />
 
 管线按是否需要人机验证处理两类挑战：
 
@@ -45,7 +45,7 @@ icon: Tag
 
 细节与实测记录见[传输与反爬](/docs/v7/dev/internals/transport)与[响应类型](/docs/v7/usage/guide/type-mode)的「失败分支里的 `error.challenge`」。
 
-## 新增：扫码登录补齐四个平台
+## 新增：扫码登录补齐四个平台<ChangelogTags tags={['feat']} />
 
 此前只有抖音和 B站提供 `client.<平台>.login`；本版补上**快手**和**小红书**。
 四个平台都提供 `qrcode()` 创建会话、`resume(blob)` 恢复 `serialize()` 的结果，并支持三种消费方式：
@@ -57,7 +57,7 @@ icon: Tag
 
 抖音侧另补了 `credentials` 工具命名空间（Cookie 规范化、登录态探测、游客凭据申请），见[工具集](/docs/v7/usage/guide/utilities)。
 
-## 新增：B站 Cookie 续期
+## 新增：B站 Cookie 续期<ChangelogTags tags={['feat']} />
 
 `client.bilibili.refreshCredential({ cookie, refreshToken })` 使用 B站官方的四步续期协议：校验登录态、获取 `refresh_csrf`、换取新 cookie 和 token，再确认并作废旧 token。四个平台中只有 B站提供此续期通道，不涉及风控对抗。
 
@@ -65,7 +65,7 @@ icon: Tag
 `cookie` 至少要包含 `SESSDATA` 和 `bili_jct`。顶层还导出 `refreshBilibiliCredential` 与
 `getBilibiliCorrespondPath`，供自组装 transport 时使用。
 
-## 新增：15 个端点
+## 新增：15 个端点<ChangelogTags tags={['feat']} />
 
 | 平台 | 端点 | 说明 |
 | ---- | ---- | ---- |
@@ -89,7 +89,7 @@ icon: Tag
 `check failed` 表示签名被拒（`SIGNATURE_REFUSED`，更换 cookie 无效）；`not allowed to shorten`
 表示 `belong` 不正确。同一 `target` 返回稳定短码，不是一次性令牌。
 
-## 行为变更
+## 行为变更<ChangelogTags tags={['behavior']} />
 
 - **滑块从 `ANTIBOT_PAGE` 改判为 `CAPTCHA_REQUIRED`**：抖音的 `ANTIBOT_PAGE` 可重试，因此此前滑块中间页会触发退避重发。现在验证头和 HTML 中间页都归为 `CAPTCHA_REQUIRED`，且 `retryable: false`。
 - **解算挑战后停止重试**：一次调用中解算成功后，即使重放结果仍被判为 `ANTIBOT_PAGE`，也不再继续退避重试。实测零 cookie 请求抖音首页由 5 次请求降至 2 次；信封仍带 `retryable: true`，调用方仍可自行重试。

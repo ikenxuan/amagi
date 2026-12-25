@@ -19,7 +19,7 @@ v7 重构了内部结构：每个接口通过一份声明统一定义 fetcher、
 @ikenxuan/amagi@beta
 ```
 
-## 破坏性变更
+## 破坏性变更<ChangelogTags tags={['breaking']} />
 
 升级需调整以下四项。前后对照与编译错误示例见[迁移指南](/docs/v7/usage/migration-v7)：
 
@@ -33,7 +33,7 @@ v7 重构了内部结构：每个接口通过一份声明统一定义 fetcher、
 成功分支的 `if (r.success) use(r.data)` 在 v6 / v7 中都适用。需要保留 v6 语义时，
 将 import 改为 `@ikenxuan/amagi/compat`，返回值仍包含顶层 `code`。
 
-## 结构性变化
+## 结构性变化<ChangelogTags tags={['refactor']} />
 
 - **端点注册表**：每个接口由一份 `defineEndpoint` 声明派生参数类型、运行时校验、HTTP 路由、
   fetcher 方法与文档页，新增接口无需分别维护这些内容。
@@ -48,7 +48,7 @@ v7 重构了内部结构：每个接口通过一份声明统一定义 fetcher、
 
 本版也包含 v6.6.0 之后合入的抖音接口改动。
 
-### 新增：四条免鉴权接口
+### 新增：四条免鉴权接口<ChangelogTags tags={['feat']} />
 
 不需要 cookie、不算签名、不参与风控策略，走的仍是同一条请求链路，因此事件、超时与错误信封
 与其它接口一致：
@@ -60,25 +60,25 @@ v7 重构了内部结构：每个接口通过一份声明统一定义 fetcher、
 | `guestMusicAwemeList` | 该音乐下的作品列表 |
 | `emojiResourceMeta` | 表情资源包（带 `need_all` 时含限时 / 联名表情） |
 
-### 修复：`webid` 与会话对不上导致的静默空响应
+### 修复：`webid` 与会话对不上导致的静默空响应<ChangelogTags tags={['fix']} />
 
 此前有 13 处 `webid` 写死在 URL 中，共使用 6 个不同值。抖音会将 `webid` 与 cookie 会话交叉校验；
 不匹配时返回 HTTP 200 和空 body，不带 403 或业务码，容易被误判为 cookie 失效。
 
 现在从响应头读取 `webid`，并按 `ttwid` 分键缓存。冷启动时若无缓存，就不传 `webid`；不传安全，传错会导致请求失败。
 
-### 修复：`x-secsdk-web-signature` 未实现
+### 修复：`x-secsdk-web-signature` 未实现<ChangelogTags tags={['fix']} />
 
 此前 `music/detail` 无法调用，原因是缺少页面内 secsdk JS 计算的签名。
 现在 `douyinSign.SecSdk()` 可在 Node 侧计算该签名。它会**改写整条 URL**，而不是返回单个参数值；
 只对策略表内的 path 生效，其他 path 原样返回。
 
-### 修复：抖音分支的失败信封恒为 `500`
+### 修复：抖音分支的失败信封恒为 `500`<ChangelogTags tags={['fix']} />
 
 此前风控拦截、cookie 失效、网络错误和内容过滤都返回同一个 `500`，没有具体错误信息。
 现在失败信封会带上真实的 `status_code` 与文案。
 
-## 新增：自定义请求模块
+## 新增：自定义请求模块<ChangelogTags tags={['feat']} />
 
 四个平台均新增 `client.<平台>.request`。它是一个 axios 实例，请求由 amagi 执行管线处理，
 复用签名、实例 Cookie、judge、退避重试、事件与 trace，可用于尚未收录的接口。

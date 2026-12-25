@@ -23,7 +23,7 @@ icon: Tag
 @ikenxuan/amagi@beta
 ```
 
-## 新增：分享口令解析的 URL 构造器（实验性）
+## 新增：分享口令解析的 URL 构造器（实验性）<ChangelogTags tags={['feat', 'experimental']} />
 
 `getCommandTrans()` 构造 `https://aweme.snssdk.com/aweme/v2/platform/share/command/trans/` 的 URL。
 该 App 端点与 web 端点使用不同域名，URL 不包含 web 端使用的 `a_bogus`、`msToken` 或 `verifyFp`。
@@ -87,7 +87,7 @@ const signed = await signAppRequest(url)
 
 库内没有对应的端点声明或响应类型：方法不校验参数、不发送请求，也不解析响应。`aweme_id` 等字段需由调用方从响应中读取。
 
-## 文档站：构造器计数修正
+## 文档站：构造器计数修正<ChangelogTags tags={['docs', 'fix']} />
 
 `custom-request` 页将抖音构造器数量从 21 更正为 23：补计 beta.10 新增的 `getWebShorten`，并计入本版的 `getCommandTrans`。该页尚未包含 `getCommandTrans` 的用法，接口说明以本页为准。
 

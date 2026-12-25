@@ -618,10 +618,16 @@ if (changelogVersions.length === 0) {
 }
 
 const changelogEntries = await Promise.all(
-  changelogVersions.map(async (version) => ({
-    version,
-    description: frontmatterValue(await readFile(join(CHANGELOG_DIR, `${version}.mdx`), 'utf8'), 'description')
-  }))
+  changelogVersions.map(async (version) => {
+    const content = await readFile(join(CHANGELOG_DIR, `${version}.mdx`), 'utf8')
+    const tagSources = content.matchAll(/<ChangelogTags\s+tags=\{\[([\s\S]*?)\]\}\s*\/>/g)
+    const tags = [...new Set([...tagSources].flatMap(([, source]) => [...source.matchAll(/['"]([^'"]+)['"]/g)].map(([, tag]) => tag)))]
+    return {
+      version,
+      description: frontmatterValue(content, 'description'),
+      tags
+    }
+  })
 )
 
 // 侧边栏清单。分隔符写 `---[图标]名字---`：图标不能省 —— 少一个 `check-sidebar.mjs`
@@ -657,7 +663,10 @@ icon: ListTree
 </Callout>
 
 ${changelogEntries
-  .map(({ version, description }) => `## ${version}\n\n${description}\n\n[阅读完整发布说明 →](${CHANGELOG_URL}/${version})`)
+  .map(
+    ({ version, description, tags }) =>
+      `## ${version}\n\n${tags.length > 0 ? `<ChangelogTags tags={${JSON.stringify(tags)}} variant="summary" />\n\n` : ''}${description}\n\n[阅读完整发布说明 →](${CHANGELOG_URL}/${version})`
+  )
   .join('\n\n---\n\n')}
 `
 

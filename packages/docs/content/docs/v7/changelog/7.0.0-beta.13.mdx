@@ -19,13 +19,13 @@ icon: Tag
 @ikenxuan/amagi@beta
 ```
 
-## 破坏性变更：仅支持 ESM
+## 破坏性变更：仅支持 ESM<ChangelogTags tags={['breaking']} />
 
 从这一版开始，`@ikenxuan/amagi` 只发布 ESM，不提供 CommonJS 文件或 `require` 导出条件。ESM 项目继续使用 `import`；CommonJS 项目不能再用 `require()` 加载此包。
 
 暂时保留 CommonJS 项目结构时，可使用异步 `import()`；也可以将项目迁移到 ESM。
 
-## 扫码登录：恢复后继续轮询原二维码
+## 扫码登录：恢复后继续轮询原二维码<ChangelogTags tags={['fix']} />
 
 `resume(blob)` 恢复的会话现在会保留已启动状态。恢复后首次调用 `next()` 时，会轮询序列化数据中的二维码 token 并继续推进原会话，不再重新申请二维码。此修复适用于四个平台共用的登录会话引擎，详情见 [Issue #208](https://github.com/ikenxuan/amagi/issues/208)。
 
@@ -39,7 +39,7 @@ const session = client.bilibili.auth.resume(blob)
 const state = await session.next() // 轮询 blob 中保存的二维码
 ```
 
-## 抖音：区分作品过滤原因
+## 抖音：区分作品过滤原因<ChangelogTags tags={['fix', 'behavior']} />
 
 抖音作品详情响应包含 `filter_detail.filter_reason` 时，错误信封会按平台原因分类：
 
@@ -49,7 +49,7 @@ const state = await session.next() // 轮询 blob 中保存的二维码
 
 上述错误的 `kind` 均为 `forbidden`。此前这些过滤原因都会统一返回 `PRIVATE`。
 
-## OpenAPI：按需加载响应 schema
+## OpenAPI：按需加载响应 schema<ChangelogTags tags={['perf', 'build']} />
 
 开启服务端 OpenAPI 后，响应 schema 会以压缩形式存放在动态代码块中。仅在请求 `/openapi.json` 时加载并解压这些数据，之后由 ESM 模块缓存复用。这减小了常规发布入口的代码体积，OpenAPI 规范内容与接口保持一致。
 

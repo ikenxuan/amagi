@@ -19,7 +19,7 @@ icon: Tag
 @ikenxuan/amagi@beta
 ```
 
-## 破坏性变更：移除 `./chalk` 子路径导出
+## 破坏性变更：移除 `./chalk` 子路径导出<ChangelogTags tags={['breaking']} />
 
 本版移除 `import chalk from '@ikenxuan/amagi/chalk'` 对应的子路径与 core 的 `chalk` 依赖。该入口此前仅通过 `export * from 'chalk'` 转发具名导出，不转发 default，也没有测试覆盖，因此在清理未使用依赖时移除。
 
@@ -27,7 +27,7 @@ icon: Tag
 
 其余透传入口不动：`./axios` 与 `./express` 保留（core 自身就依赖它们），抖音签名与验证工具在 `./signing`（自 beta.1 起）。当前公开导出面详见[公开 API 表面](/docs/v7/dev/internals/surface)。
 
-## 端点契约：`sign` 收窄到平台签名器名（#196）
+## 端点契约：`sign` 收窄到平台签名器名（#196）<ChangelogTags tags={['types', 'refactor']} />
 
 端点声明的 `sign` 字段从宽泛的 `string` 收窄为**当前平台签名器表推导出的名字联合**：抖音为
 `'a-bogus' | 'x-bogus'`，B站为 `'wbi' | 'qtparam'`，快手为 `'hxfalcon'`，小红书为七个 `xhs-*` 名称。
@@ -35,13 +35,13 @@ icon: Tag
 
 各平台通过专属的 `defineDouyinEndpoint`、`defineBilibiliEndpoint` 等函数实现类型收窄。它们在运行时仍是恒等函数，其余行为与通用 `defineEndpoint` 一致，只影响端点声明，不影响库调用方。
 
-## 端点契约：分页收尾迁到 `paginate.merge`（#197）
+## 端点契约：分页收尾迁到 `paginate.merge`（#197）<ChangelogTags tags={['types', 'refactor']} />
 
 分页端点的收尾整形从端点级 `normalize` 移到 `paginate.merge`。`merge` 的第一个参数是已收窄的
 `PaginatedValue`，其中 `lastPage` 始终有值。端点无需先把字段改成可选、再用 `as` 断言补回；
 整形代码因此无需类型断言，返回类型也由翻页过程自动收窄，无需重复声明。
 
-## 端点契约：新增 `aggregate` 钩子（同构分段并发）
+## 端点契约：新增 `aggregate` 钩子（同构分段并发）<ChangelogTags tags={['feat']} />
 
 新增第三个整形钩子 `aggregate`，与 `paginate.merge` 并列，用于合并同构分段并发的结果，
 例如按时间区间拆分、并发抓取再合并的弹幕端点。其入参 `AggregatedValue` 中的 `head`
@@ -51,7 +51,7 @@ icon: Tag
 因此类型系统会在声明处报错。现在 `normalize`、`aggregate` 和 `paginate.merge` 三个整形钩子只能选一个。
 详见[端点注册表](/docs/v7/dev/internals/registry)与[契约与信封](/docs/v7/dev/internals/contracts)。
 
-## 依赖与文档站
+## 依赖与文档站<ChangelogTags tags={['chore', 'docs', 'perf']} />
 
 - **依赖清理与升级**：各包依赖统一升级，摘除未用依赖（`chalk` 即此批一起移除）。
 - **文档站移除 twoslash**：代码块的类型标注基础设施 twoslash 撤掉，整站构建的内存占用大幅下降（此前是构建内存的绝对大头）。
