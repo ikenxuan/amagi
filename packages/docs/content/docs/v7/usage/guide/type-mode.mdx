@@ -1,11 +1,11 @@
 ---
 title: 响应类型
-description: v7 的响应类型、结果收窄与自定义类型（typeMode 已移除）
+description: 响应类型、结果收窄与自定义类型
 icon: Type
 ---
 
 <Callout type="warn">
-  **v7 移除了 `typeMode`。** v6 可通过 `typeMode: 'strict' | 'loose'` 选择具体类型或 `any`；v7 始终使用端点声明中的响应类型，无需开关。迁移时直接删除 `typeMode` 参数。
+  SDK 始终使用端点声明中的响应类型，不需要额外的类型模式开关。
 </Callout>
 
 ## 一种模式：具体类型 + 判别联合
@@ -28,14 +28,13 @@ if (video.success) {
   console.error(video.error.kind, video.error.message)
 }
 ```
-
 ## 四种读法
 
 读取结果有四种方式，主要区别是得到 `T`，还是仍需处理 `undefined` 的 `T | undefined`。
 
 ### 1. 直接读（不收窄）
 
-未收窄时也可以读取 `data` 和 `error`，但类型都包含 `undefined`。v6 将成功和失败两支的 `data` 都声明为 `T`；v7 会提示调用方处理失败情况：
+未收窄时也可以读取 `data` 和 `error`，但类型都包含 `undefined`。先判断 `success`，就能让 TypeScript 确认当前分支的字段：
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -98,7 +97,7 @@ console.log(work.View)
 `unwrap` 失败时抛出 `AmagiThrownError`（`Error` 子类）。异常实例直接提供 `kind`、`code`、`message` 和 `retryable` 等字段；在 `catch` 中将 `e` 断言为 `AmagiError` 后即可读取。`e.error` 保留原始 `AmagiError`，底层原因会传给 `Error.cause`。
 
 <Callout type="info">
-  执行管线会将参数校验失败、平台业务错误、网络错误和内部异常映射为 `success: false`，不会 reject。调用 `unwrap` 才会显式把失败转为异常。需要恢复 v6 信封与抛出语义（包括顶层 `code`）时，使用 [`@ikenxuan/amagi/compat`](/docs/v7/usage/guide/sdk)。
+  执行管线会将参数校验失败、平台业务错误、网络错误和内部异常映射为 `success: false`，不会 reject。调用 `unwrap` 才会显式把失败转为异常。需要兼容旧信封和顶层 `code` 时，使用 [`@ikenxuan/amagi/compat`](/docs/v7/usage/guide/sdk)。
 </Callout>
 
 ## 失败分支里的 `error.challenge`
@@ -212,12 +211,3 @@ if (result.success) {
   void newField
 }
 ```
-
-## 从 v6 迁移
-
-| v6 写法                            | v7 写法                                       |
-| ---------------------------------- | --------------------------------------------- |
-| `fetchX({ ..., typeMode: 'strict' })` | `fetchX({ ... })`（删参数，类型本就具体）   |
-| `fetchX({ ..., typeMode: 'loose' })`  | `fetchX({ ... })`，需要时自定义响应类型     |
-| `result.data`（未收窄）              | `if (result.success) result.data`             |
-| `result.code`                        | `result.error.platform?.code ?? result.error.code`（失败分支） |

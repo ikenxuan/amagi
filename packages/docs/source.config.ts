@@ -1,8 +1,9 @@
-import { resolve } from 'node:path'
+import { isAbsolute, relative, resolve, sep } from 'node:path'
 
 import { rehypeCodeDefaultOptions, remarkMdxFiles, remarkMdxMermaid } from 'fumadocs-core/mdx-plugins'
 import { rehypeCodeFromHighlighter } from 'fumadocs-core/mdx-plugins/rehype-code.core'
 import { defineConfig } from 'fumadocs-mdx/config'
+import { remarkGitChangelog } from 'fumadocs-page-history/remark'
 import { transformerTwoslash } from 'fumadocs-twoslash'
 import { createFileSystemGeneratorCache, createGenerator, remarkAutoTypeTable } from 'fumadocs-typescript'
 
@@ -23,8 +24,11 @@ const typeTableGenerator = createGenerator({
 })
 
 // Twoslash transformer 必须在多个 MDX 模块之间共享：每个实例各自持有一份
-// TS7 native API 子进程，逐模块重建会把内存与编译时间都放大数倍。
-const twoslash = transformerTwoslash()
+// TS7 native API 子进程，逐模块重建会把内存与编译时间都放大数倍。显式固定
+// cwd 到文档包，避免 loader 从 monorepo 根目录启动时解析不到 workspace SDK。
+const twoslash = transformerTwoslash({
+  twoslashOptions: { cwd: resolve(import.meta.dirname) }
+})
 
 /** MDX 里 `<auto-type-table …>` / `<auto-files …>` 那个节点的最小形状（只取本插件要读的字段） */
 interface JsxNode {
@@ -104,7 +108,23 @@ export default defineConfig({
       remarkAutoTypeTableDeps,
       [remarkAutoTypeTable, { generator: typeTableGenerator, highlighter }],
       remarkMdxMermaid,
-      remarkMdxFiles
+      remarkMdxFiles,
+      [
+        remarkGitChangelog,
+        {
+          repository: { url: 'https://github.com/ikenxuan/amagi' },
+          display: { locale: 'zh-CN' },
+          filter: (filePath: string) => {
+            const docPath = relative('content/docs', filePath).split(sep).join('/')
+            return (
+              !isAbsolute(docPath) &&
+              !docPath.startsWith('../') &&
+              !/^v7\/usage\/api\/(http|sdk|types)\//.test(docPath) &&
+              docPath !== 'v7/changelog/index.mdx'
+            )
+          }
+        }
+      ]
     ],
     // v17 默认改用 Highlights。这里显式关闭默认高亮插件，再用共享实例接管，
     // 并把 Fumadocs 自带的 transformers 与 Twoslash 合并进同一条管线。

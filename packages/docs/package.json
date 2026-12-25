@@ -23,6 +23,7 @@
     "fumadocs-core": "17.0.6",
     "fumadocs-mdx": "16.1.6",
     "fumadocs-openapi": "13.0.2",
+    "fumadocs-page-history": "0.5.4",
     "fumadocs-twoslash": "^4.0.8",
     "fumadocs-ui": "17.0.6",
     "lucide-react": "^1.96.0",

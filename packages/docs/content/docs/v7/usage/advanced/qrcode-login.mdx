@@ -1,0 +1,122 @@
+---
+title: 扫码登录
+description: 四个平台的二维码登录、状态回调和会话恢复
+icon: ScanQrCode
+---
+
+四个平台都通过 `auth.qrcode()` 创建登录会话。抖音的入口是 `client.douyin.web.auth`，
+B站、快手和小红书直接使用各自平台的 `auth`。
+
+`watch()` 会一直运行到成功或终止。`onQrcode` 用来展示二维码内容，`onScanned` 表示用户已经扫码。
+只有平台要求二次验证时才会触发 `onChallenge`，不要把它当作每次登录都必需的步骤。
+
+## 四个平台
+
+<Tabs items={['抖音', 'B站', '快手', '小红书']}>
+  <Tab value="抖音">
+
+```ts twoslash
+import amagi from '@ikenxuan/amagi'
+
+declare function showQr(content: string): void
+declare function saveCookie(cookie: string): void
+
+const client = amagi()
+const result = await client.douyin.web.auth.qrcode().watch({
+  onQrcode: (qr) => showQr(qr.content),
+  onScanned: () => console.log('已扫码')
+})
+
+if (result.ok) saveCookie(result.credential.cookie)
+else console.error(result.error.code, result.error.message)
+```
+
+  </Tab>
+  <Tab value="B站">
+
+```ts twoslash
+import amagi from '@ikenxuan/amagi'
+
+declare function showQr(content: string): void
+declare function saveCookie(cookie: string): void
+
+const client = amagi()
+const result = await client.bilibili.auth.qrcode().watch({
+  onQrcode: (qr) => showQr(qr.content),
+  onScanned: () => console.log('已扫码')
+})
+
+if (result.ok) saveCookie(result.credential.cookie)
+else console.error(result.error.code, result.error.message)
+```
+
+  </Tab>
+  <Tab value="快手">
+
+```ts twoslash
+import amagi from '@ikenxuan/amagi'
+
+declare function showQr(content: string): void
+declare function saveCookie(cookie: string): void
+
+const client = amagi()
+const result = await client.kuaishou.auth.qrcode().watch({
+  onQrcode: (qr) => showQr(qr.content),
+  onScanned: () => console.log('已扫码')
+})
+
+if (result.ok) saveCookie(result.credential.cookie)
+else console.error(result.error.code, result.error.message)
+```
+
+  </Tab>
+  <Tab value="小红书">
+
+```ts twoslash
+import amagi from '@ikenxuan/amagi'
+
+declare function showQr(content: string): void
+declare function saveCookie(cookie: string): void
+
+const client = amagi()
+const result = await client.xiaohongshu.auth.qrcode().watch({
+  onQrcode: (qr) => showQr(qr.content),
+  onScanned: () => console.log('已扫码')
+})
+
+if (result.ok) saveCookie(result.credential.cookie)
+else console.error(result.error.code, result.error.message)
+```
+
+  </Tab>
+</Tabs>
+
+`watch()` 返回 `{ ok: true, credential }` 或 `{ ok: false, error }`。成功后的 Cookie 由调用方保存，
+下次创建客户端时传入对应平台配置。
+
+## 手动推进会话
+
+需要自己控制轮询时，可以使用 `start()` 和 `next()`：
+
+```ts twoslash
+import amagi from '@ikenxuan/amagi'
+
+const client = amagi()
+const session = client.bilibili.auth.qrcode()
+const first = await session.start()
+
+if (first.ok) {
+  console.log(first.state.phase)
+  if (first.state.phase === 'pending') console.log(first.state.qrcode.content)
+  const next = await session.next()
+  if (next.ok) console.log(next.state.phase)
+  else console.error(next.error.code)
+} else {
+  console.error(first.error.code)
+}
+```
+
+也可以用 `for await (const state of session)` 读取状态，或用 `serialize()` 保存会话后通过 `resume(blob)` 恢复。
+序列化内容包含登录所需的临时状态，不要写入日志或提交到仓库。
+
+会话状态和平台协议的差异见[翻页与会话](/docs/v7/dev/internals/session)。

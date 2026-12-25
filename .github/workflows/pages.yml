@@ -40,8 +40,7 @@ jobs:
       - name: 📥 检出源代码
         uses: actions/checkout@v6
         with:
-          # `lastModified()` 插件读每个文件的 git 提交时间，浅克隆会让它退化成
-          # 「克隆那一刻」（全站同一个日期）
+          # 页面历史在构建期读取 Git，不能使用浅克隆。
           fetch-depth: 0
 
       # 文档站构建在这台 runner 上撞过 OOM：`exit code 143` = SIGTERM，
@@ -83,7 +82,7 @@ jobs:
       - name: 🟢 配置 Node.js 环境
         uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: '>=24.14.0 <25'
           cache: 'pnpm'
 
       - name: 📦 安装依赖

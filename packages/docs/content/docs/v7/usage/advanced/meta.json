@@ -4,6 +4,7 @@
   "icon": "Zap",
   "defaultOpen": false,
   "pages": [
+    "qrcode-login",
     "custom-request",
     "events",
     "http-server"

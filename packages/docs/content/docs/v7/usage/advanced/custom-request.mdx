@@ -350,7 +350,7 @@ client.douyin.web.request.defaults.timeout = 8000
 
 ## 与 `tools.<平台>.apiUrls` 配对
 
-`tools.<平台>.apiUrls` 是 **v7 的 URL 构造器**，只构造 URL，不发请求。v6 的同类实现不在 v7 门面上；需要时从包顶层导入（`import { douyinApiUrls } from '@ikenxuan/amagi'`），或使用 [`@ikenxuan/amagi/compat`](/docs/v7/usage/migration-v7) 入口。
+`tools.<平台>.apiUrls` 是 URL 构造器，只构造 URL，不发请求。需要时也可以从包顶层导入对应的平台构造器。
 
 各平台构造器的返回形态不同：
 

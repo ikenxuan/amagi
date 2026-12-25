@@ -2,7 +2,7 @@
  * 「快速上手 → 2. 获取数据」B站示例的**真源文件**。
  *
  * 这个文件不是第二份手抄，而是文档站唯一的一份：
- * `content/docs/v7/usage/getting-started.mdx` 用
+ * `content/docs/v7/usage/index.mdx` 用
  * `<include …#docs-bilibili>` 把 `//#region docs-bilibili` 区段原样引进页面。
  *
  * 两层保护，缺一不可：

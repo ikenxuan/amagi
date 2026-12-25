@@ -1,3 +1,6 @@
+import { defineTranslations } from 'fumadocs-core/i18n'
+import { gitChangelogTranslations, zhCN } from 'fumadocs-page-history/i18n'
+import { i18nProvider } from 'fumadocs-ui/i18n'
 import { RootProvider } from 'fumadocs-ui/provider/next'
 
 import './global.css'
@@ -7,6 +10,8 @@ import localFont from 'next/font/local'
 import StaticSearchDialog from '@/components/search-dialog'
 import { WebMCP } from '@/components/webmcp'
 import { siteUrl } from '@/lib/site'
+
+const translations = defineTranslations().extend(gitChangelogTranslations()).preset(zhCN())
 
 /**
  * 站点字体 Inter：本地自托管（`next/font/local`），不用 `next/font/google`。
@@ -50,7 +55,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
       <body className="flex flex-col min-h-screen">
         {/* 静态站：搜索索引是构建期导出的一个文件，浏览器下下来自己算。
             v17 改为显式传入使用 `useStaticSearch()` 的弹窗组件。 */}
-        <RootProvider search={{ SearchDialog: StaticSearchDialog }}>
+        <RootProvider i18n={i18nProvider(translations)} search={{ SearchDialog: StaticSearchDialog }}>
           <WebMCP />
           {children}
         </RootProvider>

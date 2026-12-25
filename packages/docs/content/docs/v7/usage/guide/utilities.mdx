@@ -43,7 +43,26 @@ const danmakuList = tools.bilibili.decodeDanmaku(buffer)
 
 ### Cookie 续期
 
-可通过 `client.bilibili.auth.refresh({ cookie, refreshToken })` 按官方协议续期 Cookie。顶层等价函数 `refreshBilibiliCredential` 需要调用方注入 `send`；用法与注意事项见 [SDK 参考的「B站 Cookie 续期」](/docs/v7/usage/guide/sdk#b站-cookie-续期)。
+B站支持用 `client.bilibili.auth.refresh` 续期 Cookie。返回的新 Cookie 和 refreshToken 必须一起保存：
+
+```ts twoslash
+import amagi from '@ikenxuan/amagi'
+
+const client = amagi()
+declare const cookie: string
+declare const refreshToken: string
+// ---cut---
+const result = await client.bilibili.auth.refresh({ cookie, refreshToken })
+if (result.ok) {
+  console.log(result.credential.cookie)
+  console.log(result.credential.refreshToken)
+} else {
+  console.error(result.error.code, result.error.message)
+}
+```
+
+`cookie` 至少包含 `SESSDATA` 和 `bili_jct`，`refreshToken` 来自登录响应。第 4 步会作废旧 token，
+续期成功后应立即替换旧值。
 
   </Tab>
   <Tab value="抖音">

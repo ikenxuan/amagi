@@ -10,9 +10,7 @@ const docs = defineDocs({
   docs: {
     // 懒加载：每页正文各出一个 chunk，由 `page.data.load()` 现取。
     // 不开的话所有编译产物会并成一个巨大模块，构建期内存峰值不可接受。
-    async: true,
-    // 页脚的「最后更新」读本地 git 历史；仓库不能是 shallow clone。
-    lastModified: true
+    async: true
   }
 })
 
@@ -31,8 +29,7 @@ export { siteUrl }
  * `llms.txt` / `llms-full.txt` 的生成器（上游 `(framework)/integrations/llms.mdx`）。
  *
  * 从前这两个路由是手写的：`llms.txt` 那份把站点地址、示例路径、MCP 地址逐字
- * 抄在模板串里，于是 `/docs/usage/getting-started.mdx` 这类**分版前的路径**
- * 在 v6/v7 双版上线后就成了死链，而且没人会想起来改。交给 `llms()` 之后，
+ * 抄在模板串里，页面调整后很容易变成死链，而且没人会想起来改。交给 `llms()` 之后，
  * 索引由**页面树**现算 —— 标题、地址、分组都来自 `source` 与各层 `meta.json`
  * （根标题就是 `content/docs/meta.json` 的 `"Amagi 文档"`），改导航不必改这里。
  *

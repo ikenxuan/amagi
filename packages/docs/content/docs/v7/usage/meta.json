@@ -6,7 +6,6 @@
   "pages": [
     "---[Flag]入门---",
     "index",
-    "getting-started",
     "installation",
     "---[Compass]使用指南---",
     "...guide",
@@ -17,8 +16,6 @@
     "---[Network]HTTP 端点---",
     "api/http",
     "---[FileCode]API 类型---",
-    "api/types",
-    "---[ArrowRightLeft]迁移---",
-    "migration-v7"
+    "api/types"
   ]
 }

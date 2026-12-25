@@ -16,8 +16,6 @@ import { withBase } from '@/lib/site'
 import { getPageImage, source } from '@/lib/source'
 import { getMDXComponents } from '@/mdx-components'
 
-import { LastUpdated } from './last-updated'
-
 export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   const params = await props.params
   const page = source.getPage(params.slug)
@@ -25,9 +23,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
 
   // 正文与 TOC 走懒加载（`lib/source.ts` 的 `async: true`）：每页各成一个
   // chunk，浏览器只下当前页那份。不 await 的话所有页面会一并进第一个 chunk。
-  // 最后修改时间由 collection 的 `lastModified: true` 直接挂在 page.data 上。
   const { body: MDX, toc } = await page.data.load()
-  const lastModified = page.data.lastModified
   const gitConfig = {
     user: 'ikenxuan',
     repo: 'amagi',
@@ -68,8 +64,6 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
             )
           })}
         />
-        {/* 生成页（HTTP 端点 / SDK 方法 / 所有版本索引）是构建期产物，git 历史对读者没有意义 */}
-        {!generated && <LastUpdated date={lastModified} />}
       </DocsBody>
     </DocsPage>
   )

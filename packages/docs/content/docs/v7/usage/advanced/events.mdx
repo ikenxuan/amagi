@@ -1,85 +1,58 @@
 ---
 title: 事件系统
-description: 订阅实例级事件，关联请求日志，并迁移 v6 全局总线监听器
+description: 订阅请求、网络、日志和扫码登录事件
 icon: Radio
 ---
 
-amagi 通过事件暴露请求日志、调用结果、底层 HTTP 请求和扫码登录状态，不依赖特定日志库。如何记录和处理这些事件由调用方决定。
-
-## 先分清两条总线
-
-事件名两边**完全一样**，负载不一样。判断依据是**总线的来源**，而非事件名：
-
-| 总线 | 怎么拿 | 事件名 | 负载 | 状态 |
-| ---- | ------ | ------ | ---- | ---- |
-| **实例总线**（v7） | `client.events` / `client.on` / `client.once` | 15 个 | 都带 `meta`，没有 `timestamp` | v7 起用这一条 |
-| v6 全局单例 | `amagiEvents`（命名导出）、`amagi.events` / `amagi.on`（静态面） | 12 个 | v6 的 `*EventData`，带 `timestamp: Date` | 形状冻结、v8 移除 |
-
-`amagi(options)` 为每个实例创建独立总线。与 v6 全局共用 `amagiEvents` 不同，多个实例的事件不会混在一起。
-
-<Callout type="warn">
-  **监听 v7 请求请使用 `client.events` 或 `client.on(...)`。** 裸 Fetcher（`douyinFetcher.*`）保留 v6 的三参数签名，不发实例事件。
-
-  只有两组已标记 `@deprecated` 的 v6 路径仍使用全局单例：
-
-  - 低层 `fetchData` / `fetchResponse`：`network:*`、`log:warn`、`log:error`。
-  - 抖音 passport 的四个方法：`api:*`、`log:debug`。
-</Callout>
+Amagi 通过事件暴露请求结果、底层 HTTP 请求、重试日志和扫码登录状态。每个客户端实例都有独立的事件总线。
 
 ## 基本用法
 
-`client.events` 是总线本体，`client.on` / `client.once` 是它的快捷方式（同一条总线）：
+`client.events` 是总线本体，`client.on` 和 `client.once` 是它的快捷方式：
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
 
-const client = amagi({ douyin: { web: { cookie: 'ttwid=...' },  } })
+const client = amagi({ douyin: { web: { cookie: '' } } })
 
-// 一次逻辑调用成功：data 是信封里的 data，其余信息全在 meta 上
-client.events.on('api:success', (d) => {
-  console.log(`[${d.meta.platform}] ${d.meta.endpoint} 成功，耗时 ${d.meta.durationMs}ms`)
+client.events.on('api:success', (event) => {
+  console.log(`[${event.meta.platform}] ${event.meta.endpoint} 成功，耗时 ${event.meta.durationMs}ms`)
 })
 
-// 失败：error 是标准 AmagiError（kind / code / message / platform 原文码）
-client.on('api:error', (d) => {
-  console.error(`[${d.meta.platform}] ${d.meta.endpoint} 失败：${d.error.kind} ${d.error.message}`)
+client.on('api:error', (event) => {
+  console.error(`[${event.meta.platform}] ${event.meta.endpoint} 失败：${event.error.kind} ${event.error.message}`)
 })
 
-// once 只触发一次
-client.once('log:mark', (d) => console.log(d.message))
+client.once('log:mark', (event) => console.log(event.message))
 ```
 
-`meta.endpoint` 是**端点全名**（`douyin.videoWork`），不是 v6 的 `methodType`（`videoWork`）。
+`meta.endpoint` 是完整端点名，例如 `douyin.videoWork`。事件监听不会推进请求或登录会话，只负责旁路观测。
 
-## 15 个事件
+## 事件列表
 
-| 事件名 | 什么时候发 | 负载 |
-| ------ | ---------- | ---- |
-| `api:success` | 一次端点调用成功返回（覆盖注册表中的 101 个端点） | `{ meta, data }` |
-| `api:error` | 一次逻辑调用失败返回（含参数校验失败，此时 `attempts` 为 0） | `{ meta, error }` |
-| `http:request` | 每发出一条底层请求 | `{ meta, trace }` |
-| `http:response` | 每条底层请求结束（含非 2xx 与传输失败） | `{ meta, trace }` |
-| `http:error` | 拿到了响应但状态码非 2xx，紧跟在 `http:response` 之后 | `{ meta, trace, status }` |
-| `network:retry` | 一次失败即将退避重试 | `{ meta, trace, code, errno?, status?, attempt, maxRetries, delayMs }` |
-| `network:error` | 请求始终没拿到响应、退避已用尽 | `{ meta, trace, code, errno?, message, attempts }` |
-| `log:warn` | 每次退避重试一条（文案与 v6 逐字一致） | `{ level, message, args?, meta? }` |
-| `log:error` | 传输层放弃时一条（文案与 v6 逐字一致） | 同上 |
-| `log:mark` | `startServer` 开始监听时 | 同上 |
-| `log:info` / `log:debug` | **没有 emit 点**，见下方「声明了但不发的两个」 | 同上 |
-| `session:state` | 扫码登录会话推进一步 | `{ meta, state }` |
-| `session:error` | 会话终止于失败 | `{ meta, error }` |
-| `session:success` | 会话拿到登录凭证 | `{ meta, credential }` |
+| 事件名 | 触发时机 | 负载 |
+| --- | --- | --- |
+| `api:success` | 端点调用成功返回 | `{ meta, data }` |
+| `api:error` | 端点调用失败返回 | `{ meta, error }` |
+| `http:request` | 发出底层请求 | `{ meta, trace }` |
+| `http:response` | 底层请求结束 | `{ meta, trace }` |
+| `http:error` | 收到非 2xx 响应 | `{ meta, trace, status }` |
+| `network:retry` | 即将退避重试 | `{ meta, trace, code, errno?, status?, attempt, maxRetries, delayMs }` |
+| `network:error` | 重试耗尽且没有可用响应 | `{ meta, trace, code, errno?, message, attempts }` |
+| `log:warn` | 发生可重试的网络问题 | `{ level, message, args?, meta? }` |
+| `log:error` | 放弃网络请求 | `{ level, message, args?, meta? }` |
+| `log:mark` | HTTP 服务开始监听 | `{ level, message, args?, meta? }` |
+| `log:info`、`log:debug` | 当前核心链路不会主动发出 | `{ level, message, args?, meta? }` |
+| `session:state` | 登录会话状态变化 | `{ meta, state }` |
+| `session:error` | 登录会话失败 | `{ meta, error }` |
+| `session:success` | 登录会话取得凭证 | `{ meta, credential }` |
 
-前 12 个事件名与 v6 的 `AmagiEventType` 一致；`session:*` 是 v7 新增的三个事件。
-
-事件名列表本身也是导出的，写工具时可以直接遍历：
+事件名元组可以直接遍历：
 
 ```ts twoslash
 import amagi, { AMAGI_BUS_EVENT_NAMES } from '@ikenxuan/amagi'
 
-const client = amagi({})
-
-// 15 个名字的只读元组，类型是 AmagiBusEventName
+const client = amagi()
 for (const name of AMAGI_BUS_EVENT_NAMES) {
   client.events.on(name, (payload) => {
     console.log(name, payload.meta?.requestId)
@@ -87,244 +60,105 @@ for (const name of AMAGI_BUS_EVENT_NAMES) {
 }
 ```
 
-### 声明了但不发的两个
+## 关联同一次调用
 
-`log:info` 和 `log:debug` 保留在类型中，监听代码可以编译，但 v7 核心链路没有对应的 emit 点。v7 不发 info 级日志；原有 debug 日志由 `partial: 'tolerate'` 和 `meta.trace` 表达。
-
-已弃用的 passport 路径仍会向全局单例发 `log:debug`。保留这两个名称是为了与五个 `log:*` 级别保持一致。
-
-## `meta`：事件之间怎么关联
-
-一次逻辑调用只有一个 `requestId`，该调用产生的事件都会带上它。可据此关联同一次调用中的多条 HTTP 请求：
+同一次逻辑调用产生的事件共享 `meta.requestId`。可以用它把一条 API 调用和多条底层请求关联起来：
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
 
 const client = amagi({ bilibili: { cookie: '' } })
-const byRequest = new Map<string, number>()
+const requests = new Map<string, number>()
 
-client.events.on('http:request', (d) => {
-  byRequest.set(d.meta.requestId, (byRequest.get(d.meta.requestId) ?? 0) + 1)
-  console.log(d.trace.reason, d.trace.method, d.trace.url)
+client.events.on('http:request', (event) => {
+  requests.set(event.meta.requestId, (requests.get(event.meta.requestId) ?? 0) + 1)
+  console.log(event.trace.reason, event.trace.method, event.trace.url)
 })
 
-client.events.on('api:success', (d) => {
-  // 这两个数一定相等：meta.attempts 就是这次调用发出的请求数
-  console.log(d.meta.requestId, d.meta.attempts, byRequest.get(d.meta.requestId))
+client.events.on('api:success', (event) => {
+  console.log(event.meta.requestId, event.meta.attempts, requests.get(event.meta.requestId))
 })
 ```
 
-`trace.reason` 表示请求原因：
+`trace.reason` 的常见值包括：
 
 | 值 | 含义 |
 | --- | --- |
-| `initial` | 首次 |
+| `initial` | 首次请求 |
 | `retry` | 重试 |
-| `challenge` | 解出反爬挑战后立即重放，不退避 |
+| `challenge` | 处理反爬挑战后立即重放 |
 | `page` | 翻页 |
-| `segment` | 分段并发 |
-| `prepare` | 前置请求，如换 guest cookie、获取 wbi key |
+| `segment` | 分段请求 |
+| `prepare` | 前置请求，例如获取访客 Cookie 或签名材料 |
 
-`meta` 的完整字段表见[响应类型](/docs/v7/usage/guide/type-mode#amagimeta)；`http:*` 负载里那一条请求明细是：
+`http:request` 和 `http:response` 始终带 `trace`，不受 `debug` 开关影响。`debug: true` 只会在信封中保留额外的请求快照。
 
-<auto-type-table path="../../../../../../core/src/contracts/meta.ts" name="RequestTrace" />
-
-<Callout type="info">
-  `http:request` / `http:response` 的负载**始终带 `trace`**，不受 `debug` 开关影响；要逐条观测请求，监听这两个事件即可。
-
-  `createClient({ debug: true })` 只影响**信封**上的 `meta.trace` 快照与失败信封的 `error.raw`。`meta.attempts` 与开关无关，始终准确。
-</Callout>
-
-## 日志落地
-
-`log:warn` 和 `log:error` 的文案与 v6 一致，原有重试监听器可迁到实例总线。事件负载只包含文本；颜色由展示层处理：
+## 日志事件
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
 
-const client = amagi({})
+const client = amagi()
 
-client.events.on('log:warn', (d) => console.warn(`[WARN] ${d.message}`, ...(d.args ?? [])))
-client.events.on('log:error', (d) => console.error(`[ERROR] ${d.message}`, ...(d.args ?? [])))
-client.events.on('log:mark', (d) => console.log(`[MARK] ${d.message}`))
+client.events.on('log:warn', (event) => console.warn(`[WARN] ${event.message}`, ...(event.args ?? [])))
+client.events.on('log:error', (event) => console.error(`[ERROR] ${event.message}`, ...(event.args ?? [])))
+client.events.on('log:mark', (event) => console.log(`[MARK] ${event.message}`))
 ```
 
-`log:*` 的负载形状：
+事件总线只负责转发数据，日志库由调用方选择。`log:*` 的字段定义见：
 
 <auto-type-table path="../../../../../../core/src/runtime/events.ts" name="LogEvent" />
 
-`meta` 在 `log:*` 上是**可选的** —— 不属于任何一次调用的日志（服务启动那条 `log:mark`）本来就没有 `meta`。
-
-### 接给日志库
-
-`EventBus` 只导出类型，不导出构造器；请从 `client.events` 获取总线，再传给日志适配函数。下面按项目使用的日志库选择示例：
-
-```ts twoslash tab="Pino"
-import amagi, { type EventBus } from '@ikenxuan/amagi'
-import pino from 'pino'
-
-const logger = pino()
-
-const attachPino = (bus: EventBus): void => {
-  bus.on('log:warn', (d) => logger.warn({ endpoint: d.meta?.endpoint }, d.message))
-  bus.on('log:error', (d) => logger.error({ requestId: d.meta?.requestId }, d.message))
-  bus.on('api:error', (d) => logger.error({ ...d.meta, kind: d.error.kind }, d.error.message))
-}
-
-attachPino(amagi({}).events)
-```
-
-```ts twoslash tab="Winston"
-import amagi from '@ikenxuan/amagi'
-import winston from 'winston'
-
-const logger = winston.createLogger({
-  transports: [new winston.transports.Console()]
-})
-
-const client = amagi({})
-client.events.on('log:warn', (d) => logger.warn(d.message))
-client.events.on('log:error', (d) => logger.error(d.message))
-client.events.on('api:error', (d) => logger.error(`${d.meta.endpoint}: ${d.error.message}`))
-```
-
-## 重试与网络失败
-
-`network:retry` 在每次退避前触发，`network:error` 在重试耗尽后触发。`http:error` 表示收到响应但状态码非 2xx；区别在于请求是否拿到了 HTTP 状态码：
+## 网络失败与重试
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
 
-const client = amagi({ douyin: { web: { cookie: '' },  } })
+const client = amagi({ douyin: { web: { cookie: '' } } })
 
-client.events.on('network:retry', (d) => {
-  console.warn(`第 ${d.attempt}/${d.maxRetries} 次重试，${d.delayMs}ms 后重发：${d.code} ${d.errno ?? d.status}`)
+client.events.on('network:retry', (event) => {
+  console.warn(`第 ${event.attempt}/${event.maxRetries} 次重试，${event.delayMs}ms 后重发：${event.code}`)
 })
 
-client.events.on('network:error', (d) => {
-  console.error(`放弃：${d.message}（共发了 ${d.attempts} 次，最后一条 ${d.trace.url}）`)
+client.events.on('network:error', (event) => {
+  console.error(`放弃：${event.message}（共发了 ${event.attempts} 次，最后一条 ${event.trace.url}）`)
 })
 
-client.events.on('http:error', (d) => {
-  console.error(`HTTP ${d.status}：${d.trace.url}`)
+client.events.on('http:error', (event) => {
+  console.error(`HTTP ${event.status}：${event.trace.url}`)
 })
 ```
 
-<auto-type-table path="../../../../../../core/src/runtime/events.ts" name="NetworkRetryEvent" />
-
-<auto-type-table path="../../../../../../core/src/runtime/events.ts" name="NetworkErrorEvent" />
-
-v6 的 `errorCode` 在 v7 里拆成两个字段：`code` 是归因错误码（`RATE_LIMITED` / `TIMEOUT` 这类），`errno` 是传输层原样的 errno（`ECONNRESET`，拿到了响应就没有）。请求 URL 去 `trace.url` 读。
-
 ## 登录会话事件
 
-四个平台的扫码登录会话都会向实例总线发送状态事件。抖音使用 `client.douyin.web.auth`，其他平台使用 `client.<平台>.auth`。
-
-每个会话有独立的 `requestId`，`meta.endpoint` 形如 `bilibili.login`：
+四个平台的扫码登录会话都会发送状态事件。抖音使用 `client.douyin.web.auth`，其余平台使用各自的 `auth`：
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
 
 const client = amagi({ bilibili: { cookie: '' } })
 
-// state.phase：pending → scanned → challenge → success，终止态 expired / rejected / risk / failed
-client.events.on('session:state', (d) => console.log(d.meta.endpoint, d.state.phase))
-client.events.on('session:success', (d) => console.log(d.credential.cookie))
-client.events.on('session:error', (d) => console.error(d.error.code, d.error.message))
+client.events.on('session:state', (event) => console.log(event.meta.endpoint, event.state.phase))
+client.events.on('session:success', (event) => console.log(event.credential.cookie))
+client.events.on('session:error', (event) => console.error(event.error.code, event.error.message))
 ```
 
-事件只用于**旁路观测**，不能用来推进会话。获取凭证请使用 `watch()` 回调、`for await` 或手动调用 `next()`。
+要取得登录凭证，请使用[扫码登录](/docs/v7/usage/advanced/qrcode-login)中的 `watch()`、AsyncIterable 或 `next()`；事件只用于观察状态。
 
-具体流程见[项目架构](/docs/v7/dev/architecture)的「会话（登录）」一节。
-
-## 移除监听器
-
-`EventBus` 的方法与 `EventEmitter` 同名，事件名和负载都有类型。可用 `AmagiBusEventMap` 的索引访问标注监听器参数：
+## 监听器管理
 
 ```ts twoslash
 import amagi, { type AmagiBusEventMap } from '@ikenxuan/amagi'
 
-const client = amagi({})
-
-const onSuccess = (d: AmagiBusEventMap['api:success']): void => {
-  console.log(d.meta.endpoint)
+const client = amagi()
+const onSuccess = (event: AmagiBusEventMap['api:success']): void => {
+  console.log(event.meta.endpoint)
 }
 
 client.events.on('api:success', onSuccess)
 console.log(client.events.listenerCount('api:success'))
-
 client.events.off('api:success', onSuccess)
 client.events.removeAllListeners('api:success')
 ```
 
-不传事件名调用 `removeAllListeners()` 会清空当前总线的所有监听器，不影响其他 client 实例。
-
-## 监控示例
-
-```ts twoslash
-import amagi from '@ikenxuan/amagi'
-
-const client = amagi({ douyin: { web: { cookie: '' },  } })
-const stats = { success: 0, error: 0, totalMs: 0 }
-
-client.events.on('api:success', (d) => {
-  stats.success++
-  stats.totalMs += d.meta.durationMs
-})
-
-client.events.on('api:error', (d) => {
-  stats.error++
-  console.error(`✗ [${d.meta.platform}] ${d.meta.endpoint} - ${d.error.message}`)
-})
-
-setInterval(() => {
-  const avg = stats.success > 0 ? stats.totalMs / stats.success : 0
-  console.log(`成功 ${stats.success}，失败 ${stats.error}，平均耗时 ${avg.toFixed(2)}ms`)
-}, 60000)
-```
-
-## v6 全局单例 `amagiEvents`
-
-`amagiEvents` 保留了 v6 的 12 个事件名、`*EventData` 负载、`timestamp: Date` 和 12 个 `emit*` 函数。仅在未迁移的 v6 监听代码或仍需调用 `emitLog*` 时使用。
-
-```ts twoslash
-import amagi, { amagiEvents } from '@ikenxuan/amagi'
-
-// v6 负载：顶层平铺 + timestamp，没有 meta
-amagiEvents.on('network:retry', (data) => {
-  console.warn(data.errorCode, data.attempt, data.timestamp.toISOString())
-})
-
-// 构造函数上的静态面就是这条总线（不是实例总线）
-amagi.on('log:warn', (data) => console.warn(data.message, data.timestamp))
-```
-
-<Callout type="warn">
-  别把这条总线上的读法照搬到 `client.events` 上，也别反过来：两边事件名一样，但 v6 负载是顶层平铺的 `platform` / `methodType` / `duration` / `timestamp`，实例总线是 `meta` + `error` / `data` / `trace`。
-
-  TS 会当场报错，JS 只会读到 `undefined`。
-</Callout>
-
-## 从 v6 迁移：读法对照
-
-将监听器从全局单例迁到 `client.events` 时，按下表调整字段读取方式：
-
-| v6 读法（全局单例） | v7 读法（实例总线） |
-| ------------------- | ------------------- |
-| `d.platform` | `d.meta.platform` |
-| `d.methodType` | `d.meta.endpoint`（**值也变了**：`videoWork` → `douyin.videoWork`） |
-| `d.duration` | `d.meta.durationMs` |
-| `d.statusCode` | `d.trace.status`（`http:*`）/ `d.status`（`http:error`） |
-| `d.errorMessage` | `d.error.message`（`d.error` 是完整的 `AmagiError`） |
-| `d.errorCode`（`api:*`） | `d.error.platform?.code ?? d.error.code` |
-| `d.errorCode`（`network:*`） | `d.code` + `d.errno` 两个字段 |
-| `d.retries`（`network:error`） | `d.attempts`（语义是「一共发了几次」） |
-| `d.url` | `d.trace.url` |
-| `d.response`（`api:success`） | `d.data` |
-| `d.timestamp` | **没有对应键** —— 归因改用 `meta.requestId`（一次逻辑调用一个），要时间自己取时钟 |
-
-迁移时只需调整实例总线监听器；`amagiEvents` 的负载保持 v6 形状，不需要改。
-
-`d.timestamp` 在实例总线上没有对应字段，需删除该读取或改用调用方自己的时钟。完整对照见[迁移指南](/docs/v7/usage/migration-v7#负载形状监听器搬家要改读法)。
-
-完整的形状对照与破坏性分级见[迁移指南](/docs/v7/usage/migration-v7)：TS 用户是 B 档，JS 用户是 A 档。
+不传事件名调用 `removeAllListeners()` 会清空当前客户端的全部监听器，不影响其他实例。

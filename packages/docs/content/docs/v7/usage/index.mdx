@@ -1,60 +1,78 @@
 ---
 title: 快速开始
-description: 抖音、B站、快手、小红书 Web 端相关数据接口的 Node.js 封装与服务
+description: 安装 Amagi，创建客户端并调用四个平台的数据接口
 icon: House
 ---
 
-<Cards>
-  <Card href="/docs/v7/ai" title="使用 AI 助手开发">
-    安装 Agent Skills 后，Codex、Claude Code 等助手可查阅 v7 文档，并协助调用接口、检查用法和迁移代码。
-  </Card>
-</Cards>
+<Steps>
+  <Step>
+### 安装
 
-<Callout type="info">
-  本文档适用于 v7，发布状态见页顶横幅。v6 正式版文档见 [v6 文档](/docs/v6/usage)，更早的 v5 文档见
-  [仓库历史快照](https://github.com/ikenxuan/amagi/tree/e82440b04d599089fb743c418455a281ae57884b)。
-</Callout>
+```bash
+pnpm add @ikenxuan/amagi
+```
 
-<Callout title="面向 karin-plugin-kkk 的数据层">
-amagi 是 [karin-plugin-kkk](https://github.com/ikenxuan/karin-plugin-kkk) 的核心数据层，通过 Git 子模块接入，提供多平台数据接口。功能迭代以该项目的业务需求为主。
+项目使用 ESM，代码中通过 `import` 引入。
+  </Step>
 
-如需其他接口支持，请参考[开发文档](/docs/v7/dev)自行封装，或提交 Pull Request 贡献代码。
+  <Step>
+### 创建客户端
 
-</Callout>
+```ts twoslash
+import amagi from '@ikenxuan/amagi'
 
-<Accordions>
-  <Accordion title="致谢">
-    反爬参数参考了以下项目：
+const client = amagi({
+  bilibili: { cookie: 'SESSDATA=...' },
+  douyin: { web: { cookie: 'your_douyin_cookie' } },
+  kuaishou: { cookie: 'did=...' },
+  xiaohongshu: { cookie: 'a1=...' },
+  request: { timeout: 15000 }
+})
+```
 
-    - [SocialSisterYi/bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect)
-    - [NearHuiwen/TiktokDouyinCrawler](https://github.com/NearHuiwen/TiktokDouyinCrawler)
-    - [Evil0ctal/Douyin_TikTok_Download_API](https://github.com/Evil0ctal/Douyin_TikTok_Download_API)
-    - [Johnserf-Seed/f2](https://github.com/Johnserf-Seed/f2)
-    - [ikenxuan/xhshow-ts](https://github.com/ikenxuan/xhshow-ts)
-  </Accordion>
-</Accordions>
+只配置要调用的平台即可。Cookie 从对应平台的浏览器开发者工具中复制完整的请求头。
+  </Step>
 
-## 它能做什么
+  <Step>
+### 调用接口
 
-- **平台**：抖音、B站、快手和小红书的常用数据接口。
-- **调用方式**：直接使用 SDK，或启动本地 HTTP 服务。
-- **参数校验**：使用 Zod，在发送请求前检查参数。
-- **统一返回值**：先判断 `success`，成功读取 `data`，失败读取 `error`。
-- **响应类型**：从端点声明推导，无需手动指定类型或设置开关。
-- **工具函数**：签名计算、URL 构造、AV/BV 号互转等。
-- **模块格式**：仅支持 ESM，使用 `import` 导入，不提供 CommonJS 入口。
+抖音需要先选择 Web 或 App，其余平台直接调用业务方法：
 
-## 本节内容
+<include lang="ts" meta='tab="B站" tab-group="platform"'>../../../../examples/getting-started/bilibili.ts#docs-bilibili</include>
 
-<DocsCategory />
+<include lang="ts" meta='tab="抖音"'>../../../../examples/getting-started/douyin.ts#docs-douyin</include>
 
-## 相关链接
+<include lang="ts" meta='tab="快手"'>../../../../examples/getting-started/kuaishou.ts#docs-kuaishou</include>
 
-- [GitHub 仓库](https://github.com/ikenxuan/amagi)
-- [ApiFox](https://amagi.apifox.cn)
-- [类型参考（Typescript API）](/docs/v7/usage/api/types)
-- [NPM 包](https://www.npmjs.com/package/@ikenxuan/amagi)
+<include lang="ts" meta='tab="小红书"'>../../../../examples/getting-started/xiaohongshu.ts#docs-xiaohongshu</include>
+  </Step>
 
-<Callout type="info">
-  本文档由 AI 辅助生成，可能有错误、过时信息或遗漏。请以代码为准，并通过 [Issue](https://github.com/ikenxuan/amagi/issues) 反馈。
-</Callout>
+  <Step>
+### 读取结果
+
+每个方法返回 `AmagiResult<T>`。成功时读 `data`，失败时读 `error`：
+
+```ts twoslash
+import amagi from '@ikenxuan/amagi'
+
+const result = await amagi().bilibili.videoInfo({ bvid: 'BV1xx411c7mD' })
+if (result.success) {
+  console.log(result.data)
+} else {
+  console.error(result.error.code, result.error.message)
+}
+```
+  </Step>
+</Steps>
+
+## 启动 HTTP 服务（可选）
+
+```ts twoslash
+import amagi from '@ikenxuan/amagi'
+
+amagi({ bilibili: { cookie: 'SESSDATA=...' } }).startServer(4567)
+```
+
+服务默认没有鉴权，请只监听本机或自行添加访问控制。启动后可在 `http://localhost:4567/` 查看接口列表。
+
+详细配置见 [SDK 使用指南](/docs/v7/usage/guide/sdk)，响应类型见[响应类型](/docs/v7/usage/guide/type-mode)。

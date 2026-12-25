@@ -17,6 +17,7 @@ command = "pnpm --filter docs... run build"
 publish = "packages/docs/out"
 
 [build.environment]
+NODE_VERSION = "24"
 NETLIFY_NEXT_PLUGIN_SKIP = "true"
 
 # 带内容哈希的静态资源永久缓存；HTML 走 Netlify 默认的 must-revalidate，不用配

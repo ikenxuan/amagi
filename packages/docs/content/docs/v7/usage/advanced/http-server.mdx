@@ -97,17 +97,17 @@ client.startServer(4567)
 
 - `success` 是唯一判别键：`true` 时有 `data`、不带 `error` 键；`false` 时有 `error`、不带 `data` 键。
 - 失败时，`error` 包含 `kind`（跨平台错误分类）、`code`（稳定的字符串错误码）、`message` 和 `retryable`。可选字段包括 `platform`（平台原始业务码与文案）、`http`（实际 HTTP 状态）和 `issues`（参数校验错误的字段明细）。
-- 失败时，顶层 `message` 等于 `error.message`，用于兼容 v6 的 `result.message` 读法。
+- 失败时，顶层 `message` 等于 `error.message`，便于直接显示错误信息。
 - `meta` 成功失败都有，`attempts` 是实际发出的底层请求数（含重试与翻页，参数校验没通过时是 `0`）。
 - `requestPath` 只有 HTTP 侧有，把本次请求的原始路径（含 query）原样回填；示例里的 `<路由>` 是占位符，真实路径见「接口清单」。
 
 ## 鉴权与监听地址
 
 <Callout type="warn">
-  `client.startServer(port)` 沿用 v6 行为：**没有鉴权**，且监听在 `'::'`（公网 IPv4/IPv6 双栈）。任何能连到这个端口的人都能使用服务端配置的 Cookie 发请求；不要暴露到公网。
+  `client.startServer(port)` 默认**没有鉴权**，且监听在 `'::'`（公网 IPv4/IPv6 双栈）。任何能连到这个端口的人都能使用服务端配置的 Cookie 发请求；不要暴露到公网。
 </Callout>
 
-`client.startServer` 的第二个参数可选。设为 `{ openapi: true }` 后，服务会增加 `GET /openapi.json`，按本机版本即时生成规范，并将 `/docs` 改为跳转本站端点参考。省略时保持 v6 行为。
+`client.startServer` 的第二个参数可选。设为 `{ openapi: true }` 后，服务会增加 `GET /openapi.json`，按本机版本即时生成规范，并将 `/docs` 改为跳转本站端点参考。
 
 本站的 HTTP 端点参考按这个默认门面服务生成，因此不会显示 `Authorization` 输入框或 401 响应。只有下方未从包入口导出的 `server/auth.ts` 选项版在传入 `token` 后，才会启用鉴权并返回 401；业务成功与业务失败仍都是 HTTP 200，通过响应信封的 `success` 字段区分。
 
