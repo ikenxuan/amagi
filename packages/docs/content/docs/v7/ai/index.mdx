@@ -4,7 +4,7 @@ description: 让 AI 编码助手直接读取 amagi 文档与调用接口
 icon: Bot
 ---
 
-import { Bot, MonitorCog } from 'lucide-react'
+import { Bot, FileText, MonitorCog } from 'lucide-react'
 
 让 AI 编码助手按 v7 文档使用 amagi，并在需要时查阅相关页面。
 
@@ -14,12 +14,13 @@ Agent Skills 让编码助手按需读取页面；LLMs.txt 提供文档索引或�
   <Card icon={<Bot />} href="#agent-skills" title="Agent Skills">
     为 Claude Code、Codex 等编码助手安装 amagi 使用与迁移指南。
   </Card>
+  <Card icon={<FileText />} href="/docs/v7/ai/llms-txt" title="LLMs.txt">
+    将文档索引或完整内容提供给支持 URL 的 AI 工具。
+  </Card>
   <Card icon={<MonitorCog />} href="#webmcp" title="WebMCP（实验性）">
     让支持 WebMCP 的浏览器代理搜索、读取并打开文档页面。
   </Card>
 </Cards>
-
-<DocsCategory />
 
 ## Agent Skills
 
