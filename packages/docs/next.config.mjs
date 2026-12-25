@@ -1,5 +1,3 @@
-import { resolve } from 'node:path'
-
 import { codeInspectorPlugin } from 'code-inspector-plugin'
 import { createMDX } from 'fumadocs-mdx/next'
 
@@ -17,7 +15,7 @@ const config = {
   //
   // `output: 'export'` 之后这些**都不能用**，所以下面几件事在别处解决：
   //   - `redirects()` → 导出后由 `scripts/post-export.mjs` 生成 meta-refresh 页
-  //   - `rewrites()`  → 同上，`/docs/x.mdx` 由复制 `llms.mdx/docs/**` 得到
+  //   - `rewrites()`  → 同上，逐页 Markdown 在 `post-export.mjs` 复制为 `.md`，并保留 `.mdx` 兼容地址
   //   - `middleware`（`proxy.ts`）→ 删掉，`Accept` 内容协商在静态站上没有承载点
   //   - 任何 `export const prerender = false` 的路由 → `/api/mcp` 已挪成独立脚本
   output: 'export',
@@ -58,13 +56,7 @@ const config = {
   // **静态导出两者都不支持** —— Next 直接报错，GitHub Pages 也没有服务端重写。
   // 那两件事现在都由导出后脚本干，数据与理由都在 `scripts/post-export.mjs`：
   //   - 旧链接 → 生成带 `<meta http-equiv="refresh">` 的静态页
-  //   - `/docs/*.mdx` → 把 `llms.mdx/docs/**` 的产物复制一份到那个地址下
-
-  webpack(config, { dir, webpack }) {
-    // 带冒号的 specifier 会先按 URI 处理，绕过 tsconfig paths。
-    config.plugins.push(new webpack.NormalModuleReplacementPlugin(/^fumadocs-mdx:collections\/server$/, resolve(dir, '.source/server.ts')))
-    return config
-  },
+  //   - `/docs/*.md` 与兼容 `.mdx` → 把源 MDX 复制到对应静态地址
 
   turbopack: {
     rules: codeInspectorPlugin({

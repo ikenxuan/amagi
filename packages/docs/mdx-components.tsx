@@ -11,6 +11,7 @@ import type { MDXComponents } from 'mdx/types'
 
 import { Mermaid } from '@/components/mdx/mermaid'
 import { SignVerifier } from '@/components/sign-verifier'
+import { highlighter } from '@/lib/highlighter'
 
 /**
  * `<AutoTypeTable>` 走的生成器。缓存目录与 source.config.ts 里那一份**故意相同** ——
@@ -45,7 +46,9 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     TypeTable,
     // 另一条等价路线：RSC 直接渲染。`path` 相对 **cwd**（组件拿不到 MDX 文件路径），
     // 与 `<auto-type-table>` 的「相对 MDX 文件」不同，别混用同一个相对路径
-    AutoTypeTable: (props: Partial<AutoTypeTableProps>) => <AutoTypeTable {...props} generator={typeTableGenerator} />,
+    AutoTypeTable: (props: Partial<AutoTypeTableProps>) => (
+      <AutoTypeTable {...props} generator={typeTableGenerator} highlighter={highlighter} />
+    ),
     ...components
   }
 }

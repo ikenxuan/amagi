@@ -4,14 +4,13 @@ description: amagi 提供的各平台工具函数
 icon: Wrench
 ---
 
-# 工具集
-
-除了成套的接口方法，amagi 还单独提供了各平台的一些底层工具：签名计算、URL 拼接、AV/BV 号互转、弹幕解析。这些平时用不到，只有在需要自行拼接接口、或单独使用其中某个算法时才会用到。
+除了业务接口，`tools` 还提供签名计算、URL 构造、AV/BV 转换和弹幕解析等底层工具。通常直接调用 SDK 接口即可；自行构造请求或单独使用算法时，再调用这些工具。
 
 ## 各平台的工具
 
 <Tabs items={['B站', '抖音', '快手', '小红书']}>
   <Tab value="B站">
+
 ```ts twoslash
 import { tools } from '@ikenxuan/amagi'
 
@@ -44,10 +43,11 @@ const danmakuList = tools.bilibili.decodeDanmaku(buffer)
 
 ### Cookie 续期
 
-B站还支持官方协议的 Cookie 续期：`client.bilibili.auth.refresh({ cookie, refreshToken })`；顶层等价物是 `refreshBilibiliCredential`（需要自己注入 `send`）。用法与注意事项见 [SDK 参考的「B站 Cookie 续期」](/docs/v7/usage/guide/sdk#b站-cookie-续期)。
+可通过 `client.bilibili.auth.refresh({ cookie, refreshToken })` 按官方协议续期 Cookie。顶层等价函数 `refreshBilibiliCredential` 需要调用方注入 `send`；用法与注意事项见 [SDK 参考的「B站 Cookie 续期」](/docs/v7/usage/guide/sdk#b站-cookie-续期)。
 
   </Tab>
   <Tab value="抖音">
+
 ```ts twoslash
 import { tools } from '@ikenxuan/amagi'
 
@@ -96,7 +96,7 @@ if (login.state === 'login') {
 }
 ```
 
-新代码通过 `tools.douyin.credentials` 使用这些函数。工具不绑定 Client 的 Cookie、代理或 transport；请显式传入 Cookie，以及需要的 `requestConfig`、`userAgent` 或 `send`。
+新代码可通过 `tools.douyin.credentials` 调用这些函数。它们不绑定 Client 的 Cookie、代理或 transport；调用时需显式传入 Cookie，以及需要的 `requestConfig`、`userAgent` 或 `send`。
 
 | 顶层导出 | `credentials` 方法 | 用途 |
 | --- | --- | --- |
@@ -110,9 +110,12 @@ if (login.state === 'login') {
 
 `resolve` 的 `needLogin: true` 会探测登录态并将结果放入 `loginState`，不会在检测失败时自动变成游客。需要已登录身份的业务应显式检查 `loginState === 'login'`。
 
-游客握手会向抖音首页发两次请求：第一次拿服务端下发的 `__ac_nonce`，`__ac_signature` 在本地纯算（不下载、不执行页面脚本），第二次带上这一对换游客 Cookie。只有显式调用 `mintGuestCookie`，或允许 `resolve` 的游客回退时才进入这条路径。游客缓存默认仅在内存中，自定义请求配置和传输不会复用共享磁盘凭据。
+游客握手会向抖音首页发送两次请求。第一次获取服务端下发的 `__ac_nonce`，并在本地计算 `__ac_signature`（不下载或执行页面脚本）；第二次携带这两个值换取游客 Cookie。
+
+只有显式调用 `mintGuestCookie`，或允许 `resolve` 回退到游客身份时，才会执行握手。游客缓存默认只保存在内存中；自定义请求配置和 transport 不会复用共享磁盘凭据。
   </Tab>
   <Tab value="快手">
+
 ```ts twoslash
 // URL 构造器位于 tools
 import { tools } from '@ikenxuan/amagi'
@@ -150,7 +153,9 @@ const signed = tools.kuaishou.sign.signLiveApiRequest(
 - `auth.profile({})` 获取当前账号资料，仍需登录，游客注册不会产生账号身份。
 
 </Tab>
+
 <Tab value="小红书">
+
 ```ts twoslash
 import { tools } from '@ikenxuan/amagi'
 

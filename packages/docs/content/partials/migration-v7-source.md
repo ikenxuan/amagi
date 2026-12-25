@@ -264,7 +264,7 @@ contracts/* + platforms/*/endpoints` 全在下游，回不到 `client/`；而
 | `http:error`    | v6 从不发                                       | 拿到非 2xx 响应时一条，紧跟在 `http:response` 后面                                                      |
 | `network:retry` | 退避前                                          | transport 退避前；**429 / 5xx 也算**（v6 不会为它们重试）                                               |
 | `network:error` | 放弃时                                          | transport 放弃时（请求始终没拿到响应）                                                                  |
-| `api:success`   | 四平台各一处                                    | 执行管线收尾，覆盖全部 80 个端点                                                                        |
+| `api:success`   | 四平台各一处                                    | 执行管线收尾，覆盖注册表中的 101 个端点                                                                 |
 | `api:error`     | 同上                                            | 同上                                                                                                    |
 
 #### 不对齐的两个：`log:info` / `log:debug`

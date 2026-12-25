@@ -1,29 +1,12 @@
 import { resolve } from 'node:path'
 
 import { rehypeCodeDefaultOptions, remarkMdxFiles, remarkMdxMermaid } from 'fumadocs-core/mdx-plugins'
-import { defineConfig, defineDocs, frontmatterSchema, metaSchema } from 'fumadocs-mdx/config'
-import lastModified from 'fumadocs-mdx/plugins/last-modified'
+import { rehypeCodeFromHighlighter } from 'fumadocs-core/mdx-plugins/rehype-code.core'
+import { defineConfig } from 'fumadocs-mdx/config'
 import { transformerTwoslash } from 'fumadocs-twoslash'
 import { createFileSystemGeneratorCache, createGenerator, remarkAutoTypeTable } from 'fumadocs-typescript'
 
-// You can customise Zod schemas for frontmatter and `meta.json` here
-// see https://fumadocs.dev/docs/mdx/collections
-export const docs = defineDocs({
-  dir: 'content/docs',
-  docs: {
-    // 懒加载：每页正文各出一个 chunk，由 `page.data.load()` 现取。
-    // 不开的话 121 篇的编译产物会并成一个 54 MB 的模块（shiki 把每个 token 都
-    // 展开成了 React 元素），构建期每个 worker 都得把它读进内存，峰值 20 GB+。
-    async: true,
-    schema: frontmatterSchema,
-    postprocess: {
-      includeProcessedMarkdown: true
-    }
-  },
-  meta: {
-    schema: metaSchema
-  }
-})
+import { highlighter } from './lib/highlighter'
 
 /**
  * TS 源码 → 字段表的生成器（`<auto-type-table>` 用它跑 TypeScript 编译器 API）。
@@ -38,6 +21,10 @@ export const docs = defineDocs({
 const typeTableGenerator = createGenerator({
   cache: createFileSystemGeneratorCache('.next/fumadocs-typescript')
 })
+
+// Twoslash transformer 必须在多个 MDX 模块之间共享：每个实例各自持有一份
+// TS7 native API 子进程，逐模块重建会把内存与编译时间都放大数倍。
+const twoslash = transformerTwoslash()
 
 /** MDX 里 `<auto-type-table …>` / `<auto-files …>` 那个节点的最小形状（只取本插件要读的字段） */
 interface JsxNode {
@@ -92,11 +79,6 @@ const remarkAutoTypeTableDeps = () => (tree: unknown, file: unknown) => {
 }
 
 export default defineConfig({
-  // 每页的 Git 最后修改时间（`page.data.lastModified`，文档页脚展示）。
-  // 走框架的插件而不是自己调 GitHub API：它读本地 git 历史，所以**仓库不能是
-  // shallow clone** —— Vercel 上要设 `VERCEL_DEEP_CLONE=true`，否则取到的是
-  // 克隆那一刻的时间，每页都一样。
-  plugins: [lastModified()],
   mdxOptions: {
     // MDX options
     // `<auto-type-table path="…" name="…" />`：字段表从 packages/core 的 TS 源码
@@ -118,29 +100,21 @@ export default defineConfig({
     // 现扫目录。`dir` 相对 **MDX 文件自身**（插件取 `file.dirname ?? file.cwd`，
     // 与 `<auto-type-table>` 的 path 同一套基准），glob 走 tinyglobby
     // —— 它是 fumadocs-core 自己的依赖，不用额外装。
-    remarkPlugins: [remarkAutoTypeTableDeps, [remarkAutoTypeTable, { generator: typeTableGenerator }], remarkMdxMermaid, remarkMdxFiles],
-    rehypeCodeOptions: {
-      themes: {
-        light: 'github-light',
-        dark: 'github-dark'
-      },
-      transformers: [
-        ...(rehypeCodeDefaultOptions.transformers ?? []),
-        // 只校验带 `twoslash` 的围栏，保留类型悬浮与 @errors 校验。
-        // 4.x 每个 transformer 实例复用一个 TS7 native API 子进程，不是每块重建。
-        // 多个 loader 进程仍各有一份编译器；其内存不受 Node 的 heap 上限约束。
-        // 覆盖口径（2026-10-03 起）：**凡是引用 @ikenxuan/amagi 的示例块一律 twoslash**
-        // —— 类型悬浮正是示例的价值所在；changelog、partials 与生成页（generate-api-types.ts
-        // 对 @example 自动升级）都已接上。仓库内部源码摘录（dev/ 页的 Judge / stepsToSigner
-        // 等，引用不进公开面的内部类型）保持普通 ts 块。twoslash 的 throws 默认开：示例
-        // 编译不过 = 构建红，文档示例因此不可能烂掉。
-        // **不配 `typesCache`**：缓存键只有代码文本、不含 core 的 .d.ts，改坏示例时
-        // 旧结果会顶上且不报错。宁可全冷，本地与 CI 跑的是同一件事。
-        transformerTwoslash()
-      ],
-      // important: Shiki doesn't support lazy loading languages for codeblocks in Twoslash popups
-      // make sure to define them first (e.g. the common ones)
-      langs: ['js', 'jsx', 'ts', 'tsx']
-    }
+    remarkPlugins: [
+      remarkAutoTypeTableDeps,
+      [remarkAutoTypeTable, { generator: typeTableGenerator, highlighter }],
+      remarkMdxMermaid,
+      remarkMdxFiles
+    ],
+    // v17 默认改用 Highlights。这里显式关闭默认高亮插件，再用共享实例接管，
+    // 并把 Fumadocs 自带的 transformers 与 Twoslash 合并进同一条管线。
+    rehypeCodeOptions: false,
+    rehypePlugins: (plugins) => [
+      () =>
+        rehypeCodeFromHighlighter(({ transformers }) => highlighter.override({ transformers }), {
+          transformers: [...(rehypeCodeDefaultOptions.transformers ?? []), twoslash]
+        }),
+      ...plugins
+    ]
   }
 })

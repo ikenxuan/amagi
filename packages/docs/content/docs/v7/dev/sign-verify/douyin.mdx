@@ -1,16 +1,14 @@
 ---
 title: 抖音
 description: a_bogus / X-Bogus / secsdk / 访客令牌 —— 四个验证器，以及各自的常量表与边界
-icon: Music2
+icon: AudioLines
 ---
 
-# 抖音签名验证
-
-下面这个验证器跑的就是 `@ikenxuan/amagi/signing` **本身** —— 与 oracle 测试、与线上签名同一份代码。它有意的没有自带一份解码逻辑：这个页面存在的意义是证明**实现**还是对的，如果页面自己实现一遍，它证明的只是页面自己。
+验证器直接调用 `@ikenxuan/amagi/signing`，与 oracle 测试和线上签名使用同一份代码。页面不另写解码逻辑，避免只验证页面自己的实现。
 
 <SignVerifier platform="douyin" />
 
-四个标签页对应抖音主站的四层签名，每一层「能验到什么」在表格里都标得直白：
+四个标签页对应抖音主站的四层签名；各层的验证范围见表：
 
 | 签名 | 出现位置 | 算法 | 验证方式 |
 |---|---|---|---|
@@ -19,11 +17,11 @@ icon: Music2
 | `x-secsdk-web-signature` | 点赞、收藏等敏感操作 | 确定性 MD5 | 重算比对 |
 | `verify_fp` / `msToken` / `ttwid` | cookie 与 query 附参 | 随机骨架 / 平台签发 | 骨架校验；真伪辨不了 |
 
-## a_bogus：盐值判定的故事
+## `a_bogus`：盐值判定
 
-`a_bogus` 的签名算法里藏着盐值等常量，它们会随抖音更新 `bdms.js` 而变。`packages/core` 里数据接口那份 `a_bogus` 曾经用盐值 `cus`，而真实值是 `dhzx` —— 它来自 2024-08 一份公开流传的片段，此后再没被算法层面的改动碰过。同一个仓库里 2026-09 新写的 passport 版本用的却是 `dhzx`：**正确的值一直就在旁边，但没有任何测试能把这件事暴露出来。**
+`a_bogus` 使用盐值等常量，抖音更新 `bdms.js` 时这些常量可能变化。`packages/core` 中数据接口使用的 `a_bogus` 曾采用 `cus`，该值来自 2024-08 流传的公开片段。2026-09 新增的 passport 版本使用正确值 `dhzx`，但现有测试无法发现两者之间的差异。
 
-它是被这样发现的：拿一份真实浏览器产出的 `a_bogus`，把两个候选盐值分别代进摘要，看哪个能重现签名里封住的三个字节。
+验证方法是使用真实浏览器生成的 `a_bogus`，分别代入两个候选盐值，比较摘要中封存的三个字节：
 
 ```
 query       observed=(19, 103, 137)   dhzx_predicted=(19, 103, 137)   MATCH
@@ -32,23 +30,20 @@ query       observed=(19, 103, 137)   cus_predicted=(105, 123, 88)    MISMATCH
 
 这就是验证器「盐值」那一行做的事 —— 不需要网络、不需要 cookie、不依赖抖音是否接受了你的请求。
 
-### 两个把验证工具自己坑到的假设
+### 两个有误的验证假设
 
-这两个都是拿线上真实捕获验出来的，而且都不在算法里，在验证侧的假设里：
+以下两个假设均已由线上捕获验证为错误。问题在验证逻辑，算法本身没有变化：
 
 <Callout type="warn" title="一、UA 链的密钥来自签名自己报的 detect_flags">
-  UA 链的 RC4 密钥是三字节，其中一字节是 `detect_flags`。这个值**随页面（bdms bundle）变**——
-  提交的 fixture 里是 `14`，主站页面自己签的是 `8`，一次线上捕获里是 `4`。拿模块常量去校验
-  别的值，这条链必然报「对不上」，而签名本身完全正确。所以 `decodeABogus` 现在按**签名里解出的**环境值重算。
-  上游那份 Python 实现同样写死了常量，这是移植时补的。
+  UA 链的 RC4 密钥有三字节，其中一字节是 `detect_flags`。它随页面（bdms bundle）变化：提交的 fixture 是 `14`，主站页面签名使用 `8`，一次线上捕获中是 `4`。
+
+  用模块常量校验其他值会报不匹配，即使签名本身正确。`decodeABogus` 因此按签名中解出的环境值重算。上游 Python 实现也写死了常量，这项处理是在移植时补上的。
 </Callout>
 
 <Callout type="warn" title="二、签名覆盖了哪些参数，随管线而异">
-  线上捕获里 `uifid` 在 `a_bogus` **之前**，因而被签名覆盖；而 amagi 的管线是
-  `webid → a_bogus → secsdk`，`uifid` 由 secsdk 在**之后**补上、没被覆盖。
-  同一个参数名，两边结论相反——`msToken` / `verifyFp` / `fp` 同理。
-  所以别猜：`recoverSignedQuery()` 把 2⁴ 种组合全试一遍，报出命中的那一种，
-  并把**它保留了哪些参数**一并告诉你。
+  线上捕获中 `uifid` 位于 `a_bogus` **之前**，因此被签名覆盖。amagi 的管线是 `webid → a_bogus → secsdk`，`uifid` 由 secsdk 在**之后**补上，没有被覆盖。
+
+  同一个参数名在两边结论相反，`msToken` / `verifyFp` / `fp` 也一样。`recoverSignedQuery()` 会尝试 2⁴ 种组合，报告命中的组合，并列出**它保留了哪些参数**。
 </Callout>
 
 ### 常量表
@@ -73,13 +68,14 @@ query       observed=(19, 103, 137)   cus_predicted=(105, 123, 88)    MISMATCH
 
 ### oracle 测试与刷新
 
-`packages/core/test/platforms/douyin/abogus-oracle.test.ts` 把「拿真实捕获反推」固化成断言。它读一份**不随被测代码变化**的 fixture（`packages/core/test/fixtures/douyin/abogus_browser.json`，bdms `1.0.1.19-fix.01`，2026-09-09），做三件事：结构检查、解出解码器没有作为输入拿到的那些常量、用浏览器自己的输入重签后五十个标量全等。
+`packages/core/test/platforms/douyin/abogus-oracle.test.ts` 把「拿真实捕获反推」固化成断言。它读取一份**不随被测代码变化**的 fixture（`packages/core/test/fixtures/douyin/abogus_browser.json`，bdms `1.0.1.19-fix.01`，2026-09-09）。
+
+测试做三件事：结构检查、解出解码器没有作为输入拿到的那些常量，以及用浏览器自己的输入重签后检查五十个标量是否全等。
 
 <Callout type="warn" title="fixture 的局限，别夸大它">
-  三个样本**共用同一组输入**（同一条 query、同一个 UA、同一块屏幕、相邻毫秒），
-  只有噪声不同。换 query、换屏幕、换 SDK 版本的覆盖只能靠重新捕获：在真实页面里签一次，
-  把输入和输出一起记下来 —— 少任何一项，oracle 测试都跑不起来。
-  `a_bogus` 不携带任何会话值，所以 fixture 里不该、也不会出现凭据。
+  三个样本共用同一条 query、同一个 UA、同一块屏幕，时间相邻，只有噪声不同。要覆盖其他 query、屏幕或 SDK 版本，必须重新从真实页面捕获，并同时记录输入和输出；缺少任一项，oracle 测试都无法运行。
+
+  `a_bogus` 不携带会话值，因此 fixture 不应包含凭据。
 </Callout>
 
 <Callout type="info" title="换 fixture 之后先跑什么">
@@ -88,9 +84,9 @@ query       observed=(19, 103, 137)   cus_predicted=(105, 123, 88)    MISMATCH
   再怀疑 fixture 记错了输入。结构检查会先告诉你是不是后者。
 </Callout>
 
-## X-Bogus：老签名的指纹
+## `X-Bogus`：老签名的指纹
 
-X-Bogus 是站点上一代签名，载荷里封着三条 **MD5** 摘要链（各留 2 个字节，16 位证据）、秒级时间戳、和一个 canvas 常量。它比 `a_bogus` 弱 —— 证据位少、也没有 `a_bogus` 那个覆盖五十个标量的校验和 —— 但常量指纹依然够用：
+X-Bogus 是站点上一代签名，载荷包含三条 **MD5** 摘要链（各留 2 个字节，16 位证据）、秒级时间戳和一个 canvas 常量。它比 `a_bogus` 弱：证据位更少，也没有覆盖五十个标量的校验和；但常量指纹仍然够用。
 
 - 载荷前四格恒为 `64, 0, 1, 12`（第三格在站点源码里写的是 `1/256`，编码前被截断成 `0` —— 不能顺手改写成 `0`，截断的时机是算法的一部分）；
 - empty 摘要链的两个字节是常量，出现在每一份 X-Bogus 里；
@@ -99,7 +95,7 @@ X-Bogus 是站点上一代签名，载荷里封着三条 **MD5** 摘要链（各
 
 时间戳是 X-Bogus 唯一能**原样读回**的载荷 —— 验证器会把它解出来给你看。移植史上有两个坑都会产出「看着像模像样」的错签名（字节顺序还原、十六进制半字节补零），详见 `packages/core/src/platforms/douyin/web/sign/x_bogus.ts` 的文件头。
 
-## secsdk：确定性 MD5，重算即比对
+## `secsdk`：确定性 MD5，重算即比对
 
 `x-secsdk-web-signature` 是最简单的一层：明文 `{uifid}_{ts}_{盐}_{规范化 query + &timestamp}` 的 MD5，盐写死在 secsdk VM 常量池里，与账号会话无关。确定性算法没有「拆开」可言 —— 验证就是**重算**：
 
@@ -107,7 +103,7 @@ X-Bogus 是站点上一代签名，载荷里封着三条 **MD5** 摘要链（各
 - `uifid` 参与明文：query 里没有时，SDK 会从 `UIFID` cookie 取值追加（注意别被 `UIFID_TEMP` 骗到）；
 - 签名算的是**规范化后**的 query —— 所以必须发送管线返回的 URL，不能拿原始 URL 直接发。
 
-## tokens：哪些能验，哪些是「说了就是答案」
+## `tokens`：哪些能验，哪些是「说了就是答案」
 
 抖音的访客令牌一族，验证强度差别极大：
 

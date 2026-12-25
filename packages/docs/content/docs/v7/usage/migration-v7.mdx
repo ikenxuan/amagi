@@ -4,22 +4,19 @@ description: v6 → v7 的四处必改、一行切回 v6 语义的 /compat，以
 icon: GitCompareArrows
 ---
 
-# 从 v6 迁移
-
 <Callout type="info">
-  **成功与失败仍用 `r.success` 区分。** v7 需要调整错误分支、事件负载的读法，
-  并删除 `typeMode`。需要保留旧错误信封时，可使用
-  [`@ikenxuan/amagi/compat`](#四compat一行切回-v6-语义)。
+  **成功与失败仍用 `r.success` 区分。** v7 需要调整错误分支、事件负载的读法，并删除 `typeMode`。需要保留旧错误信封时，可使用 [`@ikenxuan/amagi/compat`](#四compat一行切回-v6-语义)。
+
   上游接口返回字段的变化仍需适配，见下方的小红书用户资料说明。
 </Callout>
 
-下面按「四处必改」逐条对照，完整矩阵在页尾。
+以下列出四项必要调整，完整迁移矩阵见页尾。
 
 <include>../../../partials/migration-v7-source.md#一句话总结</include>
 
 ## 新公开 API：平台、端与工具
 
-新版 v7 客户端采用按平台和端归类的配置与调用方式。所有常规能力从 `@ikenxuan/amagi` 导入，HTTP 路径保持原注册表定义。
+v7 客户端按平台和端组织配置与调用方式。所有常规能力从 `@ikenxuan/amagi` 导入，HTTP 路径保持原注册表定义。
 
 | 旧写法 | 新写法 |
 | --- | --- |
@@ -50,35 +47,47 @@ const comments = await client.douyin.app.comments({ aweme_id: '77004699705606118
 const bv = tools.bilibili.avToBv(170001)
 ```
 
-`ClientOptions` 使用新配置，旧 `Options` 继续供 `createAmagiClient` 与 `/compat` 使用。旧静态 Fetcher 和绑定工厂保留历史方法名；`createAmagiClient` 保留旧门面与 v7 信封，`/compat` 默认导入另提供 v6 信封和参数校验抛出语义。新旧工厂共用业务执行管线，公开形状各自独立。
+`ClientOptions` 使用新配置，旧 `Options` 继续供 `createAmagiClient` 与 `/compat` 使用。旧静态 Fetcher 和绑定工厂保留历史方法名。
+
+`createAmagiClient` 保留旧门面与 v7 信封，`/compat` 默认导入另提供 v6 信封和参数校验抛出语义。新旧工厂共用业务执行管线，公开形状各自独立。
 
 ## v7 接口补齐的兼容说明
 
-本次增加抖音 `fetchMixAweme`，以及小红书 `searchUser`、`fetchSearchHotList`、`fetchSubComments`、`fetchLiveRoom`、`fetchLiveStatus`、`fetchLiveSquare`。裸 Fetcher、绑定 Fetcher 与 HTTP 路由均从同一注册表派生；旧方法保留。小红书用户搜索的公开名称为 `searchUser`，不是旧补丁中可能出现的 `fetchSearchUser`。
+本次增加抖音 `fetchMixAweme`，以及小红书 `searchUser`、`fetchSearchHotList`、`fetchSubComments`、`fetchLiveRoom`、`fetchLiveStatus`、`fetchLiveSquare`。裸 Fetcher、绑定 Fetcher 与 HTTP 路由均从同一注册表派生；旧方法保留。
 
-小红书 `fetchUserProfile` 改为 JSON 用户资料，平台原始响应的字段为 `data.basic_info`、`data.interactions`、`data.tab_public`。SDK 成功信封的 `result.data` 才是这份平台响应，因此应从 `result.data.data` 读取资料，并检查可选字段；原来的主页 HTML 初始状态路径不再适用。`fetchUserNoteList` 补全响应类型，主页 `xsec_token` 仍为必填。`fetchSubComments` 使用 `number` 自动分页；笔记搜索支持排序与类型筛选，手动翻页时复用搜索会话标识。详细参数见[小红书 SDK 参考](/docs/v7/usage/api/sdk/xiaohongshu)。
+小红书用户搜索的公开名称为 `searchUser`，不是旧补丁中可能出现的 `fetchSearchUser`。
 
-默认 JSON 解析会将超出安全整数范围的裸整数转为字符串，普通安全整数仍是数字，因此响应 ID 的类型可能为 `string | number`。大整数 ID 应按字符串传递，不要先用 `Number()` 转换。显式文本响应和自定义 `transformResponse` 由调用方控制；缺少完整响应样本的字段保留为 `unknown`，使用前应检查其结构。
+小红书 `fetchUserProfile` 改为 JSON 用户资料，平台原始响应的字段为 `data.basic_info`、`data.interactions`、`data.tab_public`。
 
-小红书已收录端点在未提供 Cookie 时可自动初始化游客身份，并按客户端和请求配置缓存五分钟、合并并发初始化。显式传入 `web_session` 或 `userId` 却缺少 `a1` 时，会返回 `auth / COOKIE_MISSING`，请补充同一会话的完整 Cookie。
+SDK 成功信封的 `result.data` 才是这份平台响应，因此应从 `result.data.data` 读取资料，并检查可选字段；原来的主页 HTML 初始状态路径不再适用。
 
-抖音的 `tools.douyin.credentials` 用于显式处理 Cookie、探测登录态和申请游客凭据。工具显式传入 Cookie 与请求配置；扫码会话归入 `client.douyin.web.auth`，详见[工具集](/docs/v7/usage/guide/utilities)。
+`fetchUserNoteList` 补全响应类型，主页 `xsec_token` 仍为必填。
+
+`fetchSubComments` 使用 `number` 自动分页；笔记搜索支持排序与类型筛选，手动翻页时复用搜索会话标识。详细参数见[小红书 SDK 参考](/docs/v7/usage/api/sdk/xiaohongshu)。
+
+默认 JSON 解析会将超出安全整数范围的裸整数转为字符串，普通安全整数仍是数字，因此响应 ID 的类型可能为 `string | number`。大整数 ID 应按字符串传递，不要先用 `Number()` 转换。
+
+显式文本响应和自定义 `transformResponse` 由调用方控制；样本不足以描述的字段可能为 `unknown`，使用前应检查其结构。
+
+小红书已收录端点在未提供 Cookie 时可自动初始化游客身份。游客身份按客户端和请求配置缓存五分钟，并发初始化会合并。
+
+显式传入 `web_session` 或 `userId` 却缺少 `a1` 时，会返回 `auth / COOKIE_MISSING`，请补充同一会话的完整 Cookie。
+
+抖音的 `tools.douyin.credentials` 用于显式处理 Cookie、探测登录态和申请游客凭据。工具显式传入 Cookie 与请求配置。
+
+扫码会话归入 `client.douyin.web.auth`，详见[工具集](/docs/v7/usage/guide/utilities)。
 
 ## 四处必改：前后对照
 
-下面每一处都是「v6 写法 + 它在 v7 下报的真实编译错误」对上「v7 写法」——
-「前」的报错是真实编译诊断，可以直接按错误码搜自己的代码。
+每项对照都包含 v6 写法在 v7 下的真实编译错误，以及对应的 v7 写法。可按错误码查找待迁移代码。
 
 ### 一、默认导入的门面换成 v7 门面
 
-`import amagi from '@ikenxuan/amagi'` 之后 `amagi(options)` 返回的**是 v7 门面**了
-（`createAmagiClient` 保留旧配置与 `.fetcher` 调用，返回 v7 信封）。
-导出名一个没变、client 顶层的 8 个键一个没变，变的是 `events` / `on` / `once`
-这条线：从 v6 的**全局单例**换成**实例级总线**，负载里的平铺字段全部搬进 `meta`。
+默认导入后，`amagi(options)` 返回 v7 门面；`createAmagiClient` 保留旧配置与 `.fetcher` 调用，并返回 v7 信封。导出名和 client 顶层的 8 个键不变，但 `events`、`on`、`once` 从全局单例改为实例总线。
 
-TS 用户在这里是编译错误（B 档），JS 用户读到 `undefined`（A 档，没人拦）：
+TypeScript 会报告编译错误（B 档）；JavaScript 会读到 `undefined`（A 档）。v7 将这三个字段放入 `meta`，并新增 `requestId` 和 `clientId`，用于关联多实例并发中的事件；v6 负载没有这些关联 ID。
 
-```ts twoslash
+```ts twoslash tab="v6 写法"
 // @errors: 2339
 import amagi from '@ikenxuan/amagi'
 
@@ -89,10 +98,7 @@ client.on('api:success', (d) => {
 })
 ```
 
-v7 的读法 —— 三个字段各有归宿，另外 `meta` 带 `requestId` / `clientId`，
-多实例并发时事件终于能归因（v6 的负载里没有任何关联 id）：
-
-```ts twoslash
+```ts twoslash tab="v7 写法"
 import amagi from '@ikenxuan/amagi'
 
 const client = amagi({ douyin: { web: { cookie: '' },  } })
@@ -104,8 +110,7 @@ client.on('api:success', (d) => {
 })
 ```
 
-换门面顺带带来一处纯新增：四个平台使用 `auth` 命名空间处理扫码登录（抖音为 `douyin.web.auth`），
-B站另有 `auth.refresh`（Cookie 续期）：
+v7 还为四个平台新增了 `auth` 扫码登录命名空间（抖音为 `douyin.web.auth`）。B站另提供 `auth.refresh` 续期 Cookie：
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -124,12 +129,11 @@ client.xiaohongshu.auth.qrcode()
 
 ### 二、信封读法：顶层 `code` 与 `error.amagiError` 都没了
 
-`AmagiResult<T>` 是判别联合，`success` 是**唯一**判别键。v6 那套
-「顶层 `code` + `error.amagiError.errorDescription`」两个键在 v7 都不存在 ——
-HTTP 状态在 `error.http.status`，平台业务码在 `error.platform.code`，
-amagi 自己的错误码在 `error.code`：
+`AmagiResult<T>` 是判别联合，`success` 是**唯一**判别键。v6 的顶层 `code` 与 `error.amagiError.errorDescription` 在 v7 均不存在。
 
-```ts twoslash
+HTTP 状态在 `error.http.status`，平台业务码在 `error.platform.code`，amagi 错误码在 `error.code`。
+
+```ts twoslash tab="v6 写法"
 // @errors: 2339
 import amagi from '@ikenxuan/amagi'
 
@@ -141,9 +145,7 @@ if (!r.success) {
 }
 ```
 
-v7 的读法：
-
-```ts twoslash
+```ts twoslash tab="v7 写法"
 import amagi from '@ikenxuan/amagi'
 
 const client = amagi({ douyin: { web: { cookie: '' },  } })
@@ -157,8 +159,7 @@ if (r.success) {
 }
 ```
 
-不想写 `if` 也可以：**v7 的两支各带一个 `?: undefined` 对侧键**，所以不收窄直接读
-`r.data` 是合法的（这就是 v6 的读法），代价是类型带 `| undefined`，访问其属性前需先处理：
+也可以不经过 `if` 直接读取 `r.data`。v7 信封两支分别为对侧字段声明了 `?: undefined`，因此这种写法合法，但类型包含 `undefined`，访问属性前仍需处理：
 
 ```ts twoslash
 // @errors: 18048
@@ -171,13 +172,10 @@ const r = await client.douyin.web.videoWork({ aweme_id: '7419965435527974176' })
 r.data.aweme_detail
 ```
 
-数组回调里没有 `if` 可用，用顶层新增的 `isSuccess` / `isFailure` / `unwrap`；
-四种读法的完整对比在[响应类型](/docs/v7/usage/guide/type-mode)。
+处理结果数组时，可使用新增的 `isSuccess` / `isFailure` 类型守卫；需要失败即抛时可用 `unwrap`。四种读法见[响应类型](/docs/v7/usage/guide/type-mode)。
 
 <Callout type="warn">
-  **信封永不 reject。** 参数校验失败在 v6 会 `throw`，v7 映射为 `success: false`
-  —— v6 代码里的 `try/catch` 在 v7 下不进 catch，而是静默走到 else 分支。
-  这是最容易踩的一条，需要人判断怎么处理失败分支。
+  **信封永不 reject。** v6 在参数校验失败时会 `throw`；v7 返回 `success: false`。原先的 `try/catch` 不再捕获这类错误，必须改为检查失败信封，并决定如何处理。
 </Callout>
 
 <include>../../../partials/migration-v7-source.md#放宽1-条非破坏信封两支各加一个--undefined-对侧键</include>
@@ -186,11 +184,9 @@ r.data.aweme_detail
 
 ### 三、`typeMode` 已删
 
-v6 的 `typeMode: 'strict' | 'loose'` 是「写了两万六千行类型、默认却返回 `any`」的
-中间态。v7 只有一种类型模式，响应类型**始终**是端点声明里的具体类型，
-参数因此多余 —— 传了是编译错误（对象字面量的多余属性检查）：
+v6 通过 `typeMode: 'strict' | 'loose'` 选择具体类型或 `any`。v7 始终使用端点声明中的响应类型，继续传入该参数会触发对象字面量的多余属性检查：
 
-```ts twoslash
+```ts twoslash tab="v6 写法"
 // @errors: 2353
 import amagi from '@ikenxuan/amagi'
 
@@ -202,9 +198,7 @@ const r = await client.douyin.web.videoWork({
 })
 ```
 
-删掉参数即可，类型本来就是具体的：
-
-```ts twoslash
+```ts twoslash tab="v7 写法"
 import amagi from '@ikenxuan/amagi'
 
 const client = amagi({ douyin: { web: { cookie: '' },  } })
@@ -217,17 +211,17 @@ if (r.success) {
 }
 ```
 
-`TypeMode` / `TypeControl` / `ConditionalReturnType` / `ExtractTypeMode` 四个类型
-一并删除（它们只在子路径导出，不在顶层）。原来靠 `typeMode: 'loose'` 拿 `any`
-的地方改用三条逃生舱，见[响应类型](/docs/v7/usage/guide/type-mode)。
+`TypeMode` / `TypeControl` / `ConditionalReturnType` / `ExtractTypeMode` 四个类型一并删除（它们只在子路径导出，不在顶层）。
+
+原来靠 `typeMode: 'loose'` 拿 `any` 的地方改用索引签名、显式泛型或类型断言，见[响应类型](/docs/v7/usage/guide/type-mode)。
 
 ### 四、`/compat`：一行切回 v6 语义
 
-不想现在改的，把 import 换成 `@ikenxuan/amagi/compat` —— **只改这一行**，
-信封回填成带顶层 `code` 的 v6 形状，参数校验失败恢复抛出。同一段 v6 代码，
-默认入口下报两个 `2339`：
+暂时无法迁移信封处理时，可改从 `@ikenxuan/amagi/compat` 导入。该入口返回带顶层 `code` 的 v6 信封，并恢复参数校验失败时抛出异常的行为。
 
-```ts twoslash
+默认入口下的旧信封读法会报两个 `2339`；切到 `/compat` 后，旧门面调用和错误处理可以保留：
+
+```ts twoslash tab="默认入口"
 // @errors: 2339
 import amagi from '@ikenxuan/amagi'
 // ---cut---
@@ -242,9 +236,7 @@ try {
 }
 ```
 
-换成 compat 入口之后，**函数体一个字符没动**，编译通过：
-
-```ts twoslash
+```ts twoslash tab="兼容入口"
 import amagi from '@ikenxuan/amagi/compat'
 // ---cut---
 const client = amagi({ cookies: { douyin: '' } })
@@ -259,9 +251,9 @@ try {
 ```
 
 <Callout type="warn">
-  compat 覆盖的是**信封与抛出语义**，不含冻结整个 v6 门面：它的 `client.events`
-  跟着换成了实例总线，所以上面第一条（事件负载读法）**在 compat 下也要改**。
-  生命周期是 v7 全程保留、v8 移除。
+  compat 仅兼容**信封与抛出语义**，不会冻结整个 v6 门面。它的 `client.events` 仍使用实例总线，因此事件负载读法也需要迁移。
+
+  compat 在 v7 中保留，v8 移除。
 </Callout>
 
 <include>../../../partials/migration-v7-source.md#兼容层ikenxuanamagicompat</include>

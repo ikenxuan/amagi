@@ -65,7 +65,7 @@ interface PageDef {
 }
 
 /**
- * 侧边栏顺序 = 这个数组的顺序（`meta.json` 的 `pages` 就是它）。
+ * 页生成顺序 = 这个数组的顺序；索引页单独作为目录首页，不列入 `meta.json.pages`。
  *
  * `types-bilibili` / `types-douyin` 的图标与 SDK 四页、HTTP 平台目录**刻意取同一份**
  * （见 `scripts/generate-docs.ts` 的 `PLATFORM_ICONS`）：同一个平台在侧边栏里
@@ -81,7 +81,7 @@ const PAGES: PageDef[] = [
   { id: 'interfaces', title: '接口', icon: 'Braces' },
   { id: 'types', title: '核心类型', icon: 'Shapes' },
   { id: 'types-bilibili', title: 'B站响应类型', icon: 'Tv' },
-  { id: 'types-douyin', title: '抖音响应类型', icon: 'Music' },
+  { id: 'types-douyin', title: '抖音响应类型', icon: 'AudioLines' },
   { id: 'types-rest', title: '快手 / 小红书 / 通用响应类型', icon: 'Layers' }
 ]
 
@@ -600,7 +600,7 @@ const typeParametersText = (reflection: Reflection): string => {
  */
 const renderSymbol = (reflection: Reflection, level = 3, prefix = ''): string => {
   const anchor = prefix === '' ? anchorOf(reflection.name) : anchorOf(`${prefix}-${reflection.name}`)
-  const parts = [`${'#'.repeat(level)} ${reflection.name} [#${anchor}]`, ...bodyOf(reflection)]
+  const parts = [`${'#'.repeat(level)} \`${reflection.name}\` [#${anchor}]`, ...bodyOf(reflection)]
 
   for (const child of reflection.children ?? []) {
     // 接口/枚举的成员已经由 bodyOf 的表覆盖，这里只展开命名空间与类的成员
@@ -787,7 +787,7 @@ if (!index) throw new Error('PAGES 里没有 index —— 索引页是「搜索�
 await writeFile(join(OUT, 'index.mdx'), indexPage(byPage), 'utf8')
 await writeFile(
   join(OUT, 'meta.json'),
-  `${JSON.stringify({ title: '类型参考', icon: 'FileCode', pages: PAGES.map((def) => def.id) }, null, 2)}\n`,
+  `${JSON.stringify({ title: '类型参考', icon: 'FileCode', pages: PAGES.filter((def) => def.id !== 'index').map((def) => def.id) }, null, 2)}\n`,
   'utf8'
 )
 

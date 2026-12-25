@@ -4,43 +4,63 @@ description: w_rid 重算比对与 av/bv 互转 —— 两个完全可验的纯�
 icon: TvMinimalPlay
 ---
 
-# B站签名验证
-
-B站的签名没有抖音那些常量陷阱：`w_rid` 是一次带混淆密钥的 MD5，av ↔ bv 是纯 BigInt 位移 —— 两个**完全可验**的纯函数。验证器跑的就是 `@ikenxuan/amagi/signing` 那份代码。
+B站的 `w_rid` 使用混淆密钥计算 MD5，av 与 bv 互转使用 BigInt 位移。这两个纯函数都可完整验证，验证器调用 `@ikenxuan/amagi/signing` 中的实现。
 
 <SignVerifier platform="bilibili" />
 
-## wbi（`w_rid` + `wts`）
+## `wbi`（`w_rid` + `wts`）
 
-算法本身简单：
+<Steps>
+  <Step>
+### 从 `/nav` 取得 keys
 
-1. 从 `/nav` 回包的 `wbi_img.img_url` / `sub_url` 取两个 key（URL 末尾的文件名，去扩展名）；
-2. 按 64 位混淆表 `mixinKeyEncTab` 把 `img_key + sub_key` 重排、截前 32 位，得到 mixin key；
-3. 参数按 key 排序、value 滤掉 `!'()*`、`wts` 一起参与排序，拼成规范化 query；
-4. `w_rid = md5(规范化 query + mixin key)`。
+从回包的 `wbi_img.img_url` / `sub_url` 中提取 URL 文件名（不含扩展名），分别作为 `img_key` 和 `sub_key`。
+  </Step>
 
-所以验证只需**同一组 keys + 同一个 `wts`** 重算一遍。两个容易翻车的点：
+  <Step>
+### 生成 mixin key
+
+拼接 `img_key + sub_key`，按 64 位混淆表 `mixinKeyEncTab` 重排，并截取前 32 位。
+  </Step>
+
+  <Step>
+### 规范化 query
+
+参数按 key 排序，过滤 value 中的 `!'()*`，再编码并拼成 query；`wts` 也参与排序。
+  </Step>
+
+  <Step>
+### 计算 `w_rid`
+
+对规范化 query 与 mixin key 拼接后的字符串计算 MD5。
+  </Step>
+</Steps>
+
+验证时需要同一组 keys 和同一个 `wts`。另需注意：
 
 <Callout type="warn" title="keys 必须取自同一次 /nav">
-  keys 随 session 滚动。拿今天缓存里的 keys 去验昨天抓的 URL，`w_rid` 必然对不上 ——
-  这不代表签名错了，代表 inputs 变了。验证器没法替你判断 keys 的新鲜度。
+  keys 会随 session 变化。使用今天缓存的 keys 验证昨天捕获的 URL 会导致 `w_rid` 不匹配；这说明输入不同，不一定是签名错误。
+
+  验证器不会判断 keys 是否为捕获时使用的那组。
 </Callout>
 
 <Callout type="warn" title="参与签名的是规范化后的 query">
-  value 里的 `!'()*` 会先被滤掉再 `encodeURIComponent`；`wts` 本身参与排序。
-  所以「我发的 URL 长这样」和「参与哈希的 query 长那样」可以不同 —— 验证器把规范化
-  query 折叠展示了出来，对不上的时候先看它。
+  value 中的 `!'()*` 会先过滤，再调用 `encodeURIComponent`；`wts` 也参与排序。发送的 URL 与参与哈希的规范化 query 可能不同。
+
+  验证器会显示规范化后的 query，便于检查差异。
 </Callout>
 
-amagi 侧的实现（`WbiSigner`）把 keys 缓存在实例上（TTL 30 分钟），`sign: 'wbi'` 与 `sign: 'qtparam'` 共用同一次 `/nav`。签名走 transport（`reason: 'prepare'` 进 trace），这与验证无关，但意味着 `/nav` 请求本身在 trace 里可见。
+生产路径使用模块级共享的 `WbiSigner` 缓存 keys，TTL 为 30 分钟。`sign: 'wbi'` 与 `sign: 'qtparam'` 共用 `/nav` 结果。该请求通过 transport 发送，并以 `reason: 'prepare'` 记录在 trace 中。
 
 ## qtparam：不做离线验证的原因
 
-视频流的 `qtparam` 前置会按登录态打 `/nav` 取 `vipStatus`，再决定追加 `fnval=4048&fourk=1`（VIP）还是 `qn=64&fnval=16`（非 VIP），最后叠一次 wbi 签名。它不是一个独立的签名算法，而是**登录态分支 + wbi**——离线验证它就得连 `/nav` 一起验，那不再是纯函数的事。要看它对不对，直接发请求看回的清晰度档位。
+视频流的 `qtparam` 前置根据登录状态请求 `/nav` 获取 `vipStatus`，追加 `fnval=4048&fourk=1`（VIP）或 `qn=64&fnval=16`（非 VIP），再附加 wbi 签名。
+
+它组合了登录状态判断和 wbi，并非独立签名算法；离线验证还需验证 `/nav` 响应。可通过实际请求返回的清晰度档位检查行为。
 
 ## av ↔ bv
 
-纯 BigInt 位移与 58 进制查表，双向互逆。验证器做双向转换加往返自检 —— 往返对不上只有一个可能：号码抄错了。
+av 与 bv 互转使用 BigInt 位移和 58 进制查表，两个方向互为逆运算。验证器会双向转换并检查往返结果；不一致时通常是输入号码有误。
 
 ```ts twoslash
 import { tools } from '@ikenxuan/amagi'

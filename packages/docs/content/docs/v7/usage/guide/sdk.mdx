@@ -4,9 +4,9 @@ description: 从包根创建客户端，按平台和端调用数据接口
 icon: Braces
 ---
 
-# SDK 使用指南
+所有常规能力从 `@ikenxuan/amagi` 导入。抖音使用 `client.douyin.web` 与 `client.douyin.app` 选择端，其他平台直接调用业务方法。
 
-所有常规能力从 `@ikenxuan/amagi` 导入。抖音使用 `client.douyin.web` 与 `client.douyin.app` 选择端，其他平台直接调用业务方法。方法名描述业务，不再带 `fetch`、`app` 或 `web` 前缀。
+方法名描述业务，不再带 `fetch`、`app` 或 `web` 前缀。
 
 ## 创建实例（推荐）
 
@@ -45,13 +45,15 @@ const bv = tools.bilibili.avToBv(170001)
 | `douyin.request` | 抖音两端共用的网络配置 |
 | `douyin.web.cookie` / `douyin.web.request` | 抖音 Web 身份与网络配置 |
 | `douyin.app.signerBaseUrl` / `douyin.app.request` | App 签名服务站点地址与网络配置 |
-
-douyin.app.signerBaseUrl 填签名服务的站点地址（origin），例如 http://192.168.1.76:8787，不要附加 API 路径。amagi 会自动请求该站点下的 /v1/app/sign 和 /v1/app/tt-encrypt。Web 控制台与录样本 CLI 可用环境变量 AMAGI_DOUYIN_APP_SIGNER_BASE_URL 配置同一个站点地址。
 | `bilibili` / `kuaishou` | 各自的 `cookie` 与 `request` |
 | `xiaohongshu` | `cookie`、`request` 与配对的 `session` |
 | `debug` | 失败信封带 `error.raw`，信封带 `meta.trace` |
 
-网络配置依次按 **全局 → 平台 → 端 → 单次调用** 合并，内层优先，`headers` 按字段合并。B站、快手、小红书目前没有端层。
+`douyin.app.signerBaseUrl` 填签名服务的站点地址（origin），例如 `http://192.168.1.76:8787`，不要附加 API 路径。amagi 会向该站点请求 `/v1/app/sign` 和 `/v1/app/tt-encrypt`。
+
+Web 控制台与录样本 CLI 可通过 `AMAGI_DOUYIN_APP_SIGNER_BASE_URL` 配置同一地址。
+
+网络配置按 **全局 → 平台 → 端 → 单次调用** 合并，内层配置优先；`headers` 按字段合并。B站、快手和小红书没有端层配置。
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -75,9 +77,13 @@ const result = await client.douyin.web.work({ aweme_id: '7700469970560611833' },
 
 ## 抖音 Web 移动浏览器请求
 
-作品详情（`work`、`videoWork`、`imageAlbumWork`、`slidesWork`、`textWork`）、评论与回复在原有方法中提供可选的 `request_mode: 'web-mobile'`，共用原来的 Web URL 与 HTTP 路由。该选项切换整套 query、Android Chrome 浏览器 UA、来源头及对应签名策略。单次请求配置里的 `headers['User-Agent']` 仅覆盖 UA，不会启用这套组合。
+作品详情（`work`、`videoWork`、`imageAlbumWork`、`slidesWork`、`textWork`）、评论和回复支持 `request_mode: 'web-mobile'`，仍使用原来的 Web URL 与 HTTP 路由。
 
-移动组合的返回并非普通 Web 的字段超集。2026-12-06 的同作品、同游客凭据对照中，仅换 UA 没有增加图集贴字或发布地；完整移动组合增加了这些数据，但同一视频返回的码率版本和独立音轨更少，默认播放地址的分辨率也更低。因此默认仍使用普通 Web；需要贴字、发布地或移动组合返回的评论时再显式选择。评论列表应按 CID 比较，两种组合的排序和可见条目可能不同，移动组合也可能缺少 `thumb_url` 和部分用户认证字段。
+该选项会同时切换 query、Android Chrome UA、来源头和签名策略。只设置 `headers['User-Agent']` 不会启用这套组合。
+
+移动组合不保证包含普通 Web 的全部字段。2026-12-06 对同一作品、同一游客凭据的对照显示：仅换 UA 没有增加图集贴字或发布地；完整移动组合增加了这些数据，但返回的码率版本、独立音轨更少，默认播放地址分辨率也更低。
+
+默认仍使用普通 Web，需要贴字、发布地或移动端评论时再显式选择。比较评论列表时应使用 CID，因为排序和可见条目可能不同；移动组合还可能缺少 `thumb_url` 和部分用户认证字段。
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -87,34 +93,56 @@ const work = await client.douyin.web.work({ aweme_id: '7700469970560611833', req
 const comments = await client.douyin.web.comments({ aweme_id: '7700469970560611833', request_mode: 'web-mobile' })
 ```
 
-`request_mode` 省略或设为 `'web'` 时使用普通 Web 请求。这两种 Web 组合均不调用 App 签名服务；完整移动详情在已测样本中免签，评论与回复仍生成本地 Web 签名。原生 App 接口单独使用 `client.douyin.app`，需要签名的调用按下节配置 `douyin.app.signerBaseUrl`。接口归属由实际请求的上游接口判断，手机浏览器 UA 仍属于 Web。
+`request_mode` 省略或设为 `'web'` 时使用普通 Web 请求。这两种 Web 组合均不调用 App 签名服务；完整移动详情在已测样本中免签，评论与回复仍生成本地 Web 签名。
+
+原生 App 接口单独使用 `client.douyin.app`，需要签名的调用按下节配置 `douyin.app.signerBaseUrl`。接口归属由实际请求的上游接口判断，手机浏览器 UA 仍属于 Web。
 
 ## 抖音 App 接口
 
-需要签名的 App 接口使用的签名服务站点地址配置在 `douyin.app.signerBaseUrl`，填写如 `http://192.168.1.76:8787` 的站点地址，默认空字符串。未配置时方法正常 resolve，返回 `success: false`、`error.code: 'APP_SIGNER_NOT_CONFIGURED'`，不发业务请求；HTTP 入口同样返回 HTTP 200 的错误信封。
+需要签名的 App 接口需配置 `douyin.app.signerBaseUrl`，填写如 `http://192.168.1.76:8787` 的站点地址。默认值为空字符串；未配置时不发业务请求，而是返回 `success: false` 和 `error.code: 'APP_SIGNER_NOT_CONFIGURED'`。
+
+HTTP 入口同样以 HTTP 200 返回错误信封。
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
 
-const client = amagi({ douyin: { app: {
-  signerBaseUrl: 'http://127.0.0.1:8787'
-} } })
+const client = amagi({
+  douyin: {
+    app: { signerBaseUrl: 'http://127.0.0.1:8787' }
+  }
+})
 const result = await client.douyin.app.comments({ aweme_id: '7700469970560611833', number: 20 })
 if (result.success) console.log(result.data.comments)
 else console.error(result.error.code, result.message)
 ```
 
-App 设备与 Cookie 现在由 amagi 管理。首次调用时，amagi 生成并持久化设备配置，经签名服务取得 TTEncrypt 密文，再自行请求抖音注册设备、换取 ID，执行激活、游客 Cookie 回调和初始 Feed，保留实际下发的全部 `Set-Cookie`。后续逐页将同一份设备身份、最终 URL、请求头与请求体送到签名服务；服务只执行原生签名或加密，不访问抖音。需要支持客户身份协议的新版签名服务。
+App 设备和 Cookie 由 amagi 管理。首次调用时，amagi 持久化生成的设备配置，经签名服务获取 TTEncrypt 密文，再请求抖音完成设备注册、ID 获取、激活、游客 Cookie 回调和初始 Feed，并保留全部实际下发的 `Set-Cookie`。
 
-`sessionFile` 可选：省略时，设备与 CookieJar 默认保存到实际加载的 `@ikenxuan/amagi` 包内，与该包 `package.json` 同级的 `data/douyin-app-session.json`，重启后直接恢复。工作区源码运行对应 `packages/core/data/`；npm、pnpm 和 Yarn 安装时从模块真实位置查找包名，不依赖消费项目的工作目录，也不拼接固定的 `node_modules` 路径。Yarn PnP 使用包声明的 `preferUnplugged` 解压到磁盘以便保存数据。
+后续每页请求都使用同一设备身份，将最终 URL、请求头和请求体交给签名服务。
 
-显式设置 `douyin.app.sessionFile` 可以覆盖默认路径，相对路径按创建客户端时的工作目录解析。Web 调试工具与采样 CLI 使用同一默认文件，也支持 `AMAGI_DOUYIN_APP_SESSION_FILE`。Cookie 按域、路径、Secure 和有效期发送，业务响应持续更新并保存 Cookie；12 小时后按需刷新，保留设备 ID。`client.douyin.app.guest.snapshot()` 导出当前快照，`await client.douyin.app.guest.refresh()` 主动更新 Cookie。包目录升级或被包管理器重建时，包内数据可能随之删除；需要跨版本保留时可指定包外固定路径。会话文件不包含在发布包中，不应纳入 Git。
+此流程需要支持客户身份协议的新版签名服务。
 
-amagi 调用签名服务的接口只有两类：`POST /v1/app/tt-encrypt` 传入 gzip 字节的 Base64，返回注册正文密文；`POST /v1/app/sign` 传入设备身份、最终 URL、方法、请求头与正文，返回签名对象。随后由 amagi 请求设备注册、ttwid 回调、激活、Feed 和目标业务接口，签名服务不请求抖音，也不维护 Cookie。
+`sessionFile` 可选。省略时，设备与 CookieJar 保存到实际加载的 `@ikenxuan/amagi` 包内，路径为与 `package.json` 同级的 `data/douyin-app-session.json`，重启后自动恢复。源码运行时对应 `packages/core/data/`。
+
+npm、pnpm 和 Yarn 安装均从模块真实位置定位包，不依赖消费项目的工作目录或固定 `node_modules` 路径；Yarn PnP 通过 `preferUnplugged` 将包解压到磁盘。
+
+设置 `douyin.app.sessionFile` 可覆盖默认路径，相对路径按创建客户端时的工作目录解析。Web 调试工具和采样 CLI 使用同一默认文件，也支持 `AMAGI_DOUYIN_APP_SESSION_FILE`。
+
+Cookie 按域、路径、Secure 和有效期发送，并随业务响应更新、持久化；12 小时后按需刷新，但保留设备 ID。
+
+可用 `client.douyin.app.guest.snapshot()` 导出快照，或用 `await client.douyin.app.guest.refresh()` 主动更新 Cookie。
+
+升级或重建包目录可能删除包内数据。需要跨版本保留会话时，请指定包外的固定路径。会话文件不包含在发布包中，也不应提交到 Git。
+
+amagi 调用签名服务的接口只有两类：`POST /v1/app/tt-encrypt` 传入 gzip 字节的 Base64，返回注册正文密文；`POST /v1/app/sign` 传入设备身份、最终 URL、方法、请求头与正文，返回签名对象。
+
+随后由 amagi 请求设备注册、ttwid 回调、激活、Feed 和目标业务接口。签名服务不请求抖音，也不维护 Cookie。
 
 App 不继承 Web Cookie、浏览器头或附加 query；代理、超时与 adapter 等网络配置仍生效。
 
-传入口令正文即可。`shareCarrierParse` 和 `commandTrans` 都会原样发送参数；下游若带了外围字符，amagi 不会剥离或替换，是否接受由对应接口决定。需要识别外围字符时，可单独调用 `client.douyin.app.shareSettings()` 获取 `command_patterns`。直接调用任一接口都不会隐式请求另一个解析接口。
+`shareCarrierParse` 和 `commandTrans` 会原样发送口令参数，不剥离或替换外围字符；是否接受由上游接口决定。
+
+需要提取正文时，可调用 `client.douyin.app.shareSettings()` 获取 `command_patterns`，再由调用方处理。直接调用解析接口不会隐式请求另一个解析接口。
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -135,15 +163,21 @@ if (result.success) {
 | `3`（默认） | 省略参数时使用 |
 | `4`、`5`、`6` | 已知需要指定载体类型时传入 |
 
-调用 `shareCarrierParse` 时，`code_info` 原样传入；外围字符也原样发送。需要处理外围字符时，先调用 `shareSettings()` 获取 `command_patterns`，由调用方自行决定如何提取正文。
+`source_from` 是请求入口标识，默认空字符串，客户端扫码入口使用 `scan`。响应保留上游的 `data.schema`、`share_scene` 和分享者资料；作品 ID 从 schema 的 `item_id` / `aweme_id` 等参数读取。
 
-`source_from` 是请求入口标识，默认空字符串，客户端扫码入口使用 `scan`。响应保留上游的 `data.schema`、`share_scene` 和分享者资料；作品 ID 从 schema 的 `item_id` / `aweme_id` 等参数读取。平台返回 `status_code=0` 且 schema 缺省、为 `null` 或空串时，返回 `NOT_FOUND` 错误信封。
+平台返回 `status_code=0` 且 schema 缺省、为 `null` 或空串时，返回 `NOT_FOUND` 错误信封。
 
-`resolveDouyinShareInput` 不会自动请求 `shareSettings`。解析口令时，调用方需提供已取得的 `commandPatterns`；可用 `carrierType` 选一个载体类型，省略时只请求默认值 `3`。它只尝试一个匹配正文和一个载体，失败后返回 `null`，不会改试其他载体或另一个解析接口。
+`resolveDouyinShareInput` 不会自动请求 `shareSettings`。解析口令时，调用方需提供已取得的 `commandPatterns`，并可通过 `carrierType` 选择载体类型；省略时只请求默认值 `3`。
 
-`shareCarrierParse` 免签且不需要 Cookie；`commandTrans` 需要 App 签名及会话。两者都只使用各自收到的参数，不会暗中请求对方。`commandTrans` 返回解析后的 JSON 数据，超出安全整数范围的作品 ID 保留为字符串。
+它只尝试一个匹配正文和一个载体，失败后返回 `null`，不会改试其他载体或另一个解析接口。
 
-2026 年 11 月 20 日按新流程实际取得 `store-region`、`store-region-src`、`install_id`、`ttreq`、`ttwid`、`odin_tt`；Feed 和公开合集成功。Cookie 完整性指保留实际响应，不是伪造一组固定 Cookie 键。
+`shareCarrierParse` 免签且不需要 Cookie；`commandTrans` 需要 App 签名及会话。两者都只使用各自收到的参数，不会隐式请求对方。
+
+`commandTrans` 返回解析后的 JSON 数据，超出安全整数范围的作品 ID 保留为字符串。
+
+2026 年 11 月 20 日按新流程实际取得 `store-region`、`store-region-src`、`install_id`、`ttreq`、`ttwid`、`odin_tt`；Feed 和公开合集成功。
+
+这里的 Cookie 完整性是指保留实际响应，不是伪造一组固定 Cookie 键。
 
 2026 年 11 月 20 日使用 Android 40.7.0 游客签名逐项复测，业务参数复用 Web 请求集合，实际响应来自 App 上游：
 
@@ -168,11 +202,13 @@ const older = await client.douyin.app.emojiResource({ version_name: '17.4.0' })
 const guest = await client.douyin.app.guestEmojiResource({ version_name: '17.4.0' })
 ```
 
-`guestEmojiResource()` 保留历史域名与默认版本 `17.4.0`，同样支持传入版本。两条入口都返回资源地址和 MD5；应在相同版本下比较资源，日志字段与下载地址的临时签名会变化。
+`guestEmojiResource()` 保留历史域名与默认版本 `17.4.0`，同样支持传入版本。两条入口都返回资源地址和 MD5。
+
+应在相同版本下比较资源；日志字段与下载地址的临时签名会变化。
 
 ## 返回值：统一封装在「信封」中
 
-业务接口返回 `AmagiResult<T>`。以 `success` 判别，成功读 `data`，失败读 `error`。顶层没有 `code`；请求失败返回错误信封。
+业务接口返回 `AmagiResult<T>`。以 `success` 判别，成功读 `data`，失败读 `error`。顶层没有 `code`，请求失败时返回的是错误信封。
 
 ```ts twoslash
 import amagi from '@ikenxuan/amagi'
@@ -206,13 +242,17 @@ if (result.success) {
 | `client.kuaishou` | `work`、`comments`、`userProfile` 等 | `.auth` | `.request` |
 | `client.xiaohongshu` | `note`、`comments`、`userProfile` 等 | `.auth` | `.request` |
 
-签名、URL 构造、AV/BV 转换与解码放在包根 `tools`，详见[工具集](/docs/v7/usage/guide/utilities)。尚未收录的接口通过[自定义请求](/docs/v7/usage/advanced/custom-request)处理。HTTP 路径仍按原注册表派生；SDK 方法重命名不改变 HTTP 路径。
+签名、URL 构造、AV/BV 转换与解码放在包根 `tools`，详见[工具集](/docs/v7/usage/guide/utilities)。尚未收录的接口通过[自定义请求](/docs/v7/usage/advanced/custom-request)处理。
+
+HTTP 路径仍按原注册表派生；SDK 方法重命名不改变 HTTP 路径。
 
 ## 扫码登录
 
 登录会话放在 `auth`。`qrcode()` 创建会话，`resume(blob)` 恢复会话。抖音使用 `client.douyin.web.auth`，其他平台使用 `client.<平台>.auth`。
 
-```ts twoslash
+会话支持三种消费方式：`watch()` 运行到终态并返回凭证，`for await` 逐个读取状态，`start()` 和 `next()` 由调用方手动推进。
+
+```ts twoslash tab="watch()"
 import amagi from '@ikenxuan/amagi'
 const client = amagi()
 // ---cut---
@@ -223,7 +263,35 @@ const outcome = await client.bilibili.auth.qrcode().watch({
 if (outcome.ok) console.log(outcome.credential.cookie)
 ```
 
-会话返回 `{ ok, credential } | { ok, error }`，与业务信封不同。也可通过异步迭代或 `start()` + `next()` 消费。登录成功的 Cookie 由调用方保存，并用于下一次创建客户端。状态机与平台差异见[翻页与会话](/docs/v7/dev/internals/session)。
+```ts twoslash tab="for await"
+import amagi from '@ikenxuan/amagi'
+const client = amagi()
+// ---cut---
+const session = client.bilibili.auth.qrcode()
+for await (const state of session) {
+  if (state.phase === 'success') console.log(state.credential.cookie)
+}
+```
+
+```ts twoslash tab="start() + next()"
+import amagi from '@ikenxuan/amagi'
+const client = amagi()
+// ---cut---
+const session = client.bilibili.auth.qrcode()
+const first = await session.start()
+if (first.ok) {
+  console.log(first.state.phase)
+  const next = await session.next()
+  if (next.ok) console.log(next.state.phase)
+  else console.error(next.error.code)
+} else {
+  console.error(first.error.code)
+}
+```
+
+`watch()` 返回 `{ ok, credential } | { ok, error }`，与业务信封不同。登录成功的 Cookie 由调用方保存，并用于下一次创建客户端。
+
+状态机与平台差异见[翻页与会话](/docs/v7/dev/internals/session)。
 
 `client.douyin.web.auth.status()` 检查配置的 Web Cookie；B站使用 `client.bilibili.auth.status({})`。这些检查不会自动切换客户端身份。
 
@@ -248,4 +316,6 @@ if (refreshed.ok) {
 
 ## 迁移旧调用
 
-主客户端不再提供 `.fetcher`、`.login` 或实例工具集。`createAmagiClient` 保留旧配置和调用层级，仍返回 v7 信封；静态 Fetcher 与绑定工厂保留原方法名。需要旧 v6 信封和校验异常语义时使用 `/compat`。迁移对照见[迁移指南](/docs/v7/usage/migration-v7)。
+主客户端不再提供 `.fetcher`、`.login` 或实例工具集。`createAmagiClient` 保留旧配置和调用层级，仍返回 v7 信封；静态 Fetcher 与绑定工厂保留原方法名。
+
+需要旧 v6 信封和校验异常语义时使用 `/compat`。迁移对照见[迁移指南](/docs/v7/usage/migration-v7)。

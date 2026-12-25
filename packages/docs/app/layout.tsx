@@ -4,6 +4,8 @@ import './global.css'
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 
+import StaticSearchDialog from '@/components/search-dialog'
+import { WebMCP } from '@/components/webmcp'
 import { siteUrl } from '@/lib/site'
 
 /**
@@ -47,9 +49,11 @@ export default function Layout({ children }: LayoutProps<'/'>) {
     <html lang="zh-CN" className={inter.className} suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
         {/* 静态站：搜索索引是构建期导出的一个文件，浏览器下下来自己算。
-            框架的默认搜索弹窗认 `type: 'static'`（它内部换成 `staticClient`），
-            不必自己写弹窗。`api` 要带站点前缀 —— 它是 fetch 的目标地址。 */}
-        <RootProvider search={{ options: { type: 'static', api: `${siteUrl}/api/search` } }}>{children}</RootProvider>
+            v17 改为显式传入使用 `useStaticSearch()` 的弹窗组件。 */}
+        <RootProvider search={{ SearchDialog: StaticSearchDialog }}>
+          <WebMCP />
+          {children}
+        </RootProvider>
       </body>
     </html>
   )

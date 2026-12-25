@@ -2,5 +2,6 @@ packages:
   - 'packages/*'
 allowBuilds:
   esbuild: true
+  node-pty: false
   sharp: true
 minimumReleaseAge: 0

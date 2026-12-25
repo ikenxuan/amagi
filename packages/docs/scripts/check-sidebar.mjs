@@ -14,7 +14,7 @@
 // `node.icon` 停在字符串阶段（见 fumadocs-core/dist/icon-*.js 的 iconPlugin），
 // 正好拿来跟 `lucide-react` 的导出名逐个对。
 //
-// 「一个侧边栏」= 一个 `root: true` 目录的 children（Notebook 布局按当前页最近的 root
+// 「一个侧边栏」= 一个 `root: true` 目录的 children（Spacious 布局按当前页最近的 root
 // 祖先取侧边栏，见 docs-shell.tsx）。所以 v7/v6 那两层目录节点、七个板块根自己
 // 都不算折叠目录，检查从板块根的 children 往下走。
 //
@@ -107,7 +107,7 @@ if (pageCount < 40) {
 }
 
 // 不装 lucideIconsPlugin：这里要的就是 icon 的**字符串名**
-const source = loader({ baseUrl: '/docs', source: { files } })
+const source = loader({ files }, { baseUrl: '/docs' })
 
 // ─────────────────────────── 走树：板块根 → 侧边栏 ───────────────────────────
 
@@ -141,7 +141,7 @@ const isCollapsible = (node) => {
 /**
  * 校验一个条目的图标。
  *
- * 端点页豁免：它们靠 `openapiPlugin` 在标题后挂 HTTP 方法徽标区分彼此，
+ * 端点页豁免：它们靠 `openapi.loaderPlugin()` 在标题后挂 HTTP 方法徽标区分彼此，
  * 59 个一样的图标只是噪声。但它们的**平台目录**不豁免 —— 折叠起来时那一行就是全部信息。
  * @param {object} node - 页面树节点
  * @param {string} where - 所在板块（报错用）

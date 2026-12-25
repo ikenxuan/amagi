@@ -12,8 +12,8 @@ const V6_HOME = '/docs/v6/usage'
  * 外壳换成了框架自带的 `Banner`（fumadocs-ui/components/banner），不再手搓 div：
  * 给了 `id` 就自带一个把状态写进 localStorage 的关闭按钮，关掉之后它把
  * `--fd-banner-height` 的作用域收成 `:root:not(.nd-banner-<hash>)`，布局自己回弹。
- * 而 notebook 布局的容器正是把这个变量读成 `--fd-docs-row-1` —— 顶栏、侧边栏、
- * TOC 的 `top` 与高度都从它算起，所以横幅必须挂在 `DocsShell` **外面**（见
+ * 而 Spacious 布局的容器也读取 `--fd-banner-height` —— 侧边栏与页面面板的
+ * `top` 与高度都从它算起，所以横幅必须挂在 `DocsShell` **外面**（见
  * `layout.tsx`）：塞进 `<DocsLayout>` 里它只是栅格里的一格，会压在顶栏上，
  * 侧边栏也不肯让出那 3rem。
  *

@@ -8,7 +8,7 @@ export const revalidate = false
  *
  * 索引部分交给框架的 `llms()`（`lib/source.ts` 的 `docsLlms`）：它按**页面树**
  * 现算，标题、地址、分组都跟侧边栏同源，改导航不必回来改这里。从前那份是手写的
- * 模板串，`/docs/usage/getting-started.mdx` 这类分版前的路径在 v6/v7 双版上线后
+ * 模板串，`/docs/usage/getting-started.md` 这类分版前的路径在 v6/v7 双版上线后
  * 就成了死链 —— 手抄的示例路径天然会烂。
  *
  * 页脚那几段是站点自己的东西（MCP 入口、仓库地址、怎么取单页），页面树里没有，
@@ -35,9 +35,9 @@ export async function GET() {
 
 ## 单个页面
 
-在任何文档页面 URL 后添加 .mdx 即可获取该页面的 Markdown 内容。
+在任何文档页面 URL 后添加 .md 可获取该页 Markdown；旧的 .mdx 地址仍兼容。
 
-${samples.map((page) => `- ${siteUrl}${page.url}.mdx`).join('\n')}
+${samples.map((page) => `- ${siteUrl}${page.url}.md`).join('\n')}
 
 ## 链接
 

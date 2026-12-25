@@ -1,7 +1,15 @@
-import { highlight } from 'fumadocs-core/highlight'
+import { highlight, type HighlightOptions } from 'fumadocs-core/highlight'
 import { transformerTwoslash } from 'fumadocs-twoslash'
 import { Popup, PopupContent, PopupTrigger } from 'fumadocs-twoslash/ui'
+import { Bot } from 'lucide-react'
 import Link from 'next/link'
+
+import { highlighter } from '@/lib/highlighter'
+
+const homeHighlighter = highlighter.override({
+  transformers: [transformerTwoslash({ explicitTrigger: false })]
+})
+const twoslashComponents = { Popup, PopupContent, PopupTrigger } as unknown as HighlightOptions['components']
 
 export default async function HomePage() {
   const codeExample = `import amagi from '@ikenxuan/amagi'
@@ -21,27 +29,11 @@ client.startServer(4567)`
 
   const html = await highlight(codeExample, {
     lang: 'ts',
-    themes: { light: 'github-light', dark: 'github-dark' },
-    // `defaultColor: false` 不能省：Shiki 双主题默认把 **亮色**烤进每个 token 的
-    // 行内 `style="color:#24292E"`，只把暗色留成 `--shiki-dark` 变量。而 fumadocs 的
-    // 暗色规则是样式表里的 `.dark .shiki code span { color: var(--shiki-dark) }` ——
-    // 行内样式压死它，于是深色模式下整块代码仍用亮色配色，`#24292E` / `#032F62`
-    // 这些近黑的 token 直接看不见。关掉之后 Shiki 只发 `--shiki-light` /
-    // `--shiki-dark` 两个变量，切换才由 CSS 说话。
-    //
-    // 为什么 MDX 里的代码块没这毛病：`rehypeCode` 做的是
-    // `{ ...rehypeCodeDefaultOptions, ...options }` 的**平铺浅合并**，
-    // `defaultColor: false` 在 source.config.ts 只覆盖 `themes` 时活了下来；
-    // 而 `highlight()` 走的是 `applyDefaultThemes`，它一见到调用方给了 `themes`
-    // 就**整个默认对象原样丢掉**（fumadocs-core/dist/utils-*.js），
-    // 连 `defaultColor: false` 一起丢 —— 两条路的默认值合并语义不一样。
-    defaultColor: false,
-    transformers: [transformerTwoslash({ explicitTrigger: false })],
-    components: {
-      Popup,
-      PopupContent,
-      PopupTrigger
-    }
+    // v17 默认使用 Highlights，GitHub Light / Dark 已输出为 `--shiki-*`
+    // CSS 变量；首页只额外启用无触发词 Twoslash，供示例悬浮查看类型。
+    highlighter: homeHighlighter,
+    // Twoslash 会生成 `Popup*` 自定义 HAST 标签，不属于标准 HTML intrinsic 类型。
+    components: twoslashComponents
   })
   return (
     <main className="flex flex-1 flex-col">
@@ -55,6 +47,13 @@ client.startServer(4567)`
               className="inline-flex items-center rounded-full border border-fd-border bg-fd-accent/60 px-3 py-1 text-fd-muted-foreground transition-colors hover:bg-fd-accent"
             >
               v7 文档（预览版）
+            </Link>
+            <Link
+              href="/docs/v7/ai"
+              className="inline-flex items-center gap-1.5 rounded-full border border-fd-border bg-fd-primary/10 px-3 py-1 text-fd-primary transition-colors hover:bg-fd-primary/15"
+            >
+              <Bot aria-hidden className="size-3.5" />
+              Agent Skills
             </Link>
             <Link
               href="/docs/v6/usage"
@@ -126,7 +125,7 @@ client.startServer(4567)`
             <FeatureCard icon={<CodeIcon />} title="SDK + HTTP" description="支持 SDK 直接调用或启动本地 HTTP 服务，灵活选择" />
             <FeatureCard icon={<ShieldIcon />} title="参数校验" description="基于 Zod 的严格参数验证，统一的响应格式" />
             <FeatureCard icon={<TypeIcon />} title="类型安全" description="完整的 TypeScript 类型定义，支持 strict 模式" />
-            <FeatureCard icon={<PackageIcon />} title="双模块输出" description="同时支持 ESM 与 CJS，兼容各种项目环境" />
+            <FeatureCard icon={<PackageIcon />} title="仅支持 ESM" description="仅提供 ESM 导出，使用 import；不支持 require()" />
             <FeatureCard icon={<EventIcon />} title="事件驱动" description="v6 全新事件系统，灵活的日志与监控" />
           </div>
         </div>
@@ -152,7 +151,7 @@ client.startServer(4567)`
             GitHub
           </Link>
           <Link href="https://amagi.apifox.cn" className="hover:text-fd-foreground transition-colors" target="_blank">
-            API 文档
+            ApiFox
           </Link>
           <Link href="https://www.npmjs.com/package/@ikenxuan/amagi" className="hover:text-fd-foreground transition-colors" target="_blank">
             NPM

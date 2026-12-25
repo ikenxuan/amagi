@@ -4,22 +4,20 @@ description: 安装 @ikenxuan/amagi
 icon: Package
 ---
 
-# 安装
-
 ## 使用包管理器安装
 
-```npm
+```package-install
 npm install @ikenxuan/amagi
 ```
 
 ## 系统要求
 
 - Node.js >= 18.0.0
-- 支持 ESM 和 CJS 两种模块系统
+- 仅提供 ESM 导出；不支持通过 `require()` 导入
 
 ## 模块导入
 
-```ts twoslash tab="ESM"
+```ts twoslash
 import amagi from '@ikenxuan/amagi'
 
 const client = amagi({ bilibili: { cookie: '' } })
@@ -28,16 +26,9 @@ const video = await client.bilibili.videoInfo({ bvid: 'BV1xx411c7mD' })
 if (video.success) console.log(video.data)
 ```
 
-```js tab="CommonJS"
-// 双入口打包，CJS 侧的默认导出挂在 .default 上
-const amagi = require('@ikenxuan/amagi').default
-
-const client = amagi({ bilibili: { cookie: '' } })
-```
-
 ## 包根导入
 
-客户端、工具、类型和常用库统一从包根导入。历史子路径继续保留供兼容与浏览器验证器使用，常规 Node.js SDK 代码不需要切换入口：
+常规 SDK 功能、工具和类型都从包根导入。历史子路径仍供兼容层和浏览器验证器使用，普通 Node.js SDK 代码无需切换入口：
 
 ```ts twoslash
 // Express 相关
@@ -54,4 +45,6 @@ const { decodeUrl, diagnoseSalt } = tools.signing
 const { douyin } = tools.signSteps
 ```
 
-<Callout type="info">amagi 不依赖任何日志库：日志通过[事件系统](/docs/v7/usage/advanced/events)暴露，接一个监听器就能按自己的格式落地。</Callout>
+<Callout type="info">
+  amagi 不依赖日志库。请求日志通过[事件系统](/docs/v7/usage/advanced/events)暴露，可由调用方接入自己的日志处理器。
+</Callout>
