@@ -1,126 +1,73 @@
 ---
 title: LLMs.txt
-description: 让 AI 助手理解 Amagi 文档
+description: 为 AI 工具提供可引用的 Amagi 文档
 icon: FileText
 ---
 
-文档站按 [LLMs.txt](https://llmstxt.org/) 规范提供索引和完整文档：
+本站按 [LLMs.txt](https://llmstxt.org/) 规范提供两种文档入口：
 
-## 可用文件
+- [`/llms.txt`](/llms.txt)：页面索引，适合先定位主题。
+- [`/llms-full.txt`](/llms-full.txt)：合并后的完整文档，适合一次性提供给模型。
 
-- [`/llms.txt`](/llms.txt)：快速参考索引
-- [`/llms-full.txt`](/llms-full.txt)：完整文档
+## 接入工具
 
-## 集成方式
+LLMs.txt 不绑定某个编辑器。支持读取 URL 的编码助手都可以使用这些地址；需要精确上下文时，优先提供单页 `.md` 地址。
 
 ### Codex
 
-在项目的 `AGENTS.md` 中加入文档入口，Codex 处理 amagi 相关任务时会按指引查阅：
-
-```markdown
-使用 `@ikenxuan/amagi` 时，先阅读 https://ikenxuan.github.io/amagi/llms.txt，并按需打开相关文档页面。
-```
-
-也可以在任务提示中直接提供 URL。`llms.txt` 是索引，`llms-full.txt` 包含完整文档。
-
-### Cline (VS Code)
-
-在提示中直接引用文档地址：
+在项目的 `AGENTS.md` 中加入：
 
 ```text
-参考 Amagi 文档：https://ikenxuan.github.io/amagi/llms-full.txt
+使用 @ikenxuan/amagi 时，先阅读 https://ikenxuan.github.io/amagi/llms.txt，并按需打开相关页面。
 ```
-
-参见 [Cline 文档](https://cline.bot)。
-
-### Continue (VS Code)
-
-在 Continue 配置中添加自定义文档：
-
-1. 打开命令面板：`Ctrl+Shift+P` → "Continue: Add new custom docs"
-2. 添加 URL：`https://ikenxuan.github.io/amagi/llms.txt`
-3. 在聊天中使用 `@docs` 并选择 amagi，或在提示中直接引用该 URL
-
-参见 [Continue 文档](https://continue.dev/docs)。
 
 ### Claude Code
 
-在提示中提供文档地址：
+在项目的 `CLAUDE.md` 中加入同样的文档入口，或在任务提示中直接提供 URL。
 
-```text
-使用 Amagi 文档：https://ikenxuan.github.io/amagi/llms.txt
-```
+### Cursor
 
-也可以将该地址写入项目的 `CLAUDE.md`，让 Claude Code 自动加载。
+将文档入口写入 `.cursor/rules/amagi.mdc`，让项目规则按需加载 Amagi 文档。
 
 ### Windsurf
 
-在项目的 `.windsurfrules` 文件中加入：
+在 `.windsurfrules` 或 Windsurf 的项目规则中加入文档 URL。
+
+### GitHub Copilot
+
+将文档入口写入 `.github/copilot-instructions.md`，也可以直接在 Copilot Chat 中提供 URL。
+
+### Cline、Continue 与 Roo Code
+
+在项目规则或提示中直接引用 `/llms.txt`；需要完整上下文时改用 `/llms-full.txt`。
+
+### JetBrains AI Assistant 与 Junie
+
+在项目上下文或规则中加入文档 URL，按问题范围选择索引、完整文档或单页 Markdown。
+
+## 推荐提示
 
 ```text
-#docs https://ikenxuan.github.io/amagi/llms-full.txt
+参考 Amagi 文档：https://ikenxuan.github.io/amagi/llms.txt
+先定位相关页面，再根据需要读取该页面的 .md 地址。
 ```
 
-参见 [Windsurf 文档](https://docs.codeium.com/windsurf/memories#memories-and-rules)。
+需要一次性读取全部内容时，将 URL 换成 `https://ikenxuan.github.io/amagi/llms-full.txt`。
 
-### JetBrains AI Assistant
+## 获取单页 Markdown
 
-在 JetBrains IDE（IntelliJ IDEA、PyCharm、WebStorm 等）的 AI Assistant 聊天中提供文档地址：
+在文档页面 URL 后添加 `.md`。例如：
 
 ```text
-参考文档：https://ikenxuan.github.io/amagi/llms-full.txt
-```
-
-参见 [JetBrains AI Assistant 文档](https://www.jetbrains.com/help/ai-assistant/)。
-
-### GitHub Copilot (VS Code)
-
-在 Copilot Chat 中引用文档：
-
-```text
-@workspace 使用 Amagi 文档：https://ikenxuan.github.io/amagi/llms.txt
-```
-
-### 其他 AI 工具
-
-大多数 AI 助手都可以直接引用文档 URL：
-
-```text
-https://ikenxuan.github.io/amagi/llms.txt
-```
-
-<Callout type="info">需要完整文档时，使用 `/llms-full.txt`。</Callout>
-
-## 使用示例
-
-配置后，可以向 AI 助手提问：
-
-- “如何使用 Amagi SDK 获取 B 站视频信息？”
-- “Amagi 支持哪些平台的接口？”
-- “如何配置 HTTP 服务？”
-- “事件系统怎么用？”
-- “如何读取抖音评论数据？”
-
-## 获取单个页面的 Markdown
-
-在文档页面 URL 后添加 `.md`，可获取该页的 Markdown。旧的 `.mdx` 地址仍兼容：
-
-```
 https://ikenxuan.github.io/amagi/docs/v7/usage/getting-started.md
 https://ikenxuan.github.io/amagi/docs/v7/usage/guide/sdk.md
 https://ikenxuan.github.io/amagi/docs/v7/usage/api/sdk/bilibili.md
 ```
 
-## 内容协商
-
-本站为静态导出，不会根据 `Accept: text/markdown` 切换响应格式。需要 Markdown 时，请使用 `.md` 页面地址、`/llms.txt` 或 `/llms-full.txt`。
+旧的 `.mdx` 地址仍兼容。本站是静态导出，不会根据 `Accept: text/markdown` 切换响应格式；需要 Markdown 时，请使用 `.md`、`/llms.txt` 或 `/llms-full.txt`。
 
 ## 贡献
 
 文档或 AI 生成的代码有问题时，请到 [GitHub](https://github.com/ikenxuan/amagi) 提交反馈。
 
-## 相关链接
-
-- [LLMs.txt 规范](https://llmstxt.org/)
-- [Agent Skills](/docs/v7/ai)
-- [GitHub 仓库](https://github.com/ikenxuan/amagi)
+相关规范：[LLMs.txt](https://llmstxt.org/)

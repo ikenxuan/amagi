@@ -62,7 +62,7 @@ const V7_TABS: LayoutTab[] = [
   },
   {
     title: 'AI 代理',
-    description: 'LLMs.txt 与技能包',
+    description: 'Agent Skills、LLMs.txt 与 WebMCP',
     url: '/docs/v7/ai',
     icon: <Bot className="size-4" />
   }

@@ -1,0 +1,20 @@
+---
+title: WebMCP
+description: 让支持 WebMCP 的浏览器代理调用文档工具
+icon: MonitorCog
+---
+
+WebMCP 允许浏览器向代理注册文档工具。本站在浏览器支持该 API 时注册以下工具：
+
+| 工具 | 用途 |
+| ---- | ---- |
+| `search_docs` | 搜索文档并返回匹配页面与段落 |
+| `list_docs` | 列出文档页及其 Markdown 链接 |
+| `read_doc` | 按 URL 读取页面 Markdown |
+| `open_doc` | 在当前浏览器打开文档页面 |
+
+## 开启 WebMCP
+
+WebMCP 仍处于实验阶段。使用支持该 API 的 Chrome 时，先在 `chrome://flags/#enable-webmcp-testing` 开启测试开关并重启浏览器。
+
+还需要使用能连接浏览器 WebMCP 工具的代理。浏览器不支持或未开启 WebMCP 时，普通文档浏览不受影响。

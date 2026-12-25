@@ -1,10 +1,11 @@
 {
-  "title": "Agent Skills",
-  "description": "让 AI 助手更好地理解",
+  "title": "AI 代理",
+  "description": "Agent Skills、LLMs.txt 与 WebMCP",
   "icon": "Bot",
   "root": true,
   "pages": [
     "index",
-    "llms-txt"
+    "llms-txt",
+    "webmcp"
   ]
 }

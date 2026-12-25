@@ -12,7 +12,7 @@ export function baseOptions(): BaseLayoutProps {
         external: true
       },
       {
-        text: 'API 文档',
+        text: 'ApiFox',
         url: 'https://amagi.apifox.cn',
         external: true
       }

@@ -151,7 +151,7 @@ client.startServer(4567)`
             GitHub
           </Link>
           <Link href="https://amagi.apifox.cn" className="hover:text-fd-foreground transition-colors" target="_blank">
-            API 文档
+            ApiFox
           </Link>
           <Link href="https://www.npmjs.com/package/@ikenxuan/amagi" className="hover:text-fd-foreground transition-colors" target="_blank">
             NPM
