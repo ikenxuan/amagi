@@ -1,4 +1,4 @@
-import { authMiddleware, hostWarningMessage, startServer } from 'amagi/server/auth'
+import { authMiddleware, corsMiddleware, hostWarningMessage, startServer } from 'amagi/server/auth'
 import express, { type Request, type Response } from 'express'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 /**
@@ -80,6 +80,39 @@ describe('server/auth - authMiddleware', () => {
     const res = { status: vi.fn().mockReturnThis(), json: vi.fn() } as unknown as Response
     mw({ headers: { authorization: 'Basic abc' } } as Request, res, vi.fn())
     expect(res.status).toHaveBeenCalledWith(401)
+  })
+})
+
+describe('server/auth - corsMiddleware', () => {
+  it('允许文档站读取 API 响应', () => {
+    const res = { setHeader: vi.fn() } as unknown as Response
+    const next = vi.fn()
+    corsMiddleware({ method: 'GET', headers: { origin: 'https://ikenxuan.github.io' } } as Request, res, next)
+    expect(res.setHeader).toHaveBeenCalledWith('Access-Control-Allow-Origin', 'https://ikenxuan.github.io')
+    expect(next).toHaveBeenCalledTimes(1)
+  })
+
+  it('无 Origin 的 curl 请求直通', () => {
+    const res = { setHeader: vi.fn() } as unknown as Response
+    const next = vi.fn()
+    corsMiddleware({ method: 'GET', headers: {} } as Request, res, next)
+    expect(res.setHeader).not.toHaveBeenCalled()
+    expect(next).toHaveBeenCalledTimes(1)
+  })
+
+  it('允许文档站的 OPTIONS 预检请求', () => {
+    const res = { setHeader: vi.fn(), status: vi.fn().mockReturnThis(), end: vi.fn() } as unknown as Response
+    corsMiddleware({ method: 'OPTIONS', headers: { origin: 'https://ikenxuan.github.io' } } as Request, res, vi.fn())
+    expect(res.status).toHaveBeenCalledWith(204)
+    expect(res.end).toHaveBeenCalledTimes(1)
+  })
+
+  it('拒绝任意第三方 Origin', () => {
+    const res = { setHeader: vi.fn(), status: vi.fn().mockReturnThis(), end: vi.fn() } as unknown as Response
+    const next = vi.fn()
+    corsMiddleware({ method: 'OPTIONS', headers: { origin: 'https://evil.example' } } as Request, res, next)
+    expect(res.status).toHaveBeenCalledWith(403)
+    expect(next).not.toHaveBeenCalled()
   })
 })
 

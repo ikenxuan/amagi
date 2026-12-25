@@ -109,6 +109,8 @@ client.startServer(4567)
 
 `client.startServer` 的第二个参数可选。设为 `{ openapi: true }` 后，服务会增加 `GET /openapi.json`，按本机版本即时生成规范，并将 `/docs` 改为跳转本站端点参考。省略时保持 v6 行为。
 
+本站的 HTTP 端点参考按这个默认门面服务生成，因此不会显示 `Authorization` 输入框或 401 响应。只有下方未从包入口导出的 `server/auth.ts` 选项版在传入 `token` 后，才会启用鉴权并返回 401；业务成功与业务失败仍都是 HTTP 200，通过响应信封的 `success` 字段区分。
+
 包内部的 `server/auth.ts` 另有接受完整选项的 `startServer(options)`：
 
 | 选项      | 默认值  | 说明                                                                                |

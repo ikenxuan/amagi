@@ -4,6 +4,43 @@ import express from 'express'
 /** 开启 `openapi` 后 `/docs` 的去处：文档站的生成式端点参考（其 playground 直连本机服务） */
 export const GENERATED_REFERENCE_URL = 'https://ikenxuan.github.io/amagi/docs/v7/usage/api/http'
 
+const GENERATED_REFERENCE_ORIGIN = new URL(GENERATED_REFERENCE_URL).origin
+
+/** 允许访问本地服务的文档来源；不对任意网站开放响应读取权限。 */
+const isAllowedCorsOrigin = (origin: string): boolean => {
+  if (origin === GENERATED_REFERENCE_ORIGIN) return true
+  try {
+    const url = new URL(origin)
+    return (url.hostname === 'localhost' || url.hostname === '127.0.0.1') && (url.protocol === 'http:' || url.protocol === 'https:')
+  } catch {
+    return false
+  }
+}
+
+/**
+ * 让文档站 playground 读取本机服务，同时不把 Cookie 数据暴露给任意来源。
+ * 无 Origin 的 curl / 服务端请求不受影响。
+ */
+export const corsMiddleware = (req: Request, res: Response, next: NextFunction): void => {
+  const origin = req.headers.origin
+  if (origin !== undefined && isAllowedCorsOrigin(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin)
+    res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS')
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+    res.setHeader('Vary', 'Origin')
+  }
+
+  if (req.method === 'OPTIONS') {
+    if (origin === undefined || isAllowedCorsOrigin(origin)) {
+      res.status(204).end()
+    } else {
+      res.status(403).end()
+    }
+    return
+  }
+  next()
+}
+
 /**
  * 把自托管规范挂到一个 Express 应用上。
  *
@@ -110,6 +147,7 @@ export const startServer = (options: StartServerOptions = {}): express.Applicati
   const token = options.token
 
   const app = express()
+  app.use(corsMiddleware)
   app.use(express.json())
   app.use(express.urlencoded({ extended: true }))
 

@@ -40,7 +40,7 @@ import { createLoginSession } from '../runtime/session'
 // 门面的 startServer 是服务端的活儿，本来就要够到 server 层：`platforms/<平台>/routes.ts` 的四个
 // 路由工厂内部已经在引 `server/routes.ts`。自托管规范这一项同理直接引
 // `server/auth.ts` —— 挂载函数只有一份，不存在写第二遍
-import { GENERATED_REFERENCE_URL, mountOpenApiSpec } from '../server/auth'
+import { corsMiddleware, GENERATED_REFERENCE_URL, mountOpenApiSpec } from '../server/auth'
 import type { ClientCtx } from './fetcher'
 import { createFetcherFromRegistry } from './fetcher'
 import { createRequestModule } from './request'
@@ -231,6 +231,7 @@ export const createLegacyClient = (options: LegacyClientOptions = {}) => {
      */
     startServer: (port = 4567, serverOptions: FacadeServerOptions = {}): express.Application => {
       const app = express()
+      app.use(corsMiddleware)
       app.use(express.json())
       app.use(express.urlencoded({ extended: true }))
       app.get('/', (_req, res) => res.redirect(301, 'https://amagi.apifox.cn'))
