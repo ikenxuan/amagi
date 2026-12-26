@@ -18,14 +18,14 @@
  * 那条约定），于是接进任何地方都是一行，不用调用方再管一份 loading 与错误态。
  */
 
+import { Alert } from '@heroui/react/alert'
+import { AlertDialog } from '@heroui/react/alert-dialog'
+import { Button } from '@heroui/react/button'
+import { Chip } from '@heroui/react/chip'
+import { Drawer } from '@heroui/react/drawer'
+import { EmptyState } from '@heroui/react/empty-state'
+import { Surface } from '@heroui/react/surface'
 import {
-  Alert,
-  AlertDialog,
-  Button,
-  Chip,
-  Drawer,
-  EmptyState,
-  Surface,
   TableRoot as Table,
   TableScrollContainer,
   TableContent,
@@ -34,7 +34,7 @@ import {
   TableBody,
   TableRow,
   TableCell
-} from '@heroui/react'
+} from '@heroui/react/table'
 import { useRequest } from 'ahooks'
 import {
   ArrowDownToLine,

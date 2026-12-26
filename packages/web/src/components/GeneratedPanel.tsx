@@ -1,4 +1,7 @@
-import { Button, Label, ListBox, Select } from '@heroui/react'
+import { Button } from '@heroui/react/button'
+import { Label } from '@heroui/react/label'
+import { ListBox } from '@heroui/react/list-box'
+import { Select } from '@heroui/react/select'
 import { useRequest } from 'ahooks'
 import { FileCode2, RotateCw } from 'lucide-react'
 import { useState } from 'react'

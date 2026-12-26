@@ -12,7 +12,14 @@
  *    「我在界面上改了但没生效」—— 不说清就是个查半天的问题。
  */
 
-import { Alert, Button, Chip, Drawer, Input, Label, Separator, TextField } from '@heroui/react'
+import { Alert } from '@heroui/react/alert'
+import { Button } from '@heroui/react/button'
+import { Chip } from '@heroui/react/chip'
+import { Drawer } from '@heroui/react/drawer'
+import { Input } from '@heroui/react/input'
+import { Label } from '@heroui/react/label'
+import { Separator } from '@heroui/react/separator'
+import { TextField } from '@heroui/react/textfield'
 import { useState } from 'react'
 
 import type { CookiesResult, CookieStatus } from '../lib/api'

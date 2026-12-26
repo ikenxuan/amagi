@@ -1,4 +1,5 @@
-import { Description, Typography } from '@heroui/react'
+import { Description } from '@heroui/react/description'
+import { Typography } from '@heroui/react/typography'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 

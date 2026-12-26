@@ -3,20 +3,18 @@
  * EndpointJumper.tsx 是临时跳转入口，这里保留分组、覆盖率和缺种子提示。
  * 显式展开的路径存入 URL；搜索和通道筛选只临时展开，不改写这些路径。
  */
-import {
-  Button,
-  Chip,
-  Description,
-  Disclosure,
-  Header,
-  Label,
-  ListBox,
-  SearchField,
-  Select,
-  Skeleton,
-  Tooltip,
-  Typography
-} from '@heroui/react'
+import { Button } from '@heroui/react/button'
+import { Chip } from '@heroui/react/chip'
+import { Description } from '@heroui/react/description'
+import { Disclosure } from '@heroui/react/disclosure'
+import { Header } from '@heroui/react/header'
+import { Label } from '@heroui/react/label'
+import { ListBox } from '@heroui/react/list-box'
+import { SearchField } from '@heroui/react/search-field'
+import { Select } from '@heroui/react/select'
+import { Skeleton } from '@heroui/react/skeleton'
+import { Tooltip } from '@heroui/react/tooltip'
+import { Typography } from '@heroui/react/typography'
 import {
   BookOpen,
   ChevronsDownUp,

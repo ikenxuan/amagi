@@ -39,7 +39,11 @@
  * 缺口写在 `test/endpointJumper.test.ts` 文件头。
  */
 
-import { Autocomplete, EmptyState, Kbd, ListBox, SearchField } from '@heroui/react'
+import { Autocomplete } from '@heroui/react/autocomplete'
+import { EmptyState } from '@heroui/react/empty-state'
+import { Kbd } from '@heroui/react/kbd'
+import { ListBox } from '@heroui/react/list-box'
+import { SearchField } from '@heroui/react/search-field'
 import { useKeyPress } from 'ahooks'
 import { Globe2, Smartphone } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'

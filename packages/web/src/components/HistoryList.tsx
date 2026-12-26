@@ -19,7 +19,7 @@
  * 只靠颜色传达状态是 WCAG 1.4.1 明确禁掉的那件事。
  */
 
-import { ListBox } from '@heroui/react'
+import { ListBox } from '@heroui/react/list-box'
 import { Check, Circle, Plus } from 'lucide-react'
 
 import type { RecordOutcome } from '../lib/api'

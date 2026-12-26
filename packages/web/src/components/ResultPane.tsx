@@ -36,7 +36,12 @@
  * `lazy.test.ts`。
  */
 
-import { Button, Chip, Surface, Tabs, ToggleButton, ToggleButtonGroup } from '@heroui/react'
+import { Button } from '@heroui/react/button'
+import { Chip } from '@heroui/react/chip'
+import { Surface } from '@heroui/react/surface'
+import { Tabs } from '@heroui/react/tabs'
+import { ToggleButton } from '@heroui/react/toggle-button'
+import { ToggleButtonGroup } from '@heroui/react/toggle-button-group'
 import { FolderGit2 } from 'lucide-react'
 import { lazy, Suspense, useMemo } from 'react'
 

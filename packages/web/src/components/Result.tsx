@@ -16,21 +16,19 @@
  * `KeptRequest` 一并删除（那是「id 既是记录主键又是产物命名」那个耦合时代的产物）。
  */
 
-import {
-  Button,
-  Description,
-  FieldError,
-  Form,
-  Input,
-  Label,
-  ScrollShadow,
-  Surface,
-  TextField,
-  toast,
-  ToggleButton,
-  ToggleButtonGroup,
-  Tooltip
-} from '@heroui/react'
+import { Button } from '@heroui/react/button'
+import { Description } from '@heroui/react/description'
+import { FieldError } from '@heroui/react/field-error'
+import { Form } from '@heroui/react/form'
+import { Input } from '@heroui/react/input'
+import { Label } from '@heroui/react/label'
+import { ScrollShadow } from '@heroui/react/scroll-shadow'
+import { Surface } from '@heroui/react/surface'
+import { TextField } from '@heroui/react/textfield'
+import { toast } from '@heroui/react/toast'
+import { ToggleButton } from '@heroui/react/toggle-button'
+import { ToggleButtonGroup } from '@heroui/react/toggle-button-group'
+import { Tooltip } from '@heroui/react/tooltip'
 import { ArrowRight } from 'lucide-react'
 import { type ComponentProps, type FormEvent, type UIEvent, useMemo, useRef, useState } from 'react'
 

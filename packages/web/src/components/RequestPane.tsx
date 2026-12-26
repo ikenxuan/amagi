@@ -29,7 +29,18 @@
  * （每个参数的种子取值 × 每个可选参数的「传 / 不传」）。
  */
 
-import { Button, Chip, Header, Label, Link, ListBox, Popover, ProgressBar, Select, Surface, Tooltip, Typography } from '@heroui/react'
+import { Button } from '@heroui/react/button'
+import { Chip } from '@heroui/react/chip'
+import { Header } from '@heroui/react/header'
+import { Label } from '@heroui/react/label'
+import { Link } from '@heroui/react/link'
+import { ListBox } from '@heroui/react/list-box'
+import { Popover } from '@heroui/react/popover'
+import { ProgressBar } from '@heroui/react/progress-bar'
+import { Select } from '@heroui/react/select'
+import { Surface } from '@heroui/react/surface'
+import { Tooltip } from '@heroui/react/tooltip'
+import { Typography } from '@heroui/react/typography'
 import { useRequest } from 'ahooks'
 import { Braces, ChevronDown, Folders, Info, ListVideo, RotateCcw, Send, Sprout } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'

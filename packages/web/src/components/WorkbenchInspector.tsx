@@ -1,4 +1,4 @@
-import { Tabs } from '@heroui/react'
+import { Tabs } from '@heroui/react/tabs'
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 
 import { WORKBENCH_TABS, WORKBENCH_TAB_BAR, WORKBENCH_TAB_PANEL } from '../lib/workbenchStyles'

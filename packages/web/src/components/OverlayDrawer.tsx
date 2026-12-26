@@ -1,4 +1,5 @@
-import { Button, Drawer } from '@heroui/react'
+import { Button } from '@heroui/react/button'
+import { Drawer } from '@heroui/react/drawer'
 import type { ReactNode } from 'react'
 
 import { DETAIL_DIALOG, DETAIL_BODY } from '../lib/workbenchStyles'

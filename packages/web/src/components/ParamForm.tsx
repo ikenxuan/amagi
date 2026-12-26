@@ -1,17 +1,15 @@
-import {
-  Button,
-  Checkbox,
-  Description,
-  FieldError,
-  Form,
-  Input,
-  Label,
-  ListBox,
-  NumberField,
-  Popover,
-  Select,
-  TextField
-} from '@heroui/react'
+import { Button } from '@heroui/react/button'
+import { Checkbox } from '@heroui/react/checkbox'
+import { Description } from '@heroui/react/description'
+import { FieldError } from '@heroui/react/field-error'
+import { Form } from '@heroui/react/form'
+import { Input } from '@heroui/react/input'
+import { Label } from '@heroui/react/label'
+import { ListBox } from '@heroui/react/list-box'
+import { NumberField } from '@heroui/react/number-field'
+import { Popover } from '@heroui/react/popover'
+import { Select } from '@heroui/react/select'
+import { TextField } from '@heroui/react/textfield'
 import { Circle, CircleCheck, Ellipsis, Hash, Tag } from 'lucide-react'
 /**
  * Schema 驱动的参数表单。工作台完整列出所有参数，行首勾选决定是否发送。

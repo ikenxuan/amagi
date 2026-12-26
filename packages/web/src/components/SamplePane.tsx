@@ -28,7 +28,13 @@
  * 「建议丢掉」。讲原理的一律 tooltip / `FieldError`。
  */
 
-import { Button, Chip, Surface, ToggleButton, ToggleButtonGroup, Toolbar, Tooltip } from '@heroui/react'
+import { Button } from '@heroui/react/button'
+import { Chip } from '@heroui/react/chip'
+import { Surface } from '@heroui/react/surface'
+import { ToggleButton } from '@heroui/react/toggle-button'
+import { ToggleButtonGroup } from '@heroui/react/toggle-button-group'
+import { Toolbar } from '@heroui/react/toolbar'
+import { Tooltip } from '@heroui/react/tooltip'
 import { useLockFn } from 'ahooks'
 import { Inbox } from 'lucide-react'
 import { lazy, Suspense, useMemo } from 'react'

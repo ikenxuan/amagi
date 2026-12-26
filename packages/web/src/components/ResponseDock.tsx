@@ -1,4 +1,5 @@
-import { Button, Tabs } from '@heroui/react'
+import { Button } from '@heroui/react/button'
+import { Tabs } from '@heroui/react/tabs'
 import { ChevronDown, GripHorizontal } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useMove } from 'react-aria/useMove'

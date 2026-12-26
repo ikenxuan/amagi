@@ -14,7 +14,9 @@
  * （`ComparePanel` 与 `RequestTable` 共用的 `Table` 一个就 104 KB）。
  */
 
-import { Button, Drawer, Tabs } from '@heroui/react'
+import { Button } from '@heroui/react/button'
+import { Drawer } from '@heroui/react/drawer'
+import { Tabs } from '@heroui/react/tabs'
 import { FileCode2, FolderGit2, GitCompareArrows } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { TabListStateContext, TabsContext } from 'react-aria-components/Tabs'

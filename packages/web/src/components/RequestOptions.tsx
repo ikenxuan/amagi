@@ -1,4 +1,5 @@
-import { Button, DropdownRoot as Dropdown, DropdownPopover, DropdownMenu, DropdownItem } from '@heroui/react'
+import { Button } from '@heroui/react/button'
+import { DropdownRoot as Dropdown, DropdownPopover, DropdownMenu, DropdownItem } from '@heroui/react/dropdown'
 import { ChevronDown, ListVideo, RotateCcw } from 'lucide-react'
 
 import { ACTION_CONTENT, MENU_ITEM } from '../lib/workbenchStyles'

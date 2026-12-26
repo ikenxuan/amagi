@@ -17,14 +17,14 @@
  * 于是接进任何地方都是一行，不用调用方再管一份 loading 与错误态。
  */
 
+import { Alert } from '@heroui/react/alert'
+import { Button } from '@heroui/react/button'
+import { Chip } from '@heroui/react/chip'
+import { EmptyState } from '@heroui/react/empty-state'
+import { Label } from '@heroui/react/label'
+import { ListBox } from '@heroui/react/list-box'
+import { Select } from '@heroui/react/select'
 import {
-  Alert,
-  Button,
-  Chip,
-  EmptyState,
-  Label,
-  ListBox,
-  Select,
   TableRoot as Table,
   TableScrollContainer,
   TableContent,
@@ -33,7 +33,7 @@ import {
   TableBody,
   TableRow,
   TableCell
-} from '@heroui/react'
+} from '@heroui/react/table'
 import { useRequest } from 'ahooks'
 import { ArrowLeftRight, CircleHelp, FileJson, Minus, Plus, type LucideIcon } from 'lucide-react'
 import { createElement, useState } from 'react'

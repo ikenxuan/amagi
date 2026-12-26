@@ -1,4 +1,4 @@
-import { Button } from '@heroui/react'
+import { Button } from '@heroui/react/button'
 import { Info, TriangleAlert } from 'lucide-react'
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 

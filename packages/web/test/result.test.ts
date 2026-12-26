@@ -817,12 +817,15 @@ const toolbarOf = (html: string): string | undefined => {
 }
 
 /**
- * 组件从 `@heroui/react` 取的那串名字。
+ * 组件从 HeroUI 公共入口取的那串名字。
  *
  * **两条「没接某个组件」的用例靠它**，而它们刻意不按「源码里没有这个词」判：不接的理由都写在
  * 注释里（`Dropdown` 那 18,201 字节、`TextArea` 那两处退步），那种判据会被自己的注释顶红。
  */
-const importedFrom = (source: string): string => /import \{([^}]*)\} from '@heroui\/react'/.exec(source)![1]!
+const importedFrom = (source: string): string =>
+  [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*'@heroui\/react(?:\/[^']+)?'/g)]
+    .map((match) => match[1] ?? '')
+    .join(',')
 
 describe('动作区是真的 Toolbar', () => {
   it('**`role="toolbar"` 与方向都在**，四个动作都在这一组里', () => {

@@ -4,9 +4,18 @@
  * 生成前显式保存当前样本；生成只读取已入库样本，保留其他待审核响应。
  */
 
-import { Breadcrumbs, Button, Chip, Kbd, Popover, Surface, toast, Toast, Tooltip, Typography, useListData } from '@heroui/react'
+import { Breadcrumbs } from '@heroui/react/breadcrumbs'
+import { Button } from '@heroui/react/button'
+import { Chip } from '@heroui/react/chip'
+import { Kbd } from '@heroui/react/kbd'
+import { Popover } from '@heroui/react/popover'
+import { Surface } from '@heroui/react/surface'
+import { toast, Toast } from '@heroui/react/toast'
+import { Tooltip } from '@heroui/react/tooltip'
+import { Typography } from '@heroui/react/typography'
 import { useKeyPress, useRequest } from 'ahooks'
 import { PanelLeftClose, PanelLeftOpen, Settings2, X } from 'lucide-react'
+import { useListData } from 'react-aria-components'
 import { lazy, Suspense, useState } from 'react'
 
 import { DetailDrawer } from './components/DetailDrawer'
@@ -223,7 +232,7 @@ export const App = () => {
   const firstLoad = endpoints.loading && endpoints.data === undefined
 
   /**
-   * 结果队列。用 HeroUI 自带的 `useListData` 而不是 `useState<QueueItem[]>` ——
+   * 结果队列。用 React Aria 自带的 `useListData` 而不是 `useState<QueueItem[]>` ——
    * 它带 `prepend` / `update(key, fn)`，省掉「全量重建数组」那两处手写。
    *
    * **刻意不持久化过刷新**（那会是 `useLocalStorageState`）：`pendingId` 存在 server

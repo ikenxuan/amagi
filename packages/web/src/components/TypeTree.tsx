@@ -29,7 +29,7 @@
  * 只说 `number` 会把那个区别抹掉。
  */
 
-import { Button } from '@heroui/react'
+import { Button } from '@heroui/react/button'
 import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 

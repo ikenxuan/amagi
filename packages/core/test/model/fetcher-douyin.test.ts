@@ -1,4 +1,4 @@
-import { createBoundDouyinFetcher, douyinFetcher } from 'amagi/model/fetchers'
+import { createBoundDouyinFetcher, douyinFetcher } from 'amagi/model/fetchers/douyin'
 /**
  * 抖音 fetcher 入口契约（阶段 6 改写版）。
  *

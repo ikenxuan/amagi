@@ -12,7 +12,7 @@
  * 这条保证**依赖 server 侧不手拼 HTML**（那边写了同一句话）。别把别处来的字符串喂给这个组件。
  */
 
-import { ScrollShadow } from '@heroui/react'
+import { ScrollShadow } from '@heroui/react/scroll-shadow'
 
 import type { HighlightedCode } from '../lib/api'
 

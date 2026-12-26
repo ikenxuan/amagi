@@ -1,7 +1,7 @@
+import { Button } from '@heroui/react/button'
+import { Checkbox } from '@heroui/react/checkbox'
+import { Popover } from '@heroui/react/popover'
 import {
-  Button,
-  Checkbox,
-  Popover,
   TableRoot as Table,
   TableScrollContainer,
   TableContent,
@@ -10,7 +10,7 @@ import {
   TableBody,
   TableRow,
   TableCell
-} from '@heroui/react'
+} from '@heroui/react/table'
 import type { ReactNode } from 'react'
 
 import type { FieldSchema } from '../lib/api'
