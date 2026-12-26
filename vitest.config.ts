@@ -30,6 +30,7 @@ export default defineConfig({
     // `douyin/mint.test.ts` 的「同一 nonce 重复签名结果一致」靠「两次调用落在同一毫秒」
     // 成立，负载一高就间歇性红。改回 `false` 后全量连跑稳定。**别改回 `true`。**
     fileParallelism: false,
+    pool: 'threads',
     restoreMocks: true,
     unstubEnvs: true,
     unstubGlobals: true,
