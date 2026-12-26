@@ -823,9 +823,7 @@ const toolbarOf = (html: string): string | undefined => {
  * 注释里（`Dropdown` 那 18,201 字节、`TextArea` 那两处退步），那种判据会被自己的注释顶红。
  */
 const importedFrom = (source: string): string =>
-  [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*'@heroui\/react(?:\/[^']+)?'/g)]
-    .map((match) => match[1] ?? '')
-    .join(',')
+  [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*'@heroui\/react(?:\/[^']+)?'/g)].map((match) => match[1] ?? '').join(',')
 
 describe('动作区是真的 Toolbar', () => {
   it('**`role="toolbar"` 与方向都在**，四个动作都在这一组里', () => {
