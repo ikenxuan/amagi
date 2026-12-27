@@ -10,7 +10,7 @@ import { supplementDouyinMusicFields } from '../src/douyin-music-fields'
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const path = 'douyin/MusicInfo/MusicInfo_V0.ts'
 const file = `packages/response-types/src/generated/${path}`
-const baseline = '3fd9a22504f70d578c92b9d025c67eac436a96a9'
+const baseline = '4f18360f964141783b0751fda5792629bfacae1f'
 const profileKeys = [
   'author_status',
   'avatar_large',
