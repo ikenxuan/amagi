@@ -53,6 +53,8 @@ type Comment = {
   user_digged: number
   video_list: null
   [property: string]: any
+  /** 本条评论含AI图片的原始标记；不代表作品AIGC或所有图片都是AI。 */
+  is_ai_image?: boolean | null
 }
 
 type TextExtra = {
@@ -178,6 +180,12 @@ type ReplyCommentImage = {
   medium_url: ReplyCommentImageResource
   origin_url: ReplyCommentImageResource
   thumb_url?: ReplyCommentImageResource
+  /** 当前评论图片的原始AI标记。 */
+  is_ai_image?: boolean | null
+  /** 图片AI来源数值原值；已见0，不猜枚举，不通过存在性推断AI。 */
+  ai_source_type?: number | null
+  /** AI图片资源对象，不是字符串URL；不自动下载资源。 */
+  ai_url?: DouyinAiImageResource | null
 }
 
 type ReplyCommentImageResource = {
@@ -185,4 +193,13 @@ type ReplyCommentImageResource = {
   uri: string
   url_list: string[]
   width: number
+}
+
+// 实测评论AI图片资源对象；不伪造corpus样本或已录制样本计数。
+type DouyinAiImageResource = {
+  uri: string
+  url_list: string[]
+  width: number
+  height: number
+  [property: string]: unknown
 }

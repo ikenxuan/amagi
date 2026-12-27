@@ -28,8 +28,9 @@ void [twoImages, noImages, emptyImages, oneImage, embeddedImages, appMissingDown
 describe('二级评论图片是可空数组，而不是 null 或第一张', () => {
   it('App / Web / 一级列表内嵌回复均有具体图片类型', () => {
     expectTypeOf<[AppReply['image_list']]>().toEqualTypeOf<[AppImage[] | null]>()
-    expectTypeOf<[WebReply['image_list']]>().toEqualTypeOf<[WebImage[] | null]>()
-    expectTypeOf<[EmbeddedReply['image_list']]>().toEqualTypeOf<[EmbeddedImage[] | null]>()
+    // V0/V1 各自保存数组元素结构；联合数组可赋给联合元素数组，不强行合并变体。
+    expectTypeOf<WebReply['image_list']>().toMatchTypeOf<WebImage[] | null>()
+    expectTypeOf<EmbeddedReply['image_list']>().toMatchTypeOf<EmbeddedImage[] | null>()
     expectTypeOf<IsAny<AppImage>>().toEqualTypeOf<false>()
     expectTypeOf<IsAny<WebImage>>().toEqualTypeOf<false>()
     expectTypeOf<IsAny<EmbeddedImage>>().toEqualTypeOf<false>()

@@ -11,8 +11,12 @@ import { type BarrelEntry, pascal, renderPlatformBarrel, renderRootBarrel } from
 import { assessCorpusAge, CORPUS_FORMAT, type CorpusSample, responseDirectionOf, shapeIndexOf } from './corpus'
 import { findDiscriminants, pickDiscriminant } from './discriminant'
 import type { DocSidecar } from './docs'
+import { supplementDouyinAiFields } from './douyin-ai-fields'
+import { supplementDouyinMusicFields } from './douyin-music-fields'
 import { supplementDouyinReplyImages } from './douyin-reply-images'
 import { supplementDouyinWorkFields } from './douyin-work-fields'
+import { supplementDouyinWorkMobileFields } from './douyin-work-mobile-fields'
+import { supplementDouyinWorkPublicationFields } from './douyin-work-publication-fields'
 import { emitDiscriminatedUnion } from './emit'
 import { generateTypes } from './generate'
 import { GENERATED_BANNER } from './options'
@@ -376,7 +380,19 @@ export const planCorpusTypes = (input: { endpoints: readonly CorpusEndpointInput
   const files = new Map(
     [...out.files.entries()]
       .sort(([left], [right]) => (left < right ? -1 : 1))
-      .map(([path, source]) => [path, supplementDouyinWorkFields(path, supplementDouyinReplyImages(path, source))])
+      .map(([path, source]) => [
+        path,
+        supplementDouyinAiFields(
+          path,
+          supplementDouyinWorkPublicationFields(
+            path,
+            supplementDouyinMusicFields(
+              path,
+              supplementDouyinWorkMobileFields(path, supplementDouyinWorkFields(path, supplementDouyinReplyImages(path, source)))
+            )
+          )
+        )
+      ])
   )
   return { files, warnings: out.warnings, summary: out.summary }
 }

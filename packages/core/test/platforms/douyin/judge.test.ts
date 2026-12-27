@@ -138,13 +138,9 @@ describe('④ 非 JSON 响应体判失败（WAF / 反爬页）', () => {
     // 旧判定的第三条「非对象一律判成功」把它当成功透出，data 就是这句话，
     // 调用方读 data.aweme_detail 才炸。
     //
-    // 这一句点名了 uifid，所以码是 SIGNATURE_REFUSED 而不是 ANTIBOT_PAGE
-    // （见 ⑥）。这里只锁「不判成功」与 kind，码由那一组断言。
+    // #211：缺访客 ID 是凭据诊断，不能误称签名算法问题；仍然失败且不重试。
     const verdict = douyinJudge('Blocked by ArgusSecurityPlugin Uifid Not Found', { status: 403 })
-    expect(verdict.ok).toBe(false)
-    if (!verdict.ok) {
-      expect(verdict.kind).toBe('risk')
-    }
+    expect(verdict).toMatchObject({ ok: false, kind: 'auth', code: 'VISITOR_ID_MISSING', retryable: false })
   })
 })
 
@@ -176,9 +172,8 @@ describe('⑤ 业务码没结论时看 HTTP 状态', () => {
 })
 
 describe('⑥ 签名被拒与一般风控分开归因', () => {
-  it('四个片段都判 risk / SIGNATURE_REFUSED 且不可重试', () => {
+  it('三个签名片段判 risk / SIGNATURE_REFUSED 且不可重试，访客缺失独立归因', () => {
     for (const body of [
-      'Blocked by ArgusSecurityPlugin Uifid Not Found',
       'Blocked by ArgusSecurityPlugin Signature Not Found',
       'Blocked by ArgusSecurityPlugin Sign Invalid',
       'Blocked by ArgusSecurityPlugin Sign Expired'
@@ -196,7 +191,7 @@ describe('⑥ 签名被拒与一般风控分开归因', () => {
   })
 
   it('大小写与前后缀都不影响判定（平台原文大小写不稳定）', () => {
-    expect(douyinJudge('blocked by argussecurityplugin uifid not found', { status: 403 }).code).toBe('SIGNATURE_REFUSED')
+    expect(douyinJudge('blocked by argussecurityplugin uifid not found', { status: 403 }).code).toBe('VISITOR_ID_MISSING')
     expect(douyinJudge('403 Blocked by ArgusSecurityPlugin Sign Invalid\n', { status: 403 }).code).toBe('SIGNATURE_REFUSED')
   })
 
@@ -210,7 +205,7 @@ describe('⑥ 签名被拒与一般风控分开归因', () => {
   })
 
   it('douyinSignatureRefusal 只认字符串，且回报命中的片段', () => {
-    expect(douyinSignatureRefusal('Blocked by ArgusSecurityPlugin Uifid Not Found')).toBe('uifid not found')
+    expect(douyinSignatureRefusal('Blocked by ArgusSecurityPlugin Uifid Not Found')).toBeUndefined()
     expect(douyinSignatureRefusal('Blocked by ArgusSecurityPlugin')).toBeUndefined()
     expect(douyinSignatureRefusal({ status_code: 0 })).toBeUndefined()
     expect(douyinSignatureRefusal('')).toBeUndefined()

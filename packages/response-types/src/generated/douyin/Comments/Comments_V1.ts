@@ -71,6 +71,8 @@ type Comment = {
   user_digged: number
   video_list: null
   [property: string]: any
+  /** 本条评论含AI图片的原始标记；不代表作品AIGC或所有图片都是AI。 */
+  is_ai_image?: boolean | null
 }
 
 type ImageList = {
@@ -80,6 +82,12 @@ type ImageList = {
   medium_url: CropUrl
   origin_url: CropUrl
   [property: string]: any
+  /** 当前评论图片的原始AI标记。 */
+  is_ai_image?: boolean | null
+  /** 图片AI来源数值原值；已见0，不猜枚举，不通过存在性推断AI。 */
+  ai_source_type?: number | null
+  /** AI图片资源对象，不是字符串URL；不自动下载资源。 */
+  ai_url?: DouyinAiImageResource | null
 }
 
 type CropUrl = {
@@ -115,7 +123,7 @@ type ReplyComment = {
   create_time: number
   decorated_emoji_info: null
   digg_count: number
-  image_list: null
+  image_list: ReplyCommentImage[] | null
   ip_label: string
   is_author_digged: boolean
   is_folded: boolean
@@ -138,6 +146,8 @@ type ReplyComment = {
   user_digged: number
   video_list: null
   [property: string]: any
+  /** 本条评论含AI图片的原始标记；不代表作品AIGC或所有图片都是AI。 */
+  is_ai_image?: boolean | null
 }
 
 type User = {
@@ -313,4 +323,36 @@ type FastResponseComment = {
 type LogPb = {
   impr_id: string
   [property: string]: any
+}
+
+// 证据补充：二级 CID 7714564170880107283 的两张图片（非 corpus 样本）。
+// 普通 Web 二级可返回 thumb_url；移动/App 可缺 thumb_url、download_url。
+type ReplyCommentImage = {
+  crop_url: ReplyCommentImageResource
+  download_url?: ReplyCommentImageResource
+  medium_url: ReplyCommentImageResource
+  origin_url: ReplyCommentImageResource
+  thumb_url?: ReplyCommentImageResource
+  /** 当前评论图片的原始AI标记。 */
+  is_ai_image?: boolean | null
+  /** 图片AI来源数值原值；已见0，不猜枚举，不通过存在性推断AI。 */
+  ai_source_type?: number | null
+  /** AI图片资源对象，不是字符串URL；不自动下载资源。 */
+  ai_url?: DouyinAiImageResource | null
+}
+
+type ReplyCommentImageResource = {
+  height: number
+  uri: string
+  url_list: string[]
+  width: number
+}
+
+// 实测评论AI图片资源对象；不伪造corpus样本或已录制样本计数。
+type DouyinAiImageResource = {
+  uri: string
+  url_list: string[]
+  width: number
+  height: number
+  [property: string]: unknown
 }

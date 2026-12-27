@@ -25,6 +25,19 @@ export {
 } from './share-input'
 export type { DouyinArticleContentResult, DouyinShareCarrierParams, DouyinShareInputOptions, DouyinShareInputResult } from './share-input'
 export { resolveDouyinWork } from './resolve-work'
+export { resolveDouyinMusic } from './resolve-music'
+export type {
+  DouyinMusicSource,
+  DouyinResolvedMusic,
+  DouyinMusicRawResponse,
+  DouyinMusicResolution,
+  DouyinMusicResolutionReason,
+  DouyinMusicResolutionStep,
+  DouyinMusicResolverOptions,
+  DouyinMusicResolverClient
+} from './resolve-music'
+export { createDouyinGuestWeb, DOUYIN_GUEST_BOOTSTRAP_UA, DOUYIN_GUEST_WEB_UA } from './web-guest'
+export type { DouyinGuestWebApi, DouyinGuestWebStatus } from './web-guest'
 export type {
   DouyinWorkSource,
   DouyinResolvedWork,

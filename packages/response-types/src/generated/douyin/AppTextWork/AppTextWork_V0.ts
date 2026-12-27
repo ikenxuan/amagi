@@ -41,6 +41,7 @@ type AwemeDetail = {
   cha_list: ChaList[]
   challenge_position: null
   chapter_list: null
+  /** 作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。 */
   city: string
   cmt_swt: boolean
   collect_stat: number
@@ -54,7 +55,8 @@ type AwemeDetail = {
   common_bar_info: string
   component_control: ComponentControl
   component_info_v2: string
-  cover_labels: null
+  cover_labels: unknown
+  /** 作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。 */
   create_time: number
   desc: string
   desc_language: string
@@ -95,7 +97,7 @@ type AwemeDetail = {
   guide_scene_info: { [property: string]: any }
   has_vs_entry: boolean
   have_dashboard: boolean
-  hybrid_label: null
+  hybrid_label: unknown
   image_album_music_info: ImageAlbumMusicInfo
   image_comment: ImageComment
   image_crop_ctrl: number
@@ -107,6 +109,7 @@ type AwemeDetail = {
   incentive_item_type: number
   interaction_stickers: null
   interactive_info: { [property: string]: any }
+  /** 作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。 */
   ip_attribution: string
   is_24_story: number
   is_25_story: number
@@ -142,7 +145,7 @@ type AwemeDetail = {
   item_title: string
   item_warn_notification: ItemWarnNotification
   jump_tab_info_list: unknown[]
-  label_top_text: null
+  label_top_text: unknown
   libfinsert_task_id: string
   long_video: null
   main_arch_common: string
@@ -173,6 +176,7 @@ type AwemeDetail = {
   promotions: unknown[]
   publish_plus_alienation: PublishPlusAlienation
   rate: number
+  /** 作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。 */
   region: string
   related_music_anchor: RelatedMusicAnchor
   relation_labels: null
@@ -201,7 +205,7 @@ type AwemeDetail = {
   video: Video
   video_control: VideoControl
   video_game_data_channel_config: { [property: string]: any }
-  video_labels: null
+  video_labels: unknown
   video_share_edit_status: number
   video_tag: VideoTag[]
   video_text: unknown[]
@@ -954,6 +958,10 @@ type RiskInfos = {
   vote: boolean
   warn: boolean
   [property: string]: any
+  /** 原始提示等级。 */
+  warn_level?: number | null
+  /** 提示图标资源地址，可缺，不自动下载。 */
+  icon_url?: string | null
 }
 
 type SeriesPaidInfo = {

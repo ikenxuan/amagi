@@ -4,6 +4,7 @@ import { AmagiHeaders, type HeadersInput, type RequestConfig } from '../../contr
 import type { AmagiResult } from '../../contracts/result'
 import type { DouyinAppParseWorkResponse, DouyinParseWorkResponse } from '../../types/generated'
 import type { webCookieWork } from './app/endpoints/cookieWork'
+import type { DouyinGuestWebApi } from './web-guest'
 import type { parseWork } from './web/endpoints/parseWork'
 import type { DouyinSlidesInfoData, DouyinSlidesInfoWork, slidesInfo } from './web/endpoints/slidesInfo'
 
@@ -26,7 +27,9 @@ export interface DouyinWorkResolution {
   steps: DouyinWorkResolutionStep[]
 }
 export interface DouyinWorkResolverOptions {
-  /** 默认 true：游客 Web 缺详情时尝试独立 slidesinfo。视频场景可显式关闭。 */
+  /** 默认 guest-web：从起点 PC 公开匿名初始化后移动 UA 重签；web-mobile 仅为显式旧策略兼容。 */
+  guestStrategy?: 'guest-web' | 'web-mobile'
+  /** 默认 true：非风控缺详情时尝试独立 slidesinfo。视频场景可显式关闭。 */
   guestSlidesInfo?: boolean
   /** 默认 true：游客均取不到时允许使用客户端已有 Web Cookie，不创建登录态。 */
   webCookieFallback?: boolean
@@ -34,14 +37,14 @@ export interface DouyinWorkResolverOptions {
 }
 /** 只依赖实际调用的方法，避免公开工具类型反向引用整个客户端。 */
 export type DouyinWorkResolverClient = {
-  web: { work: FetcherMethod<typeof parseWork>; slidesInfo: FetcherMethod<typeof slidesInfo> }
+  web: { work: FetcherMethod<typeof parseWork>; slidesInfo: FetcherMethod<typeof slidesInfo>; guest?: Pick<DouyinGuestWebApi, 'work'> }
   app: { webCookieWork: FetcherMethod<typeof webCookieWork> }
 }
 const FALLBACK_CODES = new Set<AmagiErrorCode>(['NOT_FOUND', 'EMPTY_RESPONSE', 'LOGIN_REQUIRED', 'COOKIE_EXPIRED'])
 const canFallback = (result: AmagiResult<unknown>): boolean => {
   if (result.success) return false
   const status = result.error.http?.status
-  return result.error.kind !== 'risk' && status !== 403 && status !== 429 && FALLBACK_CODES.has(result.error.code)
+  return result.error.kind !== 'risk' && (status === undefined || status === 200) && FALLBACK_CODES.has(result.error.code)
 }
 const matchedDetail = (data: unknown, id: string): DouyinResolvedWork | null => {
   if (!data || typeof data !== 'object') return null
@@ -60,7 +63,8 @@ const matchedDetail = (data: unknown, id: string): DouyinResolvedWork | null => 
 }
 
 /**
- * 已解析的单作品ID → 游客优先、有限兜底。最多两次游客请求＋一次已有WebCK App请求。
+ * 已解析的单作品ID → 从起点公开匿名握手后移动重签；两次首页＋一次详情。
+ * 非风控缺详情可显式保留独立 slidesinfo 与已有 WebCK App 的有限兼容兜底。
  * 分享文本先用 resolveDouyinShareInput 获取 ID。本工具不取媒体，不拼造登录凭据。
  * 403/429/验证码/未知平台错误/私有过滤/网络错误直接返回，不换身份撞风控。
  */
@@ -75,7 +79,10 @@ export const resolveDouyinWork = async (
     ...config,
     headers: new AmagiHeaders(config?.headers as HeadersInput).set('Cookie', '').toJSON()
   }
-  let result: AmagiResult<DouyinWorkRawResponse> = await client.web.work({ aweme_id: awemeId, request_mode: 'web-mobile' }, guestConfig)
+  let result: AmagiResult<DouyinWorkRawResponse> =
+    options.guestStrategy === 'web-mobile' || !client.web.guest
+      ? await client.web.work({ aweme_id: awemeId, request_mode: 'web-mobile' }, guestConfig)
+      : await client.web.guest.work({ aweme_id: awemeId }, config)
   let source: DouyinWorkSource = 'guest-web'
   const record = (current: AmagiResult<DouyinWorkRawResponse>, stage: DouyinWorkSource) => {
     steps.push({ source: stage, success: current.success, ...(current.success ? {} : { code: current.error.code }) })
@@ -95,5 +102,22 @@ export const resolveDouyinWork = async (
       record(result, source)
     }
   }
-  return { result, source: result.success ? source : null, detail: result.success ? matchedDetail(result.data, awemeId) : null, steps }
+  const finish = (): DouyinWorkResolution => {
+    const detail = result.success ? matchedDetail(result.data, awemeId) : null
+    if (result.success && !detail) {
+      result = {
+        success: false,
+        message: '作品响应未返回匹配详情',
+        error: { kind: 'not_found', code: 'NOT_FOUND', message: '作品响应未返回匹配详情', retryable: false },
+        meta: result.meta
+      }
+      const last = steps[steps.length - 1]
+      if (last) {
+        last.success = false
+        last.code = 'NOT_FOUND'
+      }
+    }
+    return { result, source: result.success ? source : null, detail, steps }
+  }
+  return finish()
 }

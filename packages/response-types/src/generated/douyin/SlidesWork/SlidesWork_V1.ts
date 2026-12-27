@@ -43,13 +43,14 @@ type AwemeDetail = {
   commerce_config_data: null
   component_control: ComponentControl
   component_info_v2: string
-  cover_labels: null
+  cover_labels: unknown
   create_scale_type: string[]
+  /** 作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。 */
   create_time: number
   desc: string
   disable_relation_bar: number
   dislike_dimension_list: null
-  dislike_dimension_list_v2: null
+  dislike_dimension_list_v2: unknown[] | null
   distribute_circle: DistributeCircle
   diversion_bar_info: unknown[]
   douplus_user_type: number
@@ -76,7 +77,7 @@ type AwemeDetail = {
   geofencing_regions: null
   group_id: string
   guide_scene_info: { [property: string]: any }
-  hybrid_label: null
+  hybrid_label: unknown
   image_album_music_info: ImageAlbumMusicInfo
   image_comment: ImageComment
   image_crop_ctrl: number
@@ -110,7 +111,7 @@ type AwemeDetail = {
   item_aigc_follow_shot: number
   item_title: string
   item_warn_notification: ItemWarnNotification
-  label_top_text: null
+  label_top_text: unknown
   libfinsert_task_id: string
   long_video: null
   mark_largely_following: boolean
@@ -124,7 +125,7 @@ type AwemeDetail = {
   original_images: null
   pack_usage_scene_by_req_path: string
   packed_clips: null
-  pc_need_login: boolean
+  pc_need_login?: boolean
   personal_page_botton_diagnose_style: number
   photo_search_entrance: PhotoSearchEntrance
   play_progress: PlayProgress
@@ -135,12 +136,13 @@ type AwemeDetail = {
   promotions: unknown[]
   publish_plus_alienation: PublishPlusAlienation
   rate: number
+  /** 作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。 */
   region: string
   relation_labels: null
   risk_infos: RiskInfos
   sec_item_id: string
-  select_anchor_expanded_content: number
-  seo_info: { [property: string]: any }
+  select_anchor_expanded_content?: number
+  seo_info?: { [property: string]: any }
   series_basic_info: { [property: string]: any }
   series_paid_info: SeriesPaidInfo
   share_info: ShareInfo2
@@ -160,15 +162,37 @@ type AwemeDetail = {
   video: Video2
   video_control: VideoControl
   video_game_data_channel_config: { [property: string]: any }
-  video_labels: null
+  video_labels: unknown
   video_share_edit_status: number
   video_tag: VideoTag[]
   video_text: unknown[]
   visual_search_info: VisualSearchInfo
   xigua_base_info: XiguaBaseInfo
   [property: string]: any
+  /** 作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。 */
   ip_attribution?: string
+  /** 作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。 */
   city?: string
+  admire_auth?: WorkMobileAdmireAuth
+  aigc_chat_follow_shoot_property?: WorkMobileAiFollowShoot
+  caption_template_id?: number
+  comment_words_recommend?: WorkMobileCommentWordsRecommend
+  common_bar_info?: string
+  entertainment_ui_config?: WorkMobileEntertainmentUi
+  fake_horizontal_info?: WorkMobileFakeHorizontal
+  feed_comment_panel_ai_tab?: WorkMobileCommentAiTab
+  feed_component_decision_reasons?: string
+  friend_interaction?: number
+  image_ins_creation_info?: WorkMobileImageCreation
+  interactive_info?: WorkMobileInteractiveInfo
+  is_friend_panel?: number
+  meta_info?: WorkMobileMetaInfo
+  press_panel_info?: string
+  related_music_anchor?: WorkMobileRelatedMusicAnchor
+  suggest_words?: WorkMobileSuggestWords
+  trends_top_music?: WorkMobileTrendsMusic
+  unified_music_group?: WorkMobileUnifiedMusicGroup
+  vtag_search?: WorkMobileVtagSearch
 }
 
 type Author = {
@@ -226,6 +250,8 @@ type Author = {
   user_permissions: null
   verification_type: number
   [property: string]: any
+  allow_story_normal_like?: boolean
+  story_message?: number
 }
 
 type AvatarThumb = {
@@ -278,6 +304,8 @@ type AwemeControl = {
 type AwemeListenStruct = {
   trace_info: string
   [property: string]: any
+  listen_diversion?: WorkMobileListenDiversion
+  music_cover_listen?: number
 }
 
 type ClipPaging = {
@@ -345,6 +373,7 @@ type FSGrouthProperty = {
 type FallCardStruct = {
   recommend_reason_v2: string
   [property: string]: any
+  cover_bg_color?: WorkMobileCoverBackground
 }
 
 type FeedCommentConfig = {
@@ -356,6 +385,9 @@ type FeedCommentConfig = {
   input_config_text: string
   input_config_text_type: string
   [property: string]: any
+  image_challenge?: WorkMobileImageChallenge
+  is_use_preload_threshold?: boolean
+  preload_threshold?: number
 }
 
 type FollowShootClipInfo = {
@@ -418,6 +450,8 @@ type Image = {
   width: number
   [property: string]: any
   interaction_stickers?: WorkInteractionSticker[] | null
+  index?: number
+  preview?: WorkMobileImagePreview
 }
 
 type Video = {
@@ -575,6 +609,8 @@ type Music = {
   user_count: number
   video_duration: number
   [property: string]: any
+  matched_song?: WorkMobileMatchedSong
+  music_image_beats?: WorkMobileImageBeats
 }
 
 type MatchedPgcSound = {
@@ -593,6 +629,7 @@ type PlayUrl = {
   url_list: string[]
   width: number
   [property: string]: any
+  data_size?: number
 }
 
 type SearchImpr = {
@@ -642,6 +679,11 @@ type RiskInfos = {
   vote: boolean
   warn: boolean
   [property: string]: any
+  url?: string
+  /** 原始提示等级。 */
+  warn_level?: number | null
+  /** 提示图标资源地址，可缺，不自动下载。 */
+  icon_url?: string | null
 }
 
 type SeriesPaidInfo = {
@@ -681,7 +723,7 @@ type Status = {
   is_delete: boolean
   is_prohibited: boolean
   listen_video_status: number
-  not_allow_soft_del_reason: string
+  not_allow_soft_del_reason?: string
   part_see: number
   private_status: number
   review_result: ReviewResult
@@ -703,6 +745,7 @@ type TextExtra = {
   start: number
   type: number
   [property: string]: any
+  sub_type?: number
 }
 
 type Video2 = {
@@ -765,7 +808,7 @@ type FailInfo = {
 }
 
 type DuetInfo = {
-  fail_info: FailInfo2
+  fail_info?: FailInfo2
   level: number
   [property: string]: any
 }
@@ -789,6 +832,9 @@ type VisualSearchInfo = {
   is_high_recall_ecom: boolean
   is_show_img_entrance: boolean
   [property: string]: any
+  panel_entrance_intent?: string
+  panel_entrance_text?: string
+  tag_space?: string
 }
 
 type XiguaBaseInfo = {
@@ -810,9 +856,234 @@ type WorkInteractionSticker = {
   tag_interaction?: WorkStickerTag | null
   track_info?: string
   [property: string]: unknown
+  attr?: string
+  clip_scope?: number
+  index?: number
+  sticker_config?: string
+  text_interaction?: null
+  type?: number
 }
 type WorkStickerTag = {
   title?: string
   custom_tag?: { name?: string } | null
+  [property: string]: unknown
+  orientation?: number
+  type?: number
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileAdmireAuth = {
+  admire_button?: number
+  author_can_admire?: number
+  exit_admire_in_aweme_post?: number
+  is_admire?: number
+  is_click_admire_icon_recently?: number
+  is_fifty_admire_author_stable_fans?: number
+  is_iron_fans_in_aweme_post?: number
+  is_show_admire_button?: number
+  is_show_admire_tab?: number
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileAiFollowShoot = {
+  exclude_reason?: string
+  extra_info?: string
+  music_inflow_button_icon?: string
+  music_inflow_button_text?: string
+  should_ai_follow?: boolean
+  sticker_detail_button_icon?: string
+  sticker_detail_button_text?: string
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileCommentWordsRecommend = {
+  zero_comment?: null
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileEntertainmentUi = {
+  block_card_buttons?: unknown[]
+  flow_bottom_buttons?: unknown[]
+  landscape_block_buttons?: unknown[]
+  guidance_buttons?: null
+  landscape_preview_buttons?: null
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileFakeHorizontal = {
+  bottom?: number
+  left?: number
+  right?: number
+  top?: number
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileCommentAiTab = {
+  fit_ai_summarize?: boolean
+  show_comment_ai_tab?: boolean
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileImageCreation = {
+  button?: string
+  dark_icon?: WorkMobileResource
+  dark_panel_icon?: WorkMobileResource
+  icon?: WorkMobileResource
+  log_info?: string
+  panel_icon?: WorkMobileResource
+  schema?: string
+  sub_title?: string
+  title?: string
+  type?: number
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileResource = {
+  height?: number
+  uri?: string
+  url_list?: string[]
+  width?: number
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileInteractiveInfo = {
+  comment_list?: null
+  digg_list?: null
+  digg_preload_uid_list?: null
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileMetaInfo = {
+  req_time?: number
+  sec_uid?: string
+  source?: number
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileRelatedMusicAnchor = {
+  extra?: string
+  image_url?: WorkMobileAnchorImage
+  priority?: number
+  schema_url?: string
+  type?: string
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileAnchorImage = {
+  uri?: string
+  url_list?: string[]
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileSuggestWords = {
+  suggest_words?: WorkMobileSuggestGroup[]
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileSuggestGroup = {
+  extra_info?: string
+  hint_text?: string
+  icon_url?: string
+  scene?: string
+  words?: WorkMobileSuggestWord[]
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileSuggestWord = {
+  info?: string
+  word?: string
+  word_id?: string
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileTrendsMusic = {
+  cover_medium?: WorkMobileResource
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileUnifiedMusicGroup = {
+  major_ug_id?: string
+  minor_ug_id?: string
+  ug_id?: string
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileListenDiversion = {
+  extra?: WorkMobileListenExtra[]
+  popup_scene?: number
+  side_desc?: string
+  sub_title_type?: string
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileListenExtra = {
+  key?: string
+  val?: string
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileCoverBackground = {
+  for_dark?: string
+  for_white?: string
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileImageChallenge = {
+  inner_publish_text?: string
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileMatchedSong = {
+  author?: string
+  cover_medium?: WorkMobileResource
+  dsp_name?: string
+  full_clip_id?: string
+  group_id?: string
+  h5_url?: string
+  id?: string
+  source_id?: string
+  title?: string
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileImageBeats = {
+  music_image_beats_url?: WorkMobileResource
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileVtagSearch = {
+  default_vtag_data?: string
+  default_vtag_enable?: boolean
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileImagePreview = {
+  data?: string
+  meta_key?: string
+  type?: number
   [property: string]: unknown
 }

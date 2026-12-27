@@ -88,6 +88,15 @@ export * from './types'
 //
 // 用法：`import type { BilibiliCommentsResponse } from '@ikenxuan/amagi'`。
 export type * from './types/generated'
+// 作品原始发布时间／地区字段的具名类型；地区转换由消费插件负责。
+export type {
+  DouyinWorkCreateTime,
+  DouyinWorkIpAttribution,
+  DouyinWorkCityCode,
+  DouyinWorkRegionCode,
+  DouyinWorkLocationFields,
+  DouyinWorkPublicationFields
+} from './platforms/douyin/work-publication-types'
 
 // 全局单例总线的事件表与负载类型（实例总线用 `AmagiBusEventMap`，见下）
 export type {

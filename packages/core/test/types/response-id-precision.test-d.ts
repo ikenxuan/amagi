@@ -8,8 +8,8 @@
  * 其它未重录的端点仍可能只写 `number`。
  *
  * 此前由一份手写的精度投影（`protocols/douyin-safe-integers.ts`）把字段放宽成
- * `number | string` 补上，那份投影已随 `protocols/` 整体下线：**类型只来自生成树或
- * `any`**。这里因此断言生成树当前的形状，把缺口写明，而不是假装它不存在。
+ * `number | string` 补上，那份投影已随 `protocols/` 整体下线。本次音乐类型已通过限定
+ * 后置幂等规则补上 `number | string`，不伪造 corpus 样本；其余未覆盖端点仍保留缺口。
  *
  * 出口：重录覆盖超范围取值的样本后，按实际响应更新各端点的断言。运行时那一侧由
  * `test/transport/safeJson.test.ts` 覆盖。
@@ -26,9 +26,9 @@ import { createClient, douyinFetcher } from 'amagi/index'
 import { describe, expectTypeOf, it } from 'vitest'
 
 describe('长 ID 的精度类型：不同端点与响应变体分别保留实测值类型', () => {
-  it('音乐端点尚未重录，作品 ID 按两种模式的实际样本保留精度', () => {
+  it('音乐补充规则保留安全字符串，作品 ID 按两种模式实际样本保留精度', () => {
     type Music = NonNullable<DouyinMusicInfoResponse['music_info']>
-    expectTypeOf<Music['id']>().toEqualTypeOf<number>()
+    expectTypeOf<Music['id']>().toEqualTypeOf<number | string>()
     expectTypeOf<Music['id_str']>().toEqualTypeOf<string>()
     expectTypeOf<Music['duration']>().toEqualTypeOf<number>()
 

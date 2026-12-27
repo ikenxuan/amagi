@@ -44,8 +44,9 @@ type AwemeList = {
   comment_words_recommend: CommentWordsRecommend
   common_left_top_labels: null
   component_info_v2: string
-  cover_labels: null
+  cover_labels: unknown
   create_scale_type: string[] | null
+  /** 作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。 */
   create_time: number
   danmaku_control?: DanmakuControl
   desc: string
@@ -137,6 +138,7 @@ type AwemeList = {
   publish_plus_alienation: PublishPlusAlienation
   ref_tts_id_list: null
   ref_voice_modify_id_list: null
+  /** 作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。 */
   region: string
   relation_labels: null
   reply_smart_emojis: null
@@ -170,6 +172,20 @@ type AwemeList = {
   xigua_base_info: XiguaBaseInfo
   yumme_recreason: null
   [property: string]: any
+  /** 作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。 */
+  ip_attribution?: string
+  /** 作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。 */
+  city?: string
+  /** 作品级 AIGC 标记，与评论图片标记独立。 */
+  is_aigc_media?: boolean | null
+  /** 作品原始平台标签；null 样本不足以确认非空结构。 */
+  hybrid_label?: unknown
+  /** 作品顶部标签原值，不通过任意正文匹配 AI。 */
+  label_top_text?: unknown
+  /** 作品视频标签原值。 */
+  video_labels?: unknown
+  /** 作品原始提示；作者声明与平台AI标记文案来源，不通过type数字单独推断。 */
+  risk_infos?: DouyinWorkNoticeInfo | null
 }
 
 type Author = {
@@ -646,7 +662,7 @@ type Music = {
   end_time: number
   external_song_info: unknown[]
   extra: string
-  id: string
+  id: number | string
   id_str: string
   is_audio_url_with_cookie: boolean
   is_commerce_music: boolean
@@ -671,7 +687,7 @@ type Music = {
   owner_id: string
   owner_nickname: string
   pgc_music_type: number
-  play_url: PlayUrl
+  play_url?: PlayUrl
   position: null
   prevent_download: boolean
   prevent_item_download_status: number
@@ -709,6 +725,7 @@ type PlayUrl = {
   url_list: string[]
   width: number
   [property: string]: any
+  data_size?: number
 }
 
 type PhotoSearchEntrance = {
@@ -964,4 +981,16 @@ type Extra = {
 type LogPb = {
   impr_id: string
   [property: string]: any
+}
+
+// 实测作品risk_infos：作者声明type44和平台提示type76，is_aigc_media可为false。
+type DouyinWorkNoticeInfo = {
+  content?: string | null
+  warn?: boolean | null
+  type?: number | null
+  risk_sink?: boolean | null
+  vote?: boolean | null
+  warn_level?: number | null
+  icon_url?: string | null
+  [property: string]: unknown
 }

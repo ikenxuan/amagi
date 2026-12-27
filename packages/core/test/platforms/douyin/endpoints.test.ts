@@ -778,9 +778,9 @@ describe('search 的 multi-JSON', () => {
     const result = await fetcher.searchContent({ query: 'q', type: 'general' })
     expect(result.success).toBe(false)
     if (!result.success) {
-      expect(result.error.kind).toBe('risk')
-      expect(result.error.code).toBe('ANTIBOT_PAGE')
-      expect(result.error.retryable).toBe(true)
+      expect(result.error.kind).toBe('auth')
+      expect(result.error.code).toBe('VISITOR_ID_MISSING')
+      expect(result.error.retryable).toBe(false)
     }
   })
 
@@ -921,7 +921,8 @@ describe('Argus 换参重试（retryOn + retryFresh，#188）', () => {
     const result = await fetcher.fetchMusicInfo({ music_id: 'm1' })
     expect(result.success).toBe(false)
     if (!result.success) {
-      expect(result.error.code).toBe('SIGNATURE_REFUSED')
+      expect(result.error.kind).toBe('auth')
+      expect(result.error.code).toBe('VISITOR_ID_MISSING')
       expect(result.error.retryable).toBe(false)
     }
     expect(urls).toHaveLength(1) // 与上一条对比：不进退避循环

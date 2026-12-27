@@ -20,7 +20,7 @@ export type MusicInfo_V0 = {
   log_pb: LogPb
   lora_model_ids: null
   msg: string
-  music_activity_resource_infos: null
+  music_activity_resource_infos: MusicActivityResourceInfo[] | null
   music_info: MusicInfo | null
   rec_list: unknown[]
   related_effects: null
@@ -29,6 +29,12 @@ export type MusicInfo_V0 = {
   status_code: number
   trends_infos: null
   [property: string]: any
+  fs_karaoke?: MusicFsKaraoke
+  unified_music_group?: MusicUnifiedGroup
+  use_cell_music_caption?: boolean
+  use_same_action?: string
+  luna_visible?: boolean
+  luna_red_heart_playlist_id?: number | string
 }
 
 type Extra = {
@@ -59,16 +65,16 @@ type MusicInfo = {
   can_background_play: boolean
   collect_stat: number
   cover_hd: AvatarLarge
-  cover_large: AvatarLarge
-  cover_medium: AvatarLarge
-  cover_thumb: AvatarLarge
+  cover_large: MusicCoverResource
+  cover_medium: MusicCoverResource
+  cover_thumb: MusicCoverResource
   dmv_auto_show: boolean
   dsp_status: number
   duration: number
   end_time: number
   external_song_info: unknown[]
   extra: string
-  id: number
+  id: number | string
   id_str: string
   is_audio_url_with_cookie: boolean
   is_commerce_music: boolean
@@ -96,7 +102,7 @@ type MusicInfo = {
   owner_id?: string
   owner_nickname: string
   pgc_music_type: number
-  play_url: PlayUrl
+  play_url?: PlayUrl
   position: null
   prevent_download: boolean
   prevent_item_download_status: number
@@ -121,6 +127,15 @@ type MusicInfo = {
   user_count: number
   video_duration: number
   [property: string]: any
+  diversion_code?: number
+  music_diversion?: MusicDiversion
+  luna_song?: MusicLunaSong
+  matched_song?: MusicMatchedSong
+  matched_pgc_sound?: MusicMatchedPgcSound
+  song?: MusicSong
+  music_image_beats?: MusicImageBeats
+  strong_beat_url?: MusicResource
+  unified_music_group?: MusicUnifiedGroup
 }
 
 type AvatarLarge = {
@@ -134,6 +149,10 @@ type AvatarLarge = {
 type LunaInfo = {
   is_luna_user: boolean
   [property: string]: any
+  has_copyright?: boolean
+  is_favorite?: boolean
+  mapping_song_id?: number | string
+  mapping_song_id_str?: string
 }
 
 type PlayUrl = {
@@ -143,6 +162,7 @@ type PlayUrl = {
   url_list: string[]
   width: number
   [property: string]: any
+  data_size?: number
 }
 
 type SearchImpr = {
@@ -163,4 +183,129 @@ type ShareInfo = {
   share_url: string
   share_weibo_desc: string
   [property: string]: any
+}
+
+// 完整移动详情的音乐封面可缺尺寸；头像与 cover_hd 保持原声明。
+type MusicCoverResource = {
+  height?: number
+  uri: string
+  url_list: string[]
+  width?: number
+  [property: string]: any
+}
+
+type MusicDiversion = {
+  author: string
+  cover_medium: MusicDiversionResource
+  hit_strategy: number
+  hit_strategy_v2: number
+  luna_song_id: number | string
+  middle_page_color: MusicDiversionColor[] | null
+  title: string
+  collect_status?: number
+  is_same?: boolean
+  luna_author_info?: MusicDiversionAuthor
+  scene?: number
+  show_head?: boolean
+  [property: string]: unknown
+}
+
+type MusicLunaSong = {
+  luna_copyright: boolean
+  luna_song_id: number | string
+  luna_song_id_str: string
+  [property: string]: unknown
+}
+
+type MusicDiversionColor = {
+  key: string
+  value: string
+  [property: string]: unknown
+}
+
+type MusicDiversionAuthor = {
+  author: string
+  secret_id?: string
+  sign?: string
+  uid?: number | string
+  [property: string]: unknown
+}
+
+type MusicFsKaraoke = {
+  can_karaoke: boolean
+  deny_reason?: string
+  karaoke_schema?: string
+  karaoke_song_id?: string
+  karaoke_song_name?: string
+  music_caption_type?: string
+  music_caption_url?: string
+  song_url?: string
+  [property: string]: unknown
+}
+
+type MusicActivityResourceInfo = {
+  configuration_id: string
+  configuration_type: string
+  icon: string
+  link: string
+  skip_frequency_control: boolean
+  [property: string]: unknown
+}
+
+type MusicUnifiedGroup = {
+  author?: string
+  medium_cover_url?: MusicDiversionResource
+  song_id?: number | string
+  title?: string
+  [property: string]: unknown
+}
+
+type MusicMatchedSong = {
+  author: string
+  cover_medium: MusicResource
+  dsp_name: string
+  full_clip_id: string
+  group_id: number | string
+  h5_url: string
+  id: number | string
+  source_id: number | string
+  title: string
+  [property: string]: unknown
+}
+
+type MusicMatchedPgcSound = {
+  author: string
+  cover_medium: MusicResource
+  id: number | string
+  mixed_author: string
+  mixed_title: string
+  title: string
+  [property: string]: unknown
+}
+
+type MusicSong = {
+  artists: unknown[] | null
+  chorus_v3_infos: unknown[] | null
+  id: number | string
+  id_str: string
+  [property: string]: unknown
+}
+
+type MusicImageBeats = {
+  music_image_beats_url: MusicResource
+  [property: string]: unknown
+}
+
+type MusicResource = {
+  height: number
+  uri: string
+  url_list: string[]
+  width: number
+  [property: string]: unknown
+}
+
+type MusicDiversionResource = {
+  uri: string
+  url_list: string[]
+  [property: string]: unknown
 }

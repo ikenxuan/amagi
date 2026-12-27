@@ -51,6 +51,7 @@ type AwemeList = {
   challenge_position: null
   chapter_bar_color: null
   chapter_list: null
+  /** 作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。 */
   city: string
   cmt_swt: boolean
   collect_stat: number
@@ -61,6 +62,7 @@ type AwemeList = {
   common_anchor?: CommonAnchor
   common_bar_info?: string
   create_scale_type: null
+  /** 作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。 */
   create_time: number
   danmaku_control?: DanmakuControl
   desc: string
@@ -82,7 +84,7 @@ type AwemeList = {
   has_vs_entry: boolean
   horizontal_type?: number
   hot_list?: HotList
-  hybrid_label: null
+  hybrid_label: unknown
   im_shared_uid_list: null
   image_crop_ctrl: number
   image_infos: null
@@ -113,7 +115,7 @@ type AwemeList = {
   item_title: string
   jump_tab_info_list: null
   label_top: Avatar168x168
-  label_top_text: null
+  label_top_text: unknown
   link_match: LinkMatch
   long_video: null
   media_type: number
@@ -136,6 +138,7 @@ type AwemeList = {
   raw_ad_data: null
   ref_tts_id_list: null
   ref_voice_modify_id_list: null
+  /** 作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。 */
   region: string
   related_music_anchor?: RelatedMusicAnchor
   related_suggest_word: null
@@ -165,7 +168,7 @@ type AwemeList = {
   user_recommend_status: number
   video: Video
   video_control: VideoControl
-  video_labels: null
+  video_labels: unknown
   video_safety_check_control: VideoSafetyCheckControl
   video_tag: null
   video_text: null
@@ -176,6 +179,14 @@ type AwemeList = {
   xigua_task: XiguaTask
   yumme_recreason: null
   [property: string]: any
+  /** 作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。 */
+  ip_attribution?: string
+  /** 作品级 AIGC 标记，与评论图片标记独立。 */
+  is_aigc_media?: boolean | null
+  /** 作品封面标签原值。 */
+  cover_labels?: unknown
+  /** 作品 AI 相关原始字段，不推断其枚举含义。 */
+  item_aigc_follow_shot?: number | null
 }
 
 type AnchorInfo = {
@@ -714,6 +725,8 @@ type RiskInfos = {
   vote: boolean
   warn: boolean
   [property: string]: any
+  /** 原始提示等级。 */
+  warn_level?: number | null
 }
 
 type SeriesInfo = {

@@ -53,6 +53,7 @@ export type AmagiErrorCode =
   | 'APP_SIGNER_INVALID_RESPONSE'
   // auth
   | 'COOKIE_MISSING'
+  | 'VISITOR_ID_MISSING'
   | 'COOKIE_EXPIRED'
   | 'LOGIN_REQUIRED'
   // rate_limit / risk
@@ -186,6 +187,7 @@ export const DEFAULT_ERROR_MESSAGES = {
   APP_SIGNER_ERROR: '抖音 App 签名服务请求失败',
   APP_SIGNER_INVALID_RESPONSE: '抖音 App 签名服务返回了无效的签名对象',
   COOKIE_MISSING: '未提供 cookie',
+  VISITOR_ID_MISSING: '平台未识别到有效访客 ID（UIFID / UIFID_TEMP）；可能是访客凭据缺失或首页铸造未成功，不代表签名算法过期',
   COOKIE_EXPIRED: '登录状态已失效',
   LOGIN_REQUIRED: '该接口需要登录',
   RATE_LIMITED: '请求过于频繁，请稍后再试',

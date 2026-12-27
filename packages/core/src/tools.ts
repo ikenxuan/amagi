@@ -2,6 +2,7 @@ import * as signSteps from './exports/sign-steps'
 import * as signing from './exports/signing'
 import { bilibiliApiUrls } from './platforms/bilibili/api'
 import { av2bv, bv2av, parseDmSegMobileReply, qtparam, wbi_sign } from './platforms/bilibili/utils'
+import { resolveDouyinMusic } from './platforms/douyin/resolve-music'
 import { resolveDouyinWork } from './platforms/douyin/resolve-work'
 import {
   extractDouyinWorkId,
@@ -27,6 +28,7 @@ export const tools = {
     credentials: douyinUtils.credentials,
     passport: douyinUtils.passport,
     resolveWork: resolveDouyinWork,
+    resolveMusic: resolveDouyinMusic,
     extractWorkId: extractDouyinWorkId,
     matchShareCommands: matchDouyinShareCommands,
     parseYydsCommand: parseDouyinYydsCommand,

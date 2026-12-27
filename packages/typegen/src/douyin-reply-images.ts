@@ -11,11 +11,7 @@
  * 不伪造录制样本；将来 corpus 真正录到数组时，以生成器从样本推导的形状为准。
  */
 
-const TARGETS = new Map([
-  ['douyin/AppCommentReplies/AppCommentReplies_V0.ts', 'Comment'],
-  ['douyin/CommentReplies/CommentReplies_V0.ts', 'Comment'],
-  ['douyin/Comments/Comments_V0.ts', 'ReplyComment']
-])
+const TARGET = /^douyin\/((?:App)?CommentReplies|Comments)\/\1_V\d+\.ts$/
 
 const IMAGE_TYPES = `// 证据补充：二级 CID 7714564170880107283 的两张图片（非 corpus 样本）。
 // 普通 Web 二级可返回 thumb_url；移动/App 可缺 thumb_url、download_url。
@@ -41,8 +37,9 @@ type ReplyCommentImageResource = {
  * 再次应用时字段已非 null，原样返回；已有任何数组（包括空样本推导的 unknown[]）也不覆盖。
  */
 export const supplementDouyinReplyImages = (path: string, source: string): string => {
-  const owner = TARGETS.get(path)
-  if (owner === undefined) return source
+  const endpoint = TARGET.exec(path)?.[1]
+  if (endpoint === undefined) return source
+  const owner = endpoint === 'Comments' ? 'ReplyComment' : 'Comment'
   const declaration = new RegExp(`^type ${owner} = \\{\\n[\\s\\S]*?^\\}`, 'm')
   let changed = false
   const supplemented = source.replace(declaration, (block) => {

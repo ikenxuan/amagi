@@ -2126,7 +2126,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "string"
         },
         "music_activity_resource_infos": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicActivityResourceInfo"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "music_info": {
           "anyOf": [
@@ -2157,6 +2167,27 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "trends_infos": {
           "type": "null"
+        },
+        "fs_karaoke": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicFsKaraoke"
+        },
+        "unified_music_group": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicUnifiedGroup"
+        },
+        "use_cell_music_caption": {
+          "type": "boolean"
+        },
+        "use_same_action": {
+          "type": "string"
+        },
+        "luna_visible": {
+          "type": "boolean"
+        },
+        "luna_red_heart_playlist_id": {
+          "type": [
+            "number",
+            "string"
+          ]
         }
       },
       "required": [
@@ -22059,6 +22090,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_list": {
           "type": "null"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "本条评论含AI图片的原始标记；不代表作品AIGC或所有图片都是AI。"
         }
       },
       "required": [
@@ -22097,6 +22135,33 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "user_digged",
         "video_list"
       ]
+    },
+    "douyin_appCommentReplies.AppCommentReplies_V0.DouyinAiImageResource": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "uri",
+        "url_list",
+        "width",
+        "height"
+      ],
+      "additionalProperties": {}
     },
     "douyin_appCommentReplies.AppCommentReplies_V0.Extra": {
       "type": "object",
@@ -22145,6 +22210,31 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "thumb_url": {
           "$ref": "#/components/schemas/douyin_appCommentReplies.AppCommentReplies_V0.ReplyCommentImageResource"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "当前评论图片的原始AI标记。"
+        },
+        "ai_source_type": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "图片AI来源数值原值；已见0，不猜枚举，不通过存在性推断AI。"
+        },
+        "ai_url": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/douyin_appCommentReplies.AppCommentReplies_V0.DouyinAiImageResource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "AI图片资源对象，不是字符串URL；不自动下载资源。"
         }
       },
       "required": [
@@ -22549,6 +22639,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_list": {
           "type": "null"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "本条评论含AI图片的原始标记；不代表作品AIGC或所有图片都是AI。"
         }
       },
       "required": [
@@ -22617,6 +22714,33 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "width"
       ]
     },
+    "douyin_appComments.AppComments_V0.DouyinAiImageResource": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "uri",
+        "url_list",
+        "width",
+        "height"
+      ],
+      "additionalProperties": {}
+    },
     "douyin_appComments.AppComments_V0.Extra": {
       "type": "object",
       "properties": {
@@ -22674,6 +22798,31 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "origin_url": {
           "$ref": "#/components/schemas/douyin_appComments.AppComments_V0.CropUrl"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "当前评论图片的原始AI标记。"
+        },
+        "ai_source_type": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "图片AI来源数值原值；已见0，不猜枚举，不通过存在性推断AI。"
+        },
+        "ai_url": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/douyin_appComments.AppComments_V0.DouyinAiImageResource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "AI图片资源对象，不是字符串URL；不自动下载资源。"
         }
       },
       "required": [
@@ -23560,7 +23709,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
         },
         "cmt_swt": {
           "type": "boolean"
@@ -23590,7 +23740,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "danmaku_control": {
           "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.DanmakuControl"
@@ -23652,9 +23803,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "hot_list": {
           "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.HotList"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "im_shared_uid_list": {
           "type": "null"
         },
@@ -23765,9 +23914,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "label_top": {
           "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.Avatar168x168"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "link_match": {
           "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.LinkMatch"
         },
@@ -23835,7 +23982,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "related_music_anchor": {
           "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.RelatedMusicAnchor"
@@ -23924,9 +24072,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_control": {
           "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.VideoControl"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_safety_check_control": {
           "$ref": "#/components/schemas/douyin_appFeed.AppFeed_V0.VideoSafetyCheckControl"
         },
@@ -23953,6 +24099,27 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "yumme_recreason": {
           "type": "null"
+        },
+        "ip_attribution": {
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
+        },
+        "is_aigc_media": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "作品级 AIGC 标记，与评论图片标记独立。"
+        },
+        "cover_labels": {
+          "description": "作品封面标签原值。"
+        },
+        "item_aigc_follow_shot": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "作品 AI 相关原始字段，不推断其枚举含义。"
         }
       },
       "required": [
@@ -25581,6 +25748,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
         }
       },
       "required": [
@@ -27672,7 +27846,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
         },
         "clip_paging": {
           "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.ClipPaging"
@@ -27713,9 +27888,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "type": "array",
           "items": {
@@ -27723,7 +27896,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           }
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "desc": {
           "type": "string"
@@ -27853,9 +28027,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "have_dashboard": {
           "type": "boolean"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.ImageAlbumMusicInfo"
         },
@@ -27917,7 +28089,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "object"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "is_24_story": {
           "type": "number"
@@ -28030,9 +28203,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_warn_notification": {
           "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.ItemWarnNotification"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -28123,7 +28294,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "related_music_anchor": {
           "$ref": "#/components/schemas/douyin_appImageAlbumWork.AppImageAlbumWork_V0.RelatedMusicAnchor"
@@ -28215,9 +28387,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -30065,6 +30235,20 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -32499,7 +32683,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
         },
         "cmt_swt": {
           "type": "boolean"
@@ -32540,14 +32725,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "type": "null"
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "danmaku_control": {
           "$ref": "#/components/schemas/douyin_appMixAweme.AppMixAweme_V0.DanmakuControl"
@@ -32695,9 +32879,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "horizontal_type": {
           "type": "number"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_appMixAweme.AppMixAweme_V0.ImageAlbumMusicInfo"
         },
@@ -32839,9 +33021,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "jump_tab_info_list": {
           "type": "null"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -32956,7 +33136,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "relation_labels": {
           "type": "null"
@@ -33063,9 +33244,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -33102,6 +33281,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "yumme_recreason": {
           "type": "null"
+        },
+        "ip_attribution": {
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         }
       },
       "required": [
@@ -35003,6 +35186,20 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -36776,7 +36973,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
         },
         "cmt_swt": {
           "type": "boolean"
@@ -36817,9 +37015,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "anyOf": [
             {
@@ -36834,7 +37030,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           ]
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "danmaku_control": {
           "$ref": "#/components/schemas/douyin_appMusicAwemeList.AppMusicAwemeList_V0.DanmakuControl"
@@ -36949,9 +37146,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "have_dashboard": {
           "type": "boolean"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_appMusicAwemeList.AppMusicAwemeList_V0.ImageAlbumMusicInfo"
         },
@@ -37123,9 +37318,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "label_top": {
           "$ref": "#/components/schemas/douyin_appMusicAwemeList.AppMusicAwemeList_V0.Avatar168x168"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -37218,7 +37411,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "risk_infos": {
           "$ref": "#/components/schemas/douyin_appMusicAwemeList.AppMusicAwemeList_V0.RiskInfos"
@@ -37307,9 +37501,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -37342,6 +37534,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "xigua_task": {
           "$ref": "#/components/schemas/douyin_appMusicAwemeList.AppMusicAwemeList_V0.XiguaTask"
+        },
+        "ip_attribution": {
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         }
       },
       "required": [
@@ -38962,6 +39158,20 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -41479,7 +41689,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
         },
         "clip_paging": {
           "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.ClipPaging"
@@ -41520,9 +41731,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "type": "array",
           "items": {
@@ -41530,7 +41739,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           }
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "danmaku_control": {
           "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.DanmakuControl"
@@ -41663,9 +41873,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "have_dashboard": {
           "type": "boolean"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.ImageAlbumMusicInfo"
         },
@@ -41734,7 +41942,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "object"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "is_24_story": {
           "type": "number"
@@ -41850,9 +42059,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_warn_notification": {
           "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.ItemWarnNotification"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -41943,7 +42150,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "related_music_anchor": {
           "$ref": "#/components/schemas/douyin_appParseWork.AppParseWork_V0.RelatedMusicAnchor"
@@ -42035,9 +42243,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -44149,6 +44355,20 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -46495,7 +46715,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
         },
         "clip_paging": {
           "$ref": "#/components/schemas/douyin_appSlidesWork.AppSlidesWork_V0.ClipPaging"
@@ -46536,9 +46757,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "type": "array",
           "items": {
@@ -46546,7 +46765,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           }
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "desc": {
           "type": "string"
@@ -46676,9 +46896,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "have_dashboard": {
           "type": "boolean"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_appSlidesWork.AppSlidesWork_V0.ImageAlbumMusicInfo"
         },
@@ -46740,7 +46958,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "object"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "is_24_story": {
           "type": "number"
@@ -46853,9 +47072,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_warn_notification": {
           "$ref": "#/components/schemas/douyin_appSlidesWork.AppSlidesWork_V0.ItemWarnNotification"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -46946,7 +47163,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "related_music_anchor": {
           "$ref": "#/components/schemas/douyin_appSlidesWork.AppSlidesWork_V0.RelatedMusicAnchor"
@@ -47038,9 +47256,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -48981,6 +49197,20 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -51407,7 +51637,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
         },
         "cmt_swt": {
           "type": "boolean"
@@ -51445,11 +51676,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "desc": {
           "type": "string"
@@ -51573,9 +51803,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "have_dashboard": {
           "type": "boolean"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_appTextWork.AppTextWork_V0.ImageAlbumMusicInfo"
         },
@@ -51610,7 +51838,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "object"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "is_24_story": {
           "type": "number"
@@ -51715,9 +51944,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "array",
           "items": {}
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -51811,7 +52038,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "related_music_anchor": {
           "$ref": "#/components/schemas/douyin_appTextWork.AppTextWork_V0.RelatedMusicAnchor"
@@ -51897,9 +52125,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -53353,6 +53579,20 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -56120,7 +56360,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
         },
         "clip_paging": {
           "$ref": "#/components/schemas/douyin_appUserVideoList.AppUserVideoList_V0.ClipPaging"
@@ -56161,11 +56402,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "danmaku_control": {
           "$ref": "#/components/schemas/douyin_appUserVideoList.AppUserVideoList_V0.DanmakuControl"
@@ -56277,9 +56517,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "have_dashboard": {
           "type": "boolean"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_appUserVideoList.AppUserVideoList_V0.ImageAlbumMusicInfo"
         },
@@ -56327,7 +56565,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "object"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "is_24_story": {
           "type": "number"
@@ -56449,9 +56688,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "label_top": {
           "$ref": "#/components/schemas/douyin_appUserVideoList.AppUserVideoList_V0.Avatar168x168"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -56538,7 +56775,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "related_music_anchor": {
           "$ref": "#/components/schemas/douyin_appUserVideoList.AppUserVideoList_V0.RelatedMusicAnchor"
@@ -56627,9 +56865,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -58550,6 +58786,20 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -60809,7 +61059,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
         },
         "cmt_swt": {
           "type": "boolean"
@@ -60847,11 +61098,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "danmaku_control": {
           "$ref": "#/components/schemas/douyin_appVideoWork.AppVideoWork_V0.DanmakuControl"
@@ -60981,9 +61231,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "have_dashboard": {
           "type": "boolean"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_appVideoWork.AppVideoWork_V0.ImageAlbumMusicInfo"
         },
@@ -61018,7 +61266,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "object"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "is_24_story": {
           "type": "number"
@@ -61125,9 +61374,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_warn_notification": {
           "$ref": "#/components/schemas/douyin_appVideoWork.AppVideoWork_V0.ItemWarnNotification"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -61218,7 +61465,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "relation_labels": {
           "type": "null"
@@ -61304,9 +61552,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -62878,6 +63124,20 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -64981,7 +65241,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
         },
         "clip_paging": {
           "$ref": "#/components/schemas/douyin_appWebCookieWork.AppParseWork_V0.ClipPaging"
@@ -65022,9 +65283,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "type": "array",
           "items": {
@@ -65032,7 +65291,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           }
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "danmaku_control": {
           "$ref": "#/components/schemas/douyin_appWebCookieWork.AppParseWork_V0.DanmakuControl"
@@ -65165,9 +65425,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "have_dashboard": {
           "type": "boolean"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_appWebCookieWork.AppParseWork_V0.ImageAlbumMusicInfo"
         },
@@ -65236,7 +65494,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "object"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "is_24_story": {
           "type": "number"
@@ -65352,9 +65611,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_warn_notification": {
           "$ref": "#/components/schemas/douyin_appWebCookieWork.AppParseWork_V0.ItemWarnNotification"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -65445,7 +65702,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "related_music_anchor": {
           "$ref": "#/components/schemas/douyin_appWebCookieWork.AppParseWork_V0.RelatedMusicAnchor"
@@ -65537,9 +65795,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -67651,6 +67907,20 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -68838,6 +69108,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_list": {
           "type": "null"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "本条评论含AI图片的原始标记；不代表作品AIGC或所有图片都是AI。"
         }
       },
       "required": [
@@ -68874,6 +69151,33 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "user_digged",
         "video_list"
       ]
+    },
+    "douyin_commentReplies.CommentReplies_V0.DouyinAiImageResource": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "uri",
+        "url_list",
+        "width",
+        "height"
+      ],
+      "additionalProperties": {}
     },
     "douyin_commentReplies.CommentReplies_V0.Extra": {
       "type": "object",
@@ -68922,6 +69226,31 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "thumb_url": {
           "$ref": "#/components/schemas/douyin_commentReplies.CommentReplies_V0.ReplyCommentImageResource"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "当前评论图片的原始AI标记。"
+        },
+        "ai_source_type": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "图片AI来源数值原值；已见0，不猜枚举，不通过存在性推断AI。"
+        },
+        "ai_url": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/douyin_commentReplies.CommentReplies_V0.DouyinAiImageResource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "AI图片资源对象，不是字符串URL；不自动下载资源。"
         }
       },
       "required": [
@@ -69354,7 +69683,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "image_list": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_commentReplies.CommentReplies_V1.ReplyCommentImage"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "ip_label": {
           "type": "string"
@@ -69424,6 +69763,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_list": {
           "type": "null"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "本条评论含AI图片的原始标记；不代表作品AIGC或所有图片都是AI。"
         }
       },
       "required": [
@@ -69462,6 +69808,33 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_list"
       ]
     },
+    "douyin_commentReplies.CommentReplies_V1.DouyinAiImageResource": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "uri",
+        "url_list",
+        "width",
+        "height"
+      ],
+      "additionalProperties": {}
+    },
     "douyin_commentReplies.CommentReplies_V1.Extra": {
       "type": "object",
       "properties": {
@@ -69490,6 +69863,82 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       },
       "required": [
         "impr_id"
+      ]
+    },
+    "douyin_commentReplies.CommentReplies_V1.ReplyCommentImage": {
+      "type": "object",
+      "properties": {
+        "crop_url": {
+          "$ref": "#/components/schemas/douyin_commentReplies.CommentReplies_V1.ReplyCommentImageResource"
+        },
+        "download_url": {
+          "$ref": "#/components/schemas/douyin_commentReplies.CommentReplies_V1.ReplyCommentImageResource"
+        },
+        "medium_url": {
+          "$ref": "#/components/schemas/douyin_commentReplies.CommentReplies_V1.ReplyCommentImageResource"
+        },
+        "origin_url": {
+          "$ref": "#/components/schemas/douyin_commentReplies.CommentReplies_V1.ReplyCommentImageResource"
+        },
+        "thumb_url": {
+          "$ref": "#/components/schemas/douyin_commentReplies.CommentReplies_V1.ReplyCommentImageResource"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "当前评论图片的原始AI标记。"
+        },
+        "ai_source_type": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "图片AI来源数值原值；已见0，不猜枚举，不通过存在性推断AI。"
+        },
+        "ai_url": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/douyin_commentReplies.CommentReplies_V1.DouyinAiImageResource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "AI图片资源对象，不是字符串URL；不自动下载资源。"
+        }
+      },
+      "required": [
+        "crop_url",
+        "medium_url",
+        "origin_url"
+      ]
+    },
+    "douyin_commentReplies.CommentReplies_V1.ReplyCommentImageResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "height",
+        "uri",
+        "url_list",
+        "width"
       ]
     },
     "douyin_commentReplies.CommentReplies_V1.TextExtra": {
@@ -69949,6 +70398,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_list": {
           "type": "null"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "本条评论含AI图片的原始标记；不代表作品AIGC或所有图片都是AI。"
         }
       },
       "required": [
@@ -70028,6 +70484,33 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "width"
       ]
     },
+    "douyin_comments.Comments_V0.DouyinAiImageResource": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "uri",
+        "url_list",
+        "width",
+        "height"
+      ],
+      "additionalProperties": {}
+    },
     "douyin_comments.Comments_V0.Extra": {
       "type": "object",
       "properties": {
@@ -70085,6 +70568,31 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "thumb_url": {
           "$ref": "#/components/schemas/douyin_comments.Comments_V0.CropUrl"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "当前评论图片的原始AI标记。"
+        },
+        "ai_source_type": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "图片AI来源数值原值；已见0，不猜枚举，不通过存在性推断AI。"
+        },
+        "ai_url": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/douyin_comments.Comments_V0.DouyinAiImageResource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "AI图片资源对象，不是字符串URL；不自动下载资源。"
         }
       },
       "required": [
@@ -70230,6 +70738,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_list": {
           "type": "null"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "本条评论含AI图片的原始标记；不代表作品AIGC或所有图片都是AI。"
         }
       },
       "required": [
@@ -70282,6 +70797,31 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "thumb_url": {
           "$ref": "#/components/schemas/douyin_comments.Comments_V0.ReplyCommentImageResource"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "当前评论图片的原始AI标记。"
+        },
+        "ai_source_type": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "图片AI来源数值原值；已见0，不猜枚举，不通过存在性推断AI。"
+        },
+        "ai_url": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/douyin_comments.Comments_V0.DouyinAiImageResource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "AI图片资源对象，不是字符串URL；不自动下载资源。"
         }
       },
       "required": [
@@ -71159,6 +71699,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_list": {
           "type": "null"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "本条评论含AI图片的原始标记；不代表作品AIGC或所有图片都是AI。"
         }
       },
       "required": [
@@ -71227,6 +71774,33 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "width"
       ]
     },
+    "douyin_comments.Comments_V1.DouyinAiImageResource": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "uri",
+        "url_list",
+        "width",
+        "height"
+      ],
+      "additionalProperties": {}
+    },
     "douyin_comments.Comments_V1.Extra": {
       "type": "object",
       "properties": {
@@ -71284,6 +71858,31 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "origin_url": {
           "$ref": "#/components/schemas/douyin_comments.Comments_V1.CropUrl"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "当前评论图片的原始AI标记。"
+        },
+        "ai_source_type": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "图片AI来源数值原值；已见0，不猜枚举，不通过存在性推断AI。"
+        },
+        "ai_url": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/douyin_comments.Comments_V1.DouyinAiImageResource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "AI图片资源对象，不是字符串URL；不自动下载资源。"
         }
       },
       "required": [
@@ -71378,7 +71977,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "image_list": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_comments.Comments_V1.ReplyCommentImage"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "ip_label": {
           "type": "string"
@@ -71443,6 +72052,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_list": {
           "type": "null"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "本条评论含AI图片的原始标记；不代表作品AIGC或所有图片都是AI。"
         }
       },
       "required": [
@@ -71476,6 +72092,82 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "user_buried",
         "user_digged",
         "video_list"
+      ]
+    },
+    "douyin_comments.Comments_V1.ReplyCommentImage": {
+      "type": "object",
+      "properties": {
+        "crop_url": {
+          "$ref": "#/components/schemas/douyin_comments.Comments_V1.ReplyCommentImageResource"
+        },
+        "download_url": {
+          "$ref": "#/components/schemas/douyin_comments.Comments_V1.ReplyCommentImageResource"
+        },
+        "medium_url": {
+          "$ref": "#/components/schemas/douyin_comments.Comments_V1.ReplyCommentImageResource"
+        },
+        "origin_url": {
+          "$ref": "#/components/schemas/douyin_comments.Comments_V1.ReplyCommentImageResource"
+        },
+        "thumb_url": {
+          "$ref": "#/components/schemas/douyin_comments.Comments_V1.ReplyCommentImageResource"
+        },
+        "is_ai_image": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "当前评论图片的原始AI标记。"
+        },
+        "ai_source_type": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "图片AI来源数值原值；已见0，不猜枚举，不通过存在性推断AI。"
+        },
+        "ai_url": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/douyin_comments.Comments_V1.DouyinAiImageResource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "AI图片资源对象，不是字符串URL；不自动下载资源。"
+        }
+      },
+      "required": [
+        "crop_url",
+        "medium_url",
+        "origin_url"
+      ]
+    },
+    "douyin_comments.Comments_V1.ReplyCommentImageResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "height",
+        "uri",
+        "url_list",
+        "width"
       ]
     },
     "douyin_comments.Comments_V1.Sticker": {
@@ -73068,9 +73760,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "interaction_stickers": {
           "type": "null"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "long_video": {
           "type": "null"
         },
@@ -73086,11 +73776,56 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video": {
           "$ref": "#/components/schemas/douyin_guestMusicAwemeList.GuestMusicAwemeList_V0.Video"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_text": {
           "type": "null"
+        },
+        "create_time": {
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
+        },
+        "ip_attribution": {
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
+        },
+        "city": {
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
+        },
+        "region": {
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
+        },
+        "is_aigc_media": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "作品级 AIGC 标记，与评论图片标记独立。"
+        },
+        "hybrid_label": {
+          "description": "作品原始平台标签；null 样本不足以确认非空结构。"
+        },
+        "cover_labels": {
+          "description": "作品封面标签原值。"
+        },
+        "item_aigc_follow_shot": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "作品 AI 相关原始字段，不推断其枚举含义。"
+        },
+        "risk_infos": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/douyin_guestMusicAwemeList.GuestMusicAwemeList_V0.DouyinWorkNoticeInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "作品原始提示；作者声明与平台AI标记文案来源，不通过type数字单独推断。"
         }
       },
       "required": [
@@ -73142,6 +73877,54 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "url_list",
         "width"
       ]
+    },
+    "douyin_guestMusicAwemeList.GuestMusicAwemeList_V0.DouyinWorkNoticeInfo": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "warn": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "type": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "risk_sink": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "vote": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": {}
     },
     "douyin_guestMusicAwemeList.GuestMusicAwemeList_V0.Extra": {
       "type": "object",
@@ -73733,6 +74516,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "verification_type": {
           "type": "number"
+        },
+        "allow_story_normal_like": {
+          "type": "boolean"
+        },
+        "story_message": {
+          "type": "number"
         }
       },
       "required": [
@@ -73944,9 +74733,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "type": "array",
           "items": {
@@ -73954,7 +74741,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           }
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "desc": {
           "type": "string"
@@ -73966,7 +74754,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "dislike_dimension_list_v2": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "distribute_circle": {
           "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.DistributeCircle"
@@ -74048,9 +74844,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "guide_scene_info": {
           "type": "object"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.ImageAlbumMusicInfo"
         },
@@ -74171,9 +74965,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_warn_notification": {
           "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.ItemWarnNotification"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -74252,7 +75044,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "relation_labels": {
           "type": "null"
@@ -74329,9 +75122,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -74355,10 +75146,69 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.XiguaBaseInfo"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "city": {
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
+        },
+        "admire_auth": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileAdmireAuth"
+        },
+        "aigc_chat_follow_shoot_property": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileAiFollowShoot"
+        },
+        "caption_template_id": {
+          "type": "number"
+        },
+        "comment_words_recommend": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileCommentWordsRecommend"
+        },
+        "common_bar_info": {
           "type": "string"
+        },
+        "entertainment_ui_config": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileEntertainmentUi"
+        },
+        "fake_horizontal_info": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileFakeHorizontal"
+        },
+        "feed_comment_panel_ai_tab": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileCommentAiTab"
+        },
+        "feed_component_decision_reasons": {
+          "type": "string"
+        },
+        "friend_interaction": {
+          "type": "number"
+        },
+        "image_ins_creation_info": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileImageCreation"
+        },
+        "interactive_info": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileInteractiveInfo"
+        },
+        "is_friend_panel": {
+          "type": "number"
+        },
+        "meta_info": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileMetaInfo"
+        },
+        "press_panel_info": {
+          "type": "string"
+        },
+        "related_music_anchor": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileRelatedMusicAnchor"
+        },
+        "suggest_words": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileSuggestWords"
+        },
+        "trends_top_music": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileTrendsMusic"
+        },
+        "unified_music_group": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileUnifiedMusicGroup"
         }
       },
       "required": [
@@ -74467,7 +75317,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "original_images",
         "pack_usage_scene_by_req_path",
         "packed_clips",
-        "pc_need_login",
         "personal_page_botton_diagnose_style",
         "photo_search_entrance",
         "play_progress",
@@ -74482,8 +75331,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "relation_labels",
         "risk_infos",
         "sec_item_id",
-        "select_anchor_expanded_content",
-        "seo_info",
         "series_basic_info",
         "series_paid_info",
         "share_info",
@@ -74517,6 +75364,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "properties": {
         "trace_info": {
           "type": "string"
+        },
+        "listen_diversion": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileListenDiversion"
+        },
+        "music_cover_listen": {
+          "type": "number"
         }
       },
       "required": [
@@ -74781,7 +75634,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         }
       },
       "required": [
-        "fail_info",
         "level"
       ]
     },
@@ -74888,6 +75740,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "recommend_reason_v2": {
           "type": "string"
+        },
+        "cover_bg_color": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileCoverBackground"
         }
       },
       "required": [
@@ -74917,6 +75772,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "input_config_text_type": {
           "type": "string"
+        },
+        "image_challenge": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileImageChallenge"
+        },
+        "is_use_preload_threshold": {
+          "type": "boolean"
+        },
+        "preload_threshold": {
+          "type": "number"
         }
       },
       "required": [
@@ -75034,6 +75898,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "index": {
+          "type": "number"
+        },
+        "preview": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileImagePreview"
         }
       },
       "required": [
@@ -75382,6 +76252,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_duration": {
           "type": "number"
+        },
+        "matched_song": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileMatchedSong"
+        },
+        "music_image_beats": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileImageBeats"
         }
       },
       "required": [
@@ -75596,6 +76472,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "width": {
           "type": "number"
+        },
+        "data_size": {
+          "type": "number"
         }
       },
       "required": [
@@ -75682,6 +76561,23 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -75914,7 +76810,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "is_delete",
         "is_prohibited",
         "listen_video_status",
-        "not_allow_soft_del_reason",
         "part_see",
         "private_status",
         "review_result"
@@ -75945,6 +76840,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "type": {
+          "type": "number"
+        },
+        "sub_type": {
           "type": "number"
         }
       },
@@ -76275,6 +77173,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "visual_search_longpress": {
           "type": "number"
+        },
+        "panel_entrance_intent": {
+          "type": "string"
+        },
+        "panel_entrance_text": {
+          "type": "string"
+        },
+        "tag_space": {
+          "type": "string"
         }
       },
       "required": [
@@ -76292,6 +77199,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "vtag_enable": {
+          "type": "boolean"
+        },
+        "default_vtag_data": {
+          "type": "string"
+        },
+        "default_vtag_enable": {
           "type": "boolean"
         }
       },
@@ -76318,6 +77231,456 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "track_info": {
           "type": "string"
+        },
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "sticker_config": {
+          "type": "string"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileAdmireAuth": {
+      "type": "object",
+      "properties": {
+        "admire_button": {
+          "type": "number"
+        },
+        "author_can_admire": {
+          "type": "number"
+        },
+        "exit_admire_in_aweme_post": {
+          "type": "number"
+        },
+        "is_admire": {
+          "type": "number"
+        },
+        "is_click_admire_icon_recently": {
+          "type": "number"
+        },
+        "is_fifty_admire_author_stable_fans": {
+          "type": "number"
+        },
+        "is_iron_fans_in_aweme_post": {
+          "type": "number"
+        },
+        "is_show_admire_button": {
+          "type": "number"
+        },
+        "is_show_admire_tab": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileAiFollowShoot": {
+      "type": "object",
+      "properties": {
+        "exclude_reason": {
+          "type": "string"
+        },
+        "extra_info": {
+          "type": "string"
+        },
+        "music_inflow_button_icon": {
+          "type": "string"
+        },
+        "music_inflow_button_text": {
+          "type": "string"
+        },
+        "should_ai_follow": {
+          "type": "boolean"
+        },
+        "sticker_detail_button_icon": {
+          "type": "string"
+        },
+        "sticker_detail_button_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileAnchorImage": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileCommentAiTab": {
+      "type": "object",
+      "properties": {
+        "fit_ai_summarize": {
+          "type": "boolean"
+        },
+        "show_comment_ai_tab": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileCommentWordsRecommend": {
+      "type": "object",
+      "properties": {
+        "zero_comment": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileCoverBackground": {
+      "type": "object",
+      "properties": {
+        "for_dark": {
+          "type": "string"
+        },
+        "for_white": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileEntertainmentUi": {
+      "type": "object",
+      "properties": {
+        "block_card_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "flow_bottom_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "landscape_block_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "guidance_buttons": {
+          "type": "null"
+        },
+        "landscape_preview_buttons": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileFakeHorizontal": {
+      "type": "object",
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        },
+        "top": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileImageBeats": {
+      "type": "object",
+      "properties": {
+        "music_image_beats_url": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileImageChallenge": {
+      "type": "object",
+      "properties": {
+        "inner_publish_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileImageCreation": {
+      "type": "object",
+      "properties": {
+        "button": {
+          "type": "string"
+        },
+        "dark_icon": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileResource"
+        },
+        "dark_panel_icon": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileResource"
+        },
+        "icon": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileResource"
+        },
+        "log_info": {
+          "type": "string"
+        },
+        "panel_icon": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileResource"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "sub_title": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileImagePreview": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "meta_key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileInteractiveInfo": {
+      "type": "object",
+      "properties": {
+        "comment_list": {
+          "type": "null"
+        },
+        "digg_list": {
+          "type": "null"
+        },
+        "digg_preload_uid_list": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileListenDiversion": {
+      "type": "object",
+      "properties": {
+        "extra": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileListenExtra"
+          }
+        },
+        "popup_scene": {
+          "type": "number"
+        },
+        "side_desc": {
+          "type": "string"
+        },
+        "sub_title_type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileListenExtra": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "val": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileMatchedSong": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileResource"
+        },
+        "dsp_name": {
+          "type": "string"
+        },
+        "full_clip_id": {
+          "type": "string"
+        },
+        "group_id": {
+          "type": "string"
+        },
+        "h5_url": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileMetaInfo": {
+      "type": "object",
+      "properties": {
+        "req_time": {
+          "type": "number"
+        },
+        "sec_uid": {
+          "type": "string"
+        },
+        "source": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileRelatedMusicAnchor": {
+      "type": "object",
+      "properties": {
+        "extra": {
+          "type": "string"
+        },
+        "image_url": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileAnchorImage"
+        },
+        "priority": {
+          "type": "number"
+        },
+        "schema_url": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileSuggestGroup": {
+      "type": "object",
+      "properties": {
+        "extra_info": {
+          "type": "string"
+        },
+        "hint_text": {
+          "type": "string"
+        },
+        "icon_url": {
+          "type": "string"
+        },
+        "scene": {
+          "type": "string"
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileSuggestWord"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileSuggestWord": {
+      "type": "object",
+      "properties": {
+        "info": {
+          "type": "string"
+        },
+        "word": {
+          "type": "string"
+        },
+        "word_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileSuggestWords": {
+      "type": "object",
+      "properties": {
+        "suggest_words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileSuggestGroup"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileTrendsMusic": {
+      "type": "object",
+      "properties": {
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V0.WorkMobileUnifiedMusicGroup": {
+      "type": "object",
+      "properties": {
+        "major_ug_id": {
+          "type": "string"
+        },
+        "minor_ug_id": {
+          "type": "string"
+        },
+        "ug_id": {
+          "type": "string"
         }
       },
       "additionalProperties": {}
@@ -76342,6 +77705,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "type": {
+          "type": "number"
         }
       },
       "additionalProperties": {}
@@ -76617,6 +77986,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "verification_type": {
           "type": "number"
+        },
+        "story_message": {
+          "type": "number"
         }
       },
       "required": [
@@ -76811,7 +78183,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V1.CommentPermissionInfo"
         },
         "comment_words_recommend": {
-          "type": "object"
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V1.WorkMobileCommentWordsRecommend"
         },
         "commerce_config_data": {
           "type": "null"
@@ -76825,11 +78197,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "desc": {
           "type": "string"
@@ -76841,10 +78212,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "dislike_dimension_list_v2": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V1.DislikeDimensionListV2"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V1.DislikeDimensionListV2"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "distribute_circle": {
           "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V1.DistributeCircle"
@@ -76941,9 +78319,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "has_trends": {
           "type": "number"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V1.ImageAlbumMusicInfo"
         },
@@ -76995,10 +78371,11 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           ]
         },
         "interactive_info": {
-          "type": "object"
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V1.WorkMobileInteractiveInfo"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "is_24_story": {
           "type": "number"
@@ -77063,9 +78440,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_warn_notification": {
           "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V1.ItemWarnNotification"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -77144,7 +78519,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "related_music_anchor": {
           "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V1.RelatedMusicAnchor"
@@ -77230,9 +78606,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -77256,13 +78630,18 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V1.XiguaBaseInfo"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
+        },
+        "fake_horizontal_info": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V1.WorkMobileFakeHorizontal"
+        },
+        "trends_top_music": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V1.WorkMobileTrendsMusic"
         }
       },
       "required": [
         "activity_video_type",
-        "admire_auth",
-        "aigc_chat_follow_shoot_property",
         "anchors",
         "authentication_token",
         "author",
@@ -77277,7 +78656,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "can_be_oc_cover",
         "can_cache_to_local",
         "caption",
-        "caption_template_id",
         "cf_assets_type",
         "cf_recheck_ts",
         "challenge_position",
@@ -77287,9 +78665,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "comment_gid",
         "comment_list",
         "comment_permission_info",
-        "comment_words_recommend",
         "commerce_config_data",
-        "common_bar_info",
         "component_control",
         "component_info_v2",
         "cover_labels",
@@ -77310,18 +78686,14 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "ent_log_extra",
         "entertainment_product_info",
         "entertainment_recommend_info",
-        "entertainment_ui_config",
         "entertainment_video_paid_way",
         "entertainment_video_type",
         "f_s_grouth_property",
         "fall_card_struct",
         "feed_comment_config",
-        "feed_comment_panel_ai_tab",
-        "feed_component_decision_reasons",
         "flash_mob_trends",
         "follow_shoot_clip_info",
         "follow_shoot_property",
-        "friend_interaction",
         "friend_recommend_info",
         "game_tag_info",
         "geofencing",
@@ -77334,7 +78706,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "image_comment",
         "image_crop_ctrl",
         "image_infos",
-        "image_ins_creation_info",
         "image_item_quality_level",
         "image_list",
         "images",
@@ -77342,15 +78713,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "impression_data",
         "incentive_item_type",
         "interaction_stickers",
-        "interactive_info",
-        "ip_attribution",
         "is_24_story",
         "is_25_story",
         "is_ads",
         "is_aigc_media",
         "is_collects_selected",
         "is_duet_sing",
-        "is_friend_panel",
         "is_from_ad_auth",
         "is_image_beat",
         "is_life_item",
@@ -77370,7 +78738,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "long_video",
         "mark_largely_following",
         "media_type",
-        "meta_info",
         "music",
         "nickname_position",
         "origin_comment_ids",
@@ -77384,7 +78751,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "photo_search_entrance",
         "play_progress",
         "position",
-        "press_panel_info",
         "preview_title",
         "preview_video_status",
         "product_genre_info",
@@ -77392,7 +78758,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "publish_plus_alienation",
         "rate",
         "region",
-        "related_music_anchor",
         "relation_labels",
         "risk_infos",
         "sec_item_id",
@@ -77407,11 +78772,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "social_tag_list",
         "statistics",
         "status",
-        "suggest_words",
         "text_extra",
         "trends_event_track",
         "trends_infos",
-        "unified_music_group",
         "uniqid_position",
         "user_digged",
         "user_recommend_status",
@@ -77435,6 +78798,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "trace_info": {
           "type": "string"
+        },
+        "music_cover_listen": {
+          "type": "number"
         }
       },
       "required": [
@@ -77640,6 +79006,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "landscape_block_buttons": {
           "type": "array",
           "items": {}
+        },
+        "guidance_buttons": {
+          "type": "null"
+        },
+        "landscape_preview_buttons": {
+          "type": "null"
         }
       },
       "required": [
@@ -77904,6 +79276,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "index": {
+          "type": "number"
+        },
+        "preview": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V1.WorkMobileImagePreview"
         }
       },
       "required": [
@@ -78702,6 +80080,23 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -79340,6 +80735,111 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "track_info": {
           "type": "string"
+        },
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "sticker_config": {
+          "type": "string"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V1.WorkMobileCommentWordsRecommend": {
+      "type": "object",
+      "properties": {
+        "zero_comment": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V1.WorkMobileFakeHorizontal": {
+      "type": "object",
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        },
+        "top": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V1.WorkMobileImagePreview": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "meta_key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V1.WorkMobileInteractiveInfo": {
+      "type": "object",
+      "properties": {
+        "comment_list": {
+          "type": "null"
+        },
+        "digg_list": {
+          "type": "null"
+        },
+        "digg_preload_uid_list": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V1.WorkMobileResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_imageAlbumWork.ImageAlbumWork_V1.WorkMobileTrendsMusic": {
+      "type": "object",
+      "properties": {
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_imageAlbumWork.ImageAlbumWork_V1.WorkMobileResource"
         }
       },
       "additionalProperties": {}
@@ -79364,6 +80864,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "type": {
+          "type": "number"
         }
       },
       "additionalProperties": {}
@@ -82050,6 +83556,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "webcast_preview_labels": {
           "type": "null"
+        },
+        "allow_story_normal_like": {
+          "type": "boolean"
+        },
+        "story_message": {
+          "type": "number"
         }
       },
       "required": [
@@ -82455,14 +83967,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "type": "null"
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "danmaku_control": {
           "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.DanmakuControl"
@@ -82477,7 +83988,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "dislike_dimension_list_v2": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "distribute_circle": {
           "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.DistributeCircle"
@@ -82580,9 +84099,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "guide_scene_info": {
           "type": "object"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.ImageAlbumMusicInfo"
         },
@@ -82602,7 +84119,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "images": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkImage"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "img_bitrate": {
           "type": "null"
@@ -82614,7 +84141,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "interaction_stickers": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkInteractionSticker"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "interest_points": {
           "type": "null"
@@ -82679,9 +84216,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "jump_tab_info_list": {
           "type": "null"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -82778,7 +84313,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "relation_labels": {
           "type": "null"
@@ -82876,9 +84412,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -82903,6 +84437,71 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "yumme_recreason": {
           "type": "null"
+        },
+        "ip_attribution": {
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
+        },
+        "city": {
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
+        },
+        "admire_auth": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileAdmireAuth"
+        },
+        "aigc_chat_follow_shoot_property": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileAiFollowShoot"
+        },
+        "caption_template_id": {
+          "type": "number"
+        },
+        "comment_words_recommend": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileCommentWordsRecommend"
+        },
+        "common_bar_info": {
+          "type": "string"
+        },
+        "entertainment_ui_config": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileEntertainmentUi"
+        },
+        "fake_horizontal_info": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileFakeHorizontal"
+        },
+        "feed_comment_panel_ai_tab": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileCommentAiTab"
+        },
+        "feed_component_decision_reasons": {
+          "type": "string"
+        },
+        "friend_interaction": {
+          "type": "number"
+        },
+        "image_ins_creation_info": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileImageCreation"
+        },
+        "interactive_info": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileInteractiveInfo"
+        },
+        "is_friend_panel": {
+          "type": "number"
+        },
+        "meta_info": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileMetaInfo"
+        },
+        "press_panel_info": {
+          "type": "string"
+        },
+        "related_music_anchor": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileRelatedMusicAnchor"
+        },
+        "trends_top_music": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileTrendsMusic"
+        },
+        "unified_music_group": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileUnifiedMusicGroup"
+        },
+        "vtag_search": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileVtagSearch"
         }
       },
       "required": [
@@ -83024,10 +84623,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "original_images",
         "pack_usage_scene_by_req_path",
         "packed_clips",
-        "pc_need_login",
         "personal_page_botton_diagnose_style",
         "photo_search_entrance",
-        "play_progress",
         "position",
         "prevent_download",
         "preview_title",
@@ -83043,8 +84640,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "reply_smart_emojis",
         "risk_infos",
         "sec_item_id",
-        "select_anchor_expanded_content",
-        "seo_info",
         "series_basic_info",
         "series_paid_info",
         "share_info",
@@ -83083,6 +84678,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "properties": {
         "trace_info": {
           "type": "string"
+        },
+        "listen_diversion": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileListenDiversion"
+        },
+        "music_cover_listen": {
+          "type": "number"
         }
       },
       "required": [
@@ -83486,7 +85087,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         }
       },
       "required": [
-        "fail_info",
         "level"
       ]
     },
@@ -83619,6 +85219,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "recommend_reason_v2": {
           "type": "string"
+        },
+        "cover_bg_color": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileCoverBackground"
         }
       },
       "required": [
@@ -83652,6 +85255,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "input_config_text_type": {
           "type": "string"
+        },
+        "image_challenge": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileImageChallenge"
+        },
+        "is_use_preload_threshold": {
+          "type": "boolean"
+        },
+        "preload_threshold": {
+          "type": "number"
         }
       },
       "required": [
@@ -84193,6 +85805,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_duration": {
           "type": "number"
+        },
+        "matched_song": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileMatchedSong"
+        },
+        "music_image_beats": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileImageBeats"
         }
       },
       "required": [
@@ -84396,6 +86014,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "width": {
           "type": "number"
+        },
+        "data_size": {
+          "type": "number"
         }
       },
       "required": [
@@ -84467,6 +86088,23 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -84756,7 +86394,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "is_delete",
         "is_prohibited",
         "listen_video_status",
-        "not_allow_soft_del_reason",
         "part_see",
         "private_status",
         "review_result"
@@ -84837,6 +86474,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "type": {
+          "type": "number"
+        },
+        "sub_type": {
           "type": "number"
         }
       },
@@ -84967,7 +86607,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "duration",
         "dynamic_cover",
         "format",
-        "gaussian_cover",
         "height",
         "is_h265",
         "is_source_HDR",
@@ -85115,6 +86754,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "is_show_img_entrance": {
           "type": "boolean"
+        },
+        "panel_entrance_intent": {
+          "type": "string"
+        },
+        "panel_entrance_text": {
+          "type": "string"
+        },
+        "tag_space": {
+          "type": "string"
         }
       },
       "required": [
@@ -85142,6 +86790,524 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "word",
         "word_id"
       ]
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkImage": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "download_url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "clip_type": {
+          "type": "number"
+        },
+        "interaction_stickers": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkInteractionSticker"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "index": {
+          "type": "number"
+        },
+        "preview": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileImagePreview"
+        }
+      },
+      "required": [
+        "uri",
+        "url_list",
+        "width",
+        "height"
+      ],
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkInteractionSticker": {
+      "type": "object",
+      "properties": {
+        "image_index": {
+          "type": "number"
+        },
+        "tag_interaction": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkStickerTag"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "track_info": {
+          "type": "string"
+        },
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "sticker_config": {
+          "type": "string"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileAdmireAuth": {
+      "type": "object",
+      "properties": {
+        "admire_button": {
+          "type": "number"
+        },
+        "author_can_admire": {
+          "type": "number"
+        },
+        "exit_admire_in_aweme_post": {
+          "type": "number"
+        },
+        "is_admire": {
+          "type": "number"
+        },
+        "is_click_admire_icon_recently": {
+          "type": "number"
+        },
+        "is_fifty_admire_author_stable_fans": {
+          "type": "number"
+        },
+        "is_iron_fans_in_aweme_post": {
+          "type": "number"
+        },
+        "is_show_admire_button": {
+          "type": "number"
+        },
+        "is_show_admire_tab": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileAiFollowShoot": {
+      "type": "object",
+      "properties": {
+        "exclude_reason": {
+          "type": "string"
+        },
+        "extra_info": {
+          "type": "string"
+        },
+        "music_inflow_button_icon": {
+          "type": "string"
+        },
+        "music_inflow_button_text": {
+          "type": "string"
+        },
+        "should_ai_follow": {
+          "type": "boolean"
+        },
+        "sticker_detail_button_icon": {
+          "type": "string"
+        },
+        "sticker_detail_button_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileAnchorImage": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileCommentAiTab": {
+      "type": "object",
+      "properties": {
+        "fit_ai_summarize": {
+          "type": "boolean"
+        },
+        "show_comment_ai_tab": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileCommentWordsRecommend": {
+      "type": "object",
+      "properties": {
+        "zero_comment": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileCoverBackground": {
+      "type": "object",
+      "properties": {
+        "for_dark": {
+          "type": "string"
+        },
+        "for_white": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileEntertainmentUi": {
+      "type": "object",
+      "properties": {
+        "block_card_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "flow_bottom_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "landscape_block_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "guidance_buttons": {
+          "type": "null"
+        },
+        "landscape_preview_buttons": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileFakeHorizontal": {
+      "type": "object",
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        },
+        "top": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileImageBeats": {
+      "type": "object",
+      "properties": {
+        "music_image_beats_url": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileImageChallenge": {
+      "type": "object",
+      "properties": {
+        "inner_publish_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileImageCreation": {
+      "type": "object",
+      "properties": {
+        "button": {
+          "type": "string"
+        },
+        "dark_icon": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileResource"
+        },
+        "dark_panel_icon": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileResource"
+        },
+        "icon": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileResource"
+        },
+        "log_info": {
+          "type": "string"
+        },
+        "panel_icon": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileResource"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "sub_title": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileImagePreview": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "meta_key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileInteractiveInfo": {
+      "type": "object",
+      "properties": {
+        "comment_list": {
+          "type": "null"
+        },
+        "digg_list": {
+          "type": "null"
+        },
+        "digg_preload_uid_list": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileListenDiversion": {
+      "type": "object",
+      "properties": {
+        "extra": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileListenExtra"
+          }
+        },
+        "popup_scene": {
+          "type": "number"
+        },
+        "side_desc": {
+          "type": "string"
+        },
+        "sub_title_type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileListenExtra": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "val": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileMatchedSong": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileResource"
+        },
+        "dsp_name": {
+          "type": "string"
+        },
+        "full_clip_id": {
+          "type": "string"
+        },
+        "group_id": {
+          "type": "string"
+        },
+        "h5_url": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileMetaInfo": {
+      "type": "object",
+      "properties": {
+        "req_time": {
+          "type": "number"
+        },
+        "sec_uid": {
+          "type": "string"
+        },
+        "source": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileRelatedMusicAnchor": {
+      "type": "object",
+      "properties": {
+        "extra": {
+          "type": "string"
+        },
+        "image_url": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileAnchorImage"
+        },
+        "priority": {
+          "type": "number"
+        },
+        "schema_url": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileTrendsMusic": {
+      "type": "object",
+      "properties": {
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_mixAweme.MixAweme_V0.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileUnifiedMusicGroup": {
+      "type": "object",
+      "properties": {
+        "major_ug_id": {
+          "type": "string"
+        },
+        "minor_ug_id": {
+          "type": "string"
+        },
+        "ug_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkMobileVtagSearch": {
+      "type": "object",
+      "properties": {
+        "default_vtag_data": {
+          "type": "string"
+        },
+        "default_vtag_enable": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_mixAweme.MixAweme_V0.WorkStickerTag": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "custom_tag": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
     },
     "douyin_mixAweme.MixAweme_V0.XiguaBaseInfo": {
       "type": "object",
@@ -85963,9 +88129,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "anyOf": [
             {
@@ -85980,7 +88144,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           ]
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "danmaku_control": {
           "$ref": "#/components/schemas/douyin_musicAwemeList.MusicAwemeList_V0.DanmakuControl"
@@ -86264,7 +88429,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "relation_labels": {
           "type": "null"
@@ -86364,6 +88530,41 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "yumme_recreason": {
           "type": "null"
+        },
+        "ip_attribution": {
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
+        },
+        "city": {
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
+        },
+        "is_aigc_media": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "作品级 AIGC 标记，与评论图片标记独立。"
+        },
+        "hybrid_label": {
+          "description": "作品原始平台标签；null 样本不足以确认非空结构。"
+        },
+        "label_top_text": {
+          "description": "作品顶部标签原值，不通过任意正文匹配 AI。"
+        },
+        "video_labels": {
+          "description": "作品视频标签原值。"
+        },
+        "risk_infos": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/douyin_musicAwemeList.MusicAwemeList_V0.DouyinWorkNoticeInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "作品原始提示；作者声明与平台AI标记文案来源，不通过type数字单独推断。"
         }
       },
       "required": [
@@ -86743,6 +88944,54 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "distribute_type",
         "is_campus"
       ]
+    },
+    "douyin_musicAwemeList.MusicAwemeList_V0.DouyinWorkNoticeInfo": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "warn": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "type": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "risk_sink": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "vote": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": {}
     },
     "douyin_musicAwemeList.MusicAwemeList_V0.EntLogExtra": {
       "type": "object",
@@ -87285,7 +89534,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "string"
         },
         "id": {
-          "type": "string"
+          "type": [
+            "number",
+            "string"
+          ]
         },
         "id_str": {
           "type": "string"
@@ -87479,7 +89731,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "owner_id",
         "owner_nickname",
         "pgc_music_type",
-        "play_url",
         "position",
         "prevent_download",
         "prevent_item_download_status",
@@ -87654,6 +89905,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           }
         },
         "width": {
+          "type": "number"
+        },
+        "data_size": {
           "type": "number"
         }
       },
@@ -88467,11 +90721,246 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "properties": {
         "is_luna_user": {
           "type": "boolean"
+        },
+        "has_copyright": {
+          "type": "boolean"
+        },
+        "is_favorite": {
+          "type": "boolean"
+        },
+        "mapping_song_id": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "mapping_song_id_str": {
+          "type": "string"
         }
       },
       "required": [
         "is_luna_user"
       ]
+    },
+    "douyin_musicInfo.MusicInfo_V0.MusicActivityResourceInfo": {
+      "type": "object",
+      "properties": {
+        "configuration_id": {
+          "type": "string"
+        },
+        "configuration_type": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        },
+        "skip_frequency_control": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "configuration_id",
+        "configuration_type",
+        "icon",
+        "link",
+        "skip_frequency_control"
+      ],
+      "additionalProperties": {}
+    },
+    "douyin_musicInfo.MusicInfo_V0.MusicCoverResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "uri",
+        "url_list"
+      ]
+    },
+    "douyin_musicInfo.MusicInfo_V0.MusicDiversion": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicDiversionResource"
+        },
+        "hit_strategy": {
+          "type": "number"
+        },
+        "hit_strategy_v2": {
+          "type": "number"
+        },
+        "luna_song_id": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "middle_page_color": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicDiversionColor"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "collect_status": {
+          "type": "number"
+        },
+        "is_same": {
+          "type": "boolean"
+        },
+        "luna_author_info": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicDiversionAuthor"
+        },
+        "scene": {
+          "type": "number"
+        },
+        "show_head": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "author",
+        "cover_medium",
+        "hit_strategy",
+        "hit_strategy_v2",
+        "luna_song_id",
+        "middle_page_color",
+        "title"
+      ],
+      "additionalProperties": {}
+    },
+    "douyin_musicInfo.MusicInfo_V0.MusicDiversionAuthor": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "secret_id": {
+          "type": "string"
+        },
+        "sign": {
+          "type": "string"
+        },
+        "uid": {
+          "type": [
+            "number",
+            "string"
+          ]
+        }
+      },
+      "required": [
+        "author"
+      ],
+      "additionalProperties": {}
+    },
+    "douyin_musicInfo.MusicInfo_V0.MusicDiversionColor": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "value"
+      ],
+      "additionalProperties": {}
+    },
+    "douyin_musicInfo.MusicInfo_V0.MusicDiversionResource": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "uri",
+        "url_list"
+      ],
+      "additionalProperties": {}
+    },
+    "douyin_musicInfo.MusicInfo_V0.MusicFsKaraoke": {
+      "type": "object",
+      "properties": {
+        "can_karaoke": {
+          "type": "boolean"
+        },
+        "deny_reason": {
+          "type": "string"
+        },
+        "karaoke_schema": {
+          "type": "string"
+        },
+        "karaoke_song_id": {
+          "type": "string"
+        },
+        "karaoke_song_name": {
+          "type": "string"
+        },
+        "music_caption_type": {
+          "type": "string"
+        },
+        "music_caption_url": {
+          "type": "string"
+        },
+        "song_url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "can_karaoke"
+      ],
+      "additionalProperties": {}
+    },
+    "douyin_musicInfo.MusicInfo_V0.MusicImageBeats": {
+      "type": "object",
+      "properties": {
+        "music_image_beats_url": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicResource"
+        }
+      },
+      "required": [
+        "music_image_beats_url"
+      ],
+      "additionalProperties": {}
     },
     "douyin_musicInfo.MusicInfo_V0.MusicInfo": {
       "type": "object",
@@ -88523,13 +91012,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.AvatarLarge"
         },
         "cover_large": {
-          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.AvatarLarge"
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicCoverResource"
         },
         "cover_medium": {
-          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.AvatarLarge"
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicCoverResource"
         },
         "cover_thumb": {
-          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.AvatarLarge"
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicCoverResource"
         },
         "dmv_auto_show": {
           "type": "boolean"
@@ -88551,7 +91040,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "string"
         },
         "id": {
-          "type": "number"
+          "type": [
+            "number",
+            "string"
+          ]
         },
         "id_str": {
           "type": "string"
@@ -88705,6 +91197,33 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_duration": {
           "type": "number"
+        },
+        "diversion_code": {
+          "type": "number"
+        },
+        "music_diversion": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicDiversion"
+        },
+        "luna_song": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicLunaSong"
+        },
+        "matched_song": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicMatchedSong"
+        },
+        "matched_pgc_sound": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicMatchedPgcSound"
+        },
+        "song": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicSong"
+        },
+        "music_image_beats": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicImageBeats"
+        },
+        "strong_beat_url": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicResource"
+        },
+        "unified_music_group": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicUnifiedGroup"
         }
       },
       "required": [
@@ -88753,7 +91272,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "owner_handle",
         "owner_nickname",
         "pgc_music_type",
-        "play_url",
         "position",
         "prevent_download",
         "prevent_item_download_status",
@@ -88778,6 +91296,208 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_duration"
       ]
     },
+    "douyin_musicInfo.MusicInfo_V0.MusicLunaSong": {
+      "type": "object",
+      "properties": {
+        "luna_copyright": {
+          "type": "boolean"
+        },
+        "luna_song_id": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "luna_song_id_str": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "luna_copyright",
+        "luna_song_id",
+        "luna_song_id_str"
+      ],
+      "additionalProperties": {}
+    },
+    "douyin_musicInfo.MusicInfo_V0.MusicMatchedPgcSound": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicResource"
+        },
+        "id": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "mixed_author": {
+          "type": "string"
+        },
+        "mixed_title": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "author",
+        "cover_medium",
+        "id",
+        "mixed_author",
+        "mixed_title",
+        "title"
+      ],
+      "additionalProperties": {}
+    },
+    "douyin_musicInfo.MusicInfo_V0.MusicMatchedSong": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicResource"
+        },
+        "dsp_name": {
+          "type": "string"
+        },
+        "full_clip_id": {
+          "type": "string"
+        },
+        "group_id": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "h5_url": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "source_id": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "author",
+        "cover_medium",
+        "dsp_name",
+        "full_clip_id",
+        "group_id",
+        "h5_url",
+        "id",
+        "source_id",
+        "title"
+      ],
+      "additionalProperties": {}
+    },
+    "douyin_musicInfo.MusicInfo_V0.MusicResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "height",
+        "uri",
+        "url_list",
+        "width"
+      ],
+      "additionalProperties": {}
+    },
+    "douyin_musicInfo.MusicInfo_V0.MusicSong": {
+      "type": "object",
+      "properties": {
+        "artists": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "chorus_v3_infos": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "id_str": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "artists",
+        "chorus_v3_infos",
+        "id",
+        "id_str"
+      ],
+      "additionalProperties": {}
+    },
+    "douyin_musicInfo.MusicInfo_V0.MusicUnifiedGroup": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "medium_cover_url": {
+          "$ref": "#/components/schemas/douyin_musicInfo.MusicInfo_V0.MusicDiversionResource"
+        },
+        "song_id": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
     "douyin_musicInfo.MusicInfo_V0.PlayUrl": {
       "type": "object",
       "properties": {
@@ -88797,6 +91517,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           }
         },
         "width": {
+          "type": "number"
+        },
+        "data_size": {
           "type": "number"
         }
       },
@@ -89267,6 +91990,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "verification_type": {
           "type": "number"
+        },
+        "allow_story_normal_like": {
+          "type": "boolean"
+        },
+        "story_message": {
+          "type": "number"
         }
       },
       "required": [
@@ -89504,9 +92233,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "type": "array",
           "items": {
@@ -89514,7 +92241,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           }
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "danmaku_control": {
           "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.DanmakuControl"
@@ -89529,7 +92257,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "dislike_dimension_list_v2": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "distribute_circle": {
           "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.DistributeCircle"
@@ -89623,9 +92359,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "horizontal_type": {
           "type": "number"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.ImageAlbumMusicInfo"
         },
@@ -89760,9 +92494,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "array",
           "items": {}
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -89850,7 +92582,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "related_music_anchor": {
           "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.RelatedMusicAnchor"
@@ -89933,9 +92666,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -89959,10 +92690,60 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.XiguaBaseInfo"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "city": {
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
+        },
+        "admire_auth": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileAdmireAuth"
+        },
+        "aigc_chat_follow_shoot_property": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileAiFollowShoot"
+        },
+        "caption_template_id": {
+          "type": "number"
+        },
+        "comment_words_recommend": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileCommentWordsRecommend"
+        },
+        "common_bar_info": {
           "type": "string"
+        },
+        "entertainment_ui_config": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileEntertainmentUi"
+        },
+        "fake_horizontal_info": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileFakeHorizontal"
+        },
+        "feed_comment_panel_ai_tab": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileCommentAiTab"
+        },
+        "friend_interaction": {
+          "type": "number"
+        },
+        "image_ins_creation_info": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileImageCreation"
+        },
+        "interactive_info": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileInteractiveInfo"
+        },
+        "is_friend_panel": {
+          "type": "number"
+        },
+        "meta_info": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileMetaInfo"
+        },
+        "press_panel_info": {
+          "type": "string"
+        },
+        "trends_top_music": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileTrendsMusic"
+        },
+        "unified_music_group": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileUnifiedMusicGroup"
         }
       },
       "required": [
@@ -90065,7 +92846,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "original_images",
         "pack_usage_scene_by_req_path",
         "packed_clips",
-        "pc_need_login",
         "personal_page_botton_diagnose_style",
         "photo_search_entrance",
         "play_progress",
@@ -90080,8 +92860,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "relation_labels",
         "risk_infos",
         "sec_item_id",
-        "select_anchor_expanded_content",
-        "seo_info",
         "series_basic_info",
         "series_paid_info",
         "share_info",
@@ -90114,6 +92892,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "properties": {
         "trace_info": {
           "type": "string"
+        },
+        "listen_diversion": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileListenDiversion"
+        },
+        "music_cover_listen": {
+          "type": "number"
         }
       },
       "required": [
@@ -90659,6 +93443,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "recommend_reason_v2": {
           "type": "string"
+        },
+        "cover_bg_color": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileCoverBackground"
         }
       },
       "required": [
@@ -90691,6 +93478,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "input_config_text_type": {
           "type": "string"
+        },
+        "image_challenge": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileImageChallenge"
+        },
+        "is_use_preload_threshold": {
+          "type": "boolean"
+        },
+        "preload_threshold": {
+          "type": "number"
         }
       },
       "required": [
@@ -90847,6 +93643,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "width": {
           "type": "number"
+        },
+        "data_size": {
+          "type": "number"
         }
       },
       "required": [
@@ -90905,6 +93704,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "index": {
+          "type": "number"
+        },
+        "preview": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileImagePreview"
         }
       },
       "required": [
@@ -91298,6 +94103,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_duration": {
           "type": "number"
+        },
+        "matched_song": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileMatchedSong"
+        },
+        "music_image_beats": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileImageBeats"
         }
       },
       "required": [
@@ -91656,6 +94467,23 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -91880,7 +94708,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "is_delete",
         "is_prohibited",
         "listen_video_status",
-        "not_allow_soft_del_reason",
         "part_see",
         "private_status",
         "review_result"
@@ -91974,6 +94801,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "type": {
+          "type": "number"
+        },
+        "sub_type": {
           "type": "number"
         }
       },
@@ -92383,6 +95213,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "visual_search_longpress": {
           "type": "number"
+        },
+        "panel_entrance_intent": {
+          "type": "string"
+        },
+        "panel_entrance_text": {
+          "type": "string"
+        },
+        "tag_space": {
+          "type": "string"
         }
       },
       "required": [
@@ -92399,6 +95238,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "vtag_enable": {
+          "type": "boolean"
+        },
+        "default_vtag_data": {
+          "type": "string"
+        },
+        "default_vtag_enable": {
           "type": "boolean"
         }
       },
@@ -92444,6 +95289,369 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "track_info": {
           "type": "string"
+        },
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "sticker_config": {
+          "type": "string"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileAdmireAuth": {
+      "type": "object",
+      "properties": {
+        "admire_button": {
+          "type": "number"
+        },
+        "author_can_admire": {
+          "type": "number"
+        },
+        "exit_admire_in_aweme_post": {
+          "type": "number"
+        },
+        "is_admire": {
+          "type": "number"
+        },
+        "is_click_admire_icon_recently": {
+          "type": "number"
+        },
+        "is_fifty_admire_author_stable_fans": {
+          "type": "number"
+        },
+        "is_iron_fans_in_aweme_post": {
+          "type": "number"
+        },
+        "is_show_admire_button": {
+          "type": "number"
+        },
+        "is_show_admire_tab": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileAiFollowShoot": {
+      "type": "object",
+      "properties": {
+        "exclude_reason": {
+          "type": "string"
+        },
+        "extra_info": {
+          "type": "string"
+        },
+        "music_inflow_button_icon": {
+          "type": "string"
+        },
+        "music_inflow_button_text": {
+          "type": "string"
+        },
+        "should_ai_follow": {
+          "type": "boolean"
+        },
+        "sticker_detail_button_icon": {
+          "type": "string"
+        },
+        "sticker_detail_button_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileCommentAiTab": {
+      "type": "object",
+      "properties": {
+        "fit_ai_summarize": {
+          "type": "boolean"
+        },
+        "show_comment_ai_tab": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileCommentWordsRecommend": {
+      "type": "object",
+      "properties": {
+        "zero_comment": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileCoverBackground": {
+      "type": "object",
+      "properties": {
+        "for_dark": {
+          "type": "string"
+        },
+        "for_white": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileEntertainmentUi": {
+      "type": "object",
+      "properties": {
+        "block_card_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "flow_bottom_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "landscape_block_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "guidance_buttons": {
+          "type": "null"
+        },
+        "landscape_preview_buttons": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileFakeHorizontal": {
+      "type": "object",
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        },
+        "top": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileImageBeats": {
+      "type": "object",
+      "properties": {
+        "music_image_beats_url": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileImageChallenge": {
+      "type": "object",
+      "properties": {
+        "inner_publish_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileImageCreation": {
+      "type": "object",
+      "properties": {
+        "button": {
+          "type": "string"
+        },
+        "dark_icon": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileResource"
+        },
+        "dark_panel_icon": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileResource"
+        },
+        "icon": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileResource"
+        },
+        "log_info": {
+          "type": "string"
+        },
+        "panel_icon": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileResource"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "sub_title": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileImagePreview": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "meta_key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileInteractiveInfo": {
+      "type": "object",
+      "properties": {
+        "comment_list": {
+          "type": "null"
+        },
+        "digg_list": {
+          "type": "null"
+        },
+        "digg_preload_uid_list": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileListenDiversion": {
+      "type": "object",
+      "properties": {
+        "extra": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileListenExtra"
+          }
+        },
+        "popup_scene": {
+          "type": "number"
+        },
+        "side_desc": {
+          "type": "string"
+        },
+        "sub_title_type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileListenExtra": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "val": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileMatchedSong": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileResource"
+        },
+        "dsp_name": {
+          "type": "string"
+        },
+        "full_clip_id": {
+          "type": "string"
+        },
+        "group_id": {
+          "type": "string"
+        },
+        "h5_url": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileMetaInfo": {
+      "type": "object",
+      "properties": {
+        "req_time": {
+          "type": "number"
+        },
+        "sec_uid": {
+          "type": "string"
+        },
+        "source": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileTrendsMusic": {
+      "type": "object",
+      "properties": {
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V0.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V0.WorkMobileUnifiedMusicGroup": {
+      "type": "object",
+      "properties": {
+        "major_ug_id": {
+          "type": "string"
+        },
+        "minor_ug_id": {
+          "type": "string"
+        },
+        "ug_id": {
+          "type": "string"
         }
       },
       "additionalProperties": {}
@@ -92468,6 +95676,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "type": {
+          "type": "number"
         }
       },
       "additionalProperties": {}
@@ -92743,6 +95957,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "verification_type": {
           "type": "number"
+        },
+        "story_message": {
+          "type": "number"
         }
       },
       "required": [
@@ -92937,7 +96154,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V1.CommentPermissionInfo"
         },
         "comment_words_recommend": {
-          "type": "object"
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V1.WorkMobileCommentWordsRecommend"
         },
         "commerce_config_data": {
           "type": "null"
@@ -92951,11 +96168,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "desc": {
           "type": "string"
@@ -92967,10 +96183,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "dislike_dimension_list_v2": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V1.DislikeDimensionListV2"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V1.DislikeDimensionListV2"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "distribute_circle": {
           "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V1.DistributeCircle"
@@ -93067,9 +96290,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "has_trends": {
           "type": "number"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V1.ImageAlbumMusicInfo"
         },
@@ -93121,10 +96342,11 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           ]
         },
         "interactive_info": {
-          "type": "object"
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V1.WorkMobileInteractiveInfo"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "is_24_story": {
           "type": "number"
@@ -93189,9 +96411,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_warn_notification": {
           "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V1.ItemWarnNotification"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -93270,7 +96490,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "related_music_anchor": {
           "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V1.RelatedMusicAnchor"
@@ -93356,9 +96577,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -93382,13 +96601,18 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V1.XiguaBaseInfo"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
+        },
+        "fake_horizontal_info": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V1.WorkMobileFakeHorizontal"
+        },
+        "trends_top_music": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V1.WorkMobileTrendsMusic"
         }
       },
       "required": [
         "activity_video_type",
-        "admire_auth",
-        "aigc_chat_follow_shoot_property",
         "anchors",
         "authentication_token",
         "author",
@@ -93403,7 +96627,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "can_be_oc_cover",
         "can_cache_to_local",
         "caption",
-        "caption_template_id",
         "cf_assets_type",
         "cf_recheck_ts",
         "challenge_position",
@@ -93413,9 +96636,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "comment_gid",
         "comment_list",
         "comment_permission_info",
-        "comment_words_recommend",
         "commerce_config_data",
-        "common_bar_info",
         "component_control",
         "component_info_v2",
         "cover_labels",
@@ -93436,18 +96657,14 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "ent_log_extra",
         "entertainment_product_info",
         "entertainment_recommend_info",
-        "entertainment_ui_config",
         "entertainment_video_paid_way",
         "entertainment_video_type",
         "f_s_grouth_property",
         "fall_card_struct",
         "feed_comment_config",
-        "feed_comment_panel_ai_tab",
-        "feed_component_decision_reasons",
         "flash_mob_trends",
         "follow_shoot_clip_info",
         "follow_shoot_property",
-        "friend_interaction",
         "friend_recommend_info",
         "game_tag_info",
         "geofencing",
@@ -93460,7 +96677,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "image_comment",
         "image_crop_ctrl",
         "image_infos",
-        "image_ins_creation_info",
         "image_item_quality_level",
         "image_list",
         "images",
@@ -93468,15 +96684,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "impression_data",
         "incentive_item_type",
         "interaction_stickers",
-        "interactive_info",
-        "ip_attribution",
         "is_24_story",
         "is_25_story",
         "is_ads",
         "is_aigc_media",
         "is_collects_selected",
         "is_duet_sing",
-        "is_friend_panel",
         "is_from_ad_auth",
         "is_image_beat",
         "is_life_item",
@@ -93496,7 +96709,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "long_video",
         "mark_largely_following",
         "media_type",
-        "meta_info",
         "music",
         "nickname_position",
         "origin_comment_ids",
@@ -93510,7 +96722,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "photo_search_entrance",
         "play_progress",
         "position",
-        "press_panel_info",
         "preview_title",
         "preview_video_status",
         "product_genre_info",
@@ -93518,7 +96729,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "publish_plus_alienation",
         "rate",
         "region",
-        "related_music_anchor",
         "relation_labels",
         "risk_infos",
         "sec_item_id",
@@ -93533,11 +96743,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "social_tag_list",
         "statistics",
         "status",
-        "suggest_words",
         "text_extra",
         "trends_event_track",
         "trends_infos",
-        "unified_music_group",
         "uniqid_position",
         "user_digged",
         "user_recommend_status",
@@ -93561,6 +96769,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "trace_info": {
           "type": "string"
+        },
+        "music_cover_listen": {
+          "type": "number"
         }
       },
       "required": [
@@ -93766,6 +96977,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "landscape_block_buttons": {
           "type": "array",
           "items": {}
+        },
+        "guidance_buttons": {
+          "type": "null"
+        },
+        "landscape_preview_buttons": {
+          "type": "null"
         }
       },
       "required": [
@@ -94030,6 +97247,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "index": {
+          "type": "number"
+        },
+        "preview": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V1.WorkMobileImagePreview"
         }
       },
       "required": [
@@ -94828,6 +98051,23 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -95466,6 +98706,111 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "track_info": {
           "type": "string"
+        },
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "sticker_config": {
+          "type": "string"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V1.WorkMobileCommentWordsRecommend": {
+      "type": "object",
+      "properties": {
+        "zero_comment": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V1.WorkMobileFakeHorizontal": {
+      "type": "object",
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        },
+        "top": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V1.WorkMobileImagePreview": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "meta_key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V1.WorkMobileInteractiveInfo": {
+      "type": "object",
+      "properties": {
+        "comment_list": {
+          "type": "null"
+        },
+        "digg_list": {
+          "type": "null"
+        },
+        "digg_preload_uid_list": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V1.WorkMobileResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_parseWork.ParseWork_V1.WorkMobileTrendsMusic": {
+      "type": "object",
+      "properties": {
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_parseWork.ParseWork_V1.WorkMobileResource"
         }
       },
       "additionalProperties": {}
@@ -95490,6 +98835,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "type": {
+          "type": "number"
         }
       },
       "additionalProperties": {}
@@ -112130,6 +115481,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "verification_type": {
           "type": "number"
+        },
+        "allow_story_normal_like": {
+          "type": "boolean"
+        },
+        "story_message": {
+          "type": "number"
         }
       },
       "required": [
@@ -112322,9 +115679,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "type": "array",
           "items": {
@@ -112332,7 +115687,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           }
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "desc": {
           "type": "string"
@@ -112344,7 +115700,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "dislike_dimension_list_v2": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "distribute_circle": {
           "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.DistributeCircle"
@@ -112426,9 +115790,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "guide_scene_info": {
           "type": "object"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.ImageAlbumMusicInfo"
         },
@@ -112541,9 +115903,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_warn_notification": {
           "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.ItemWarnNotification"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -112619,7 +115979,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "related_music_anchor": {
           "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.RelatedMusicAnchor"
@@ -112702,9 +116063,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -112725,10 +116084,66 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.XiguaBaseInfo"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "city": {
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
+        },
+        "admire_auth": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileAdmireAuth"
+        },
+        "aigc_chat_follow_shoot_property": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileAiFollowShoot"
+        },
+        "caption_template_id": {
+          "type": "number"
+        },
+        "comment_words_recommend": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileCommentWordsRecommend"
+        },
+        "common_bar_info": {
           "type": "string"
+        },
+        "entertainment_ui_config": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileEntertainmentUi"
+        },
+        "fake_horizontal_info": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileFakeHorizontal"
+        },
+        "feed_comment_panel_ai_tab": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileCommentAiTab"
+        },
+        "feed_component_decision_reasons": {
+          "type": "string"
+        },
+        "friend_interaction": {
+          "type": "number"
+        },
+        "image_ins_creation_info": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileImageCreation"
+        },
+        "interactive_info": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileInteractiveInfo"
+        },
+        "is_friend_panel": {
+          "type": "number"
+        },
+        "meta_info": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileMetaInfo"
+        },
+        "press_panel_info": {
+          "type": "string"
+        },
+        "trends_top_music": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileTrendsMusic"
+        },
+        "unified_music_group": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileUnifiedMusicGroup"
+        },
+        "vtag_search": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileVtagSearch"
         }
       },
       "required": [
@@ -112840,7 +116255,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "original_images",
         "pack_usage_scene_by_req_path",
         "packed_clips",
-        "pc_need_login",
         "personal_page_botton_diagnose_style",
         "photo_search_entrance",
         "play_progress",
@@ -112852,12 +116266,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "publish_plus_alienation",
         "rate",
         "region",
-        "related_music_anchor",
         "relation_labels",
         "risk_infos",
         "sec_item_id",
-        "select_anchor_expanded_content",
-        "seo_info",
         "series_basic_info",
         "series_paid_info",
         "share_info",
@@ -112869,7 +116280,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "social_tag_list",
         "statistics",
         "status",
-        "suggest_words",
         "text_extra",
         "trends_event_track",
         "uniqid_position",
@@ -112891,6 +116301,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "properties": {
         "trace_info": {
           "type": "string"
+        },
+        "listen_diversion": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileListenDiversion"
+        },
+        "music_cover_listen": {
+          "type": "number"
         }
       },
       "required": [
@@ -113046,7 +116462,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         }
       },
       "required": [
-        "fail_info",
         "level"
       ]
     },
@@ -113131,6 +116546,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "properties": {
         "recommend_reason_v2": {
           "type": "string"
+        },
+        "cover_bg_color": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileCoverBackground"
         }
       },
       "required": [
@@ -113160,6 +116578,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "input_config_text_type": {
           "type": "string"
+        },
+        "image_challenge": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileImageChallenge"
+        },
+        "is_use_preload_threshold": {
+          "type": "boolean"
+        },
+        "preload_threshold": {
+          "type": "number"
         }
       },
       "required": [
@@ -113272,6 +116699,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "index": {
+          "type": "number"
+        },
+        "preview": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileImagePreview"
         }
       },
       "required": [
@@ -113633,6 +117066,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_duration": {
           "type": "number"
+        },
+        "matched_song": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileMatchedSong"
+        },
+        "music_image_beats": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileImageBeats"
         }
       },
       "required": [
@@ -113824,6 +117263,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "width": {
           "type": "number"
+        },
+        "data_size": {
+          "type": "number"
         }
       },
       "required": [
@@ -113937,6 +117379,23 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -114142,7 +117601,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "is_delete",
         "is_prohibited",
         "listen_video_status",
-        "not_allow_soft_del_reason",
         "part_see",
         "private_status",
         "review_result"
@@ -114217,6 +117675,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "type": {
+          "type": "number"
+        },
+        "sub_type": {
           "type": "number"
         }
       },
@@ -114537,6 +117998,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "is_show_img_entrance": {
           "type": "boolean"
+        },
+        "panel_entrance_intent": {
+          "type": "string"
+        },
+        "panel_entrance_text": {
+          "type": "string"
+        },
+        "tag_space": {
+          "type": "string"
         }
       },
       "required": [
@@ -114583,6 +118053,381 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "track_info": {
           "type": "string"
+        },
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "sticker_config": {
+          "type": "string"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileAdmireAuth": {
+      "type": "object",
+      "properties": {
+        "admire_button": {
+          "type": "number"
+        },
+        "author_can_admire": {
+          "type": "number"
+        },
+        "exit_admire_in_aweme_post": {
+          "type": "number"
+        },
+        "is_admire": {
+          "type": "number"
+        },
+        "is_click_admire_icon_recently": {
+          "type": "number"
+        },
+        "is_fifty_admire_author_stable_fans": {
+          "type": "number"
+        },
+        "is_iron_fans_in_aweme_post": {
+          "type": "number"
+        },
+        "is_show_admire_button": {
+          "type": "number"
+        },
+        "is_show_admire_tab": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileAiFollowShoot": {
+      "type": "object",
+      "properties": {
+        "exclude_reason": {
+          "type": "string"
+        },
+        "extra_info": {
+          "type": "string"
+        },
+        "music_inflow_button_icon": {
+          "type": "string"
+        },
+        "music_inflow_button_text": {
+          "type": "string"
+        },
+        "should_ai_follow": {
+          "type": "boolean"
+        },
+        "sticker_detail_button_icon": {
+          "type": "string"
+        },
+        "sticker_detail_button_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileCommentAiTab": {
+      "type": "object",
+      "properties": {
+        "fit_ai_summarize": {
+          "type": "boolean"
+        },
+        "show_comment_ai_tab": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileCommentWordsRecommend": {
+      "type": "object",
+      "properties": {
+        "zero_comment": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileCoverBackground": {
+      "type": "object",
+      "properties": {
+        "for_dark": {
+          "type": "string"
+        },
+        "for_white": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileEntertainmentUi": {
+      "type": "object",
+      "properties": {
+        "block_card_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "flow_bottom_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "landscape_block_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "guidance_buttons": {
+          "type": "null"
+        },
+        "landscape_preview_buttons": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileFakeHorizontal": {
+      "type": "object",
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        },
+        "top": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileImageBeats": {
+      "type": "object",
+      "properties": {
+        "music_image_beats_url": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileImageChallenge": {
+      "type": "object",
+      "properties": {
+        "inner_publish_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileImageCreation": {
+      "type": "object",
+      "properties": {
+        "button": {
+          "type": "string"
+        },
+        "dark_icon": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileResource"
+        },
+        "dark_panel_icon": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileResource"
+        },
+        "icon": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileResource"
+        },
+        "log_info": {
+          "type": "string"
+        },
+        "panel_icon": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileResource"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "sub_title": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileImagePreview": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "meta_key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileInteractiveInfo": {
+      "type": "object",
+      "properties": {
+        "comment_list": {
+          "type": "null"
+        },
+        "digg_list": {
+          "type": "null"
+        },
+        "digg_preload_uid_list": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileListenDiversion": {
+      "type": "object",
+      "properties": {
+        "extra": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileListenExtra"
+          }
+        },
+        "popup_scene": {
+          "type": "number"
+        },
+        "side_desc": {
+          "type": "string"
+        },
+        "sub_title_type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileListenExtra": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "val": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileMatchedSong": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileResource"
+        },
+        "dsp_name": {
+          "type": "string"
+        },
+        "full_clip_id": {
+          "type": "string"
+        },
+        "group_id": {
+          "type": "string"
+        },
+        "h5_url": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileMetaInfo": {
+      "type": "object",
+      "properties": {
+        "req_time": {
+          "type": "number"
+        },
+        "sec_uid": {
+          "type": "string"
+        },
+        "source": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileTrendsMusic": {
+      "type": "object",
+      "properties": {
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V0.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileUnifiedMusicGroup": {
+      "type": "object",
+      "properties": {
+        "major_ug_id": {
+          "type": "string"
+        },
+        "minor_ug_id": {
+          "type": "string"
+        },
+        "ug_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V0.WorkMobileVtagSearch": {
+      "type": "object",
+      "properties": {
+        "default_vtag_data": {
+          "type": "string"
+        },
+        "default_vtag_enable": {
+          "type": "boolean"
         }
       },
       "additionalProperties": {}
@@ -114607,6 +118452,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "type": {
+          "type": "number"
         }
       },
       "additionalProperties": {}
@@ -114797,6 +118648,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "verification_type": {
+          "type": "number"
+        },
+        "allow_story_normal_like": {
+          "type": "boolean"
+        },
+        "story_message": {
           "type": "number"
         }
       },
@@ -115003,9 +118860,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "type": "array",
           "items": {
@@ -115013,7 +118868,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           }
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "desc": {
           "type": "string"
@@ -115025,7 +118881,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "dislike_dimension_list_v2": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "distribute_circle": {
           "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.DistributeCircle"
@@ -115107,9 +118971,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "guide_scene_info": {
           "type": "object"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.ImageAlbumMusicInfo"
         },
@@ -115222,9 +119084,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_warn_notification": {
           "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.ItemWarnNotification"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -115300,7 +119160,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "relation_labels": {
           "type": "null"
@@ -115377,9 +119238,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -115400,10 +119259,72 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.XiguaBaseInfo"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "city": {
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
+        },
+        "admire_auth": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileAdmireAuth"
+        },
+        "aigc_chat_follow_shoot_property": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileAiFollowShoot"
+        },
+        "caption_template_id": {
+          "type": "number"
+        },
+        "comment_words_recommend": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileCommentWordsRecommend"
+        },
+        "common_bar_info": {
           "type": "string"
+        },
+        "entertainment_ui_config": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileEntertainmentUi"
+        },
+        "fake_horizontal_info": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileFakeHorizontal"
+        },
+        "feed_comment_panel_ai_tab": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileCommentAiTab"
+        },
+        "feed_component_decision_reasons": {
+          "type": "string"
+        },
+        "friend_interaction": {
+          "type": "number"
+        },
+        "image_ins_creation_info": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileImageCreation"
+        },
+        "interactive_info": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileInteractiveInfo"
+        },
+        "is_friend_panel": {
+          "type": "number"
+        },
+        "meta_info": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileMetaInfo"
+        },
+        "press_panel_info": {
+          "type": "string"
+        },
+        "related_music_anchor": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileRelatedMusicAnchor"
+        },
+        "suggest_words": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileSuggestWords"
+        },
+        "trends_top_music": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileTrendsMusic"
+        },
+        "unified_music_group": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileUnifiedMusicGroup"
+        },
+        "vtag_search": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileVtagSearch"
         }
       },
       "required": [
@@ -115516,7 +119437,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "original_images",
         "pack_usage_scene_by_req_path",
         "packed_clips",
-        "pc_need_login",
         "personal_page_botton_diagnose_style",
         "photo_search_entrance",
         "play_progress",
@@ -115531,8 +119451,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "relation_labels",
         "risk_infos",
         "sec_item_id",
-        "select_anchor_expanded_content",
-        "seo_info",
         "series_basic_info",
         "series_paid_info",
         "share_info",
@@ -115565,6 +119483,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "properties": {
         "trace_info": {
           "type": "string"
+        },
+        "listen_diversion": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileListenDiversion"
+        },
+        "music_cover_listen": {
+          "type": "number"
         }
       },
       "required": [
@@ -115783,7 +119707,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         }
       },
       "required": [
-        "fail_info",
         "level"
       ]
     },
@@ -115887,6 +119810,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "properties": {
         "recommend_reason_v2": {
           "type": "string"
+        },
+        "cover_bg_color": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileCoverBackground"
         }
       },
       "required": [
@@ -115916,6 +119842,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "input_config_text_type": {
           "type": "string"
+        },
+        "image_challenge": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileImageChallenge"
+        },
+        "is_use_preload_threshold": {
+          "type": "boolean"
+        },
+        "preload_threshold": {
+          "type": "number"
         }
       },
       "required": [
@@ -116053,6 +119988,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "index": {
+          "type": "number"
+        },
+        "preview": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileImagePreview"
         }
       },
       "required": [
@@ -116426,6 +120367,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_duration": {
           "type": "number"
+        },
+        "matched_song": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileMatchedSong"
+        },
+        "music_image_beats": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileImageBeats"
         }
       },
       "required": [
@@ -116594,6 +120541,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "width": {
           "type": "number"
+        },
+        "data_size": {
+          "type": "number"
         }
       },
       "required": [
@@ -116665,6 +120615,23 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -116913,7 +120880,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "is_delete",
         "is_prohibited",
         "listen_video_status",
-        "not_allow_soft_del_reason",
         "part_see",
         "private_status",
         "review_result"
@@ -116944,6 +120910,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "type": {
+          "type": "number"
+        },
+        "sub_type": {
           "type": "number"
         }
       },
@@ -117264,6 +121233,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "is_show_img_entrance": {
           "type": "boolean"
+        },
+        "panel_entrance_intent": {
+          "type": "string"
+        },
+        "panel_entrance_text": {
+          "type": "string"
+        },
+        "tag_space": {
+          "type": "string"
         }
       },
       "required": [
@@ -117291,6 +121269,468 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "track_info": {
           "type": "string"
+        },
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "sticker_config": {
+          "type": "string"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileAdmireAuth": {
+      "type": "object",
+      "properties": {
+        "admire_button": {
+          "type": "number"
+        },
+        "author_can_admire": {
+          "type": "number"
+        },
+        "exit_admire_in_aweme_post": {
+          "type": "number"
+        },
+        "is_admire": {
+          "type": "number"
+        },
+        "is_click_admire_icon_recently": {
+          "type": "number"
+        },
+        "is_fifty_admire_author_stable_fans": {
+          "type": "number"
+        },
+        "is_iron_fans_in_aweme_post": {
+          "type": "number"
+        },
+        "is_show_admire_button": {
+          "type": "number"
+        },
+        "is_show_admire_tab": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileAiFollowShoot": {
+      "type": "object",
+      "properties": {
+        "exclude_reason": {
+          "type": "string"
+        },
+        "extra_info": {
+          "type": "string"
+        },
+        "music_inflow_button_icon": {
+          "type": "string"
+        },
+        "music_inflow_button_text": {
+          "type": "string"
+        },
+        "should_ai_follow": {
+          "type": "boolean"
+        },
+        "sticker_detail_button_icon": {
+          "type": "string"
+        },
+        "sticker_detail_button_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileAnchorImage": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileCommentAiTab": {
+      "type": "object",
+      "properties": {
+        "fit_ai_summarize": {
+          "type": "boolean"
+        },
+        "show_comment_ai_tab": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileCommentWordsRecommend": {
+      "type": "object",
+      "properties": {
+        "zero_comment": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileCoverBackground": {
+      "type": "object",
+      "properties": {
+        "for_dark": {
+          "type": "string"
+        },
+        "for_white": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileEntertainmentUi": {
+      "type": "object",
+      "properties": {
+        "block_card_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "flow_bottom_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "landscape_block_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "guidance_buttons": {
+          "type": "null"
+        },
+        "landscape_preview_buttons": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileFakeHorizontal": {
+      "type": "object",
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        },
+        "top": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileImageBeats": {
+      "type": "object",
+      "properties": {
+        "music_image_beats_url": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileImageChallenge": {
+      "type": "object",
+      "properties": {
+        "inner_publish_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileImageCreation": {
+      "type": "object",
+      "properties": {
+        "button": {
+          "type": "string"
+        },
+        "dark_icon": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileResource"
+        },
+        "dark_panel_icon": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileResource"
+        },
+        "icon": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileResource"
+        },
+        "log_info": {
+          "type": "string"
+        },
+        "panel_icon": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileResource"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "sub_title": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileImagePreview": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "meta_key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileInteractiveInfo": {
+      "type": "object",
+      "properties": {
+        "comment_list": {
+          "type": "null"
+        },
+        "digg_list": {
+          "type": "null"
+        },
+        "digg_preload_uid_list": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileListenDiversion": {
+      "type": "object",
+      "properties": {
+        "extra": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileListenExtra"
+          }
+        },
+        "popup_scene": {
+          "type": "number"
+        },
+        "side_desc": {
+          "type": "string"
+        },
+        "sub_title_type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileListenExtra": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "val": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileMatchedSong": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileResource"
+        },
+        "dsp_name": {
+          "type": "string"
+        },
+        "full_clip_id": {
+          "type": "string"
+        },
+        "group_id": {
+          "type": "string"
+        },
+        "h5_url": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileMetaInfo": {
+      "type": "object",
+      "properties": {
+        "req_time": {
+          "type": "number"
+        },
+        "sec_uid": {
+          "type": "string"
+        },
+        "source": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileRelatedMusicAnchor": {
+      "type": "object",
+      "properties": {
+        "extra": {
+          "type": "string"
+        },
+        "image_url": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileAnchorImage"
+        },
+        "priority": {
+          "type": "number"
+        },
+        "schema_url": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileSuggestGroup": {
+      "type": "object",
+      "properties": {
+        "extra_info": {
+          "type": "string"
+        },
+        "hint_text": {
+          "type": "string"
+        },
+        "icon_url": {
+          "type": "string"
+        },
+        "scene": {
+          "type": "string"
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileSuggestWord"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileSuggestWord": {
+      "type": "object",
+      "properties": {
+        "info": {
+          "type": "string"
+        },
+        "word": {
+          "type": "string"
+        },
+        "word_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileSuggestWords": {
+      "type": "object",
+      "properties": {
+        "suggest_words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileSuggestGroup"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileTrendsMusic": {
+      "type": "object",
+      "properties": {
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V1.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileUnifiedMusicGroup": {
+      "type": "object",
+      "properties": {
+        "major_ug_id": {
+          "type": "string"
+        },
+        "minor_ug_id": {
+          "type": "string"
+        },
+        "ug_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V1.WorkMobileVtagSearch": {
+      "type": "object",
+      "properties": {
+        "default_vtag_data": {
+          "type": "string"
+        },
+        "default_vtag_enable": {
+          "type": "boolean"
         }
       },
       "additionalProperties": {}
@@ -117315,6 +121755,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "type": {
+          "type": "number"
         }
       },
       "additionalProperties": {}
@@ -117404,6 +121850,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "string"
         },
         "sticker_detail_button_text": {
+          "type": "string"
+        },
+        "extra_info": {
           "type": "string"
         }
       },
@@ -117784,7 +122233,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V2.CommentPermissionInfo"
         },
         "comment_words_recommend": {
-          "type": "object"
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V2.WorkMobileCommentWordsRecommend"
         },
         "commerce_config_data": {
           "type": "null"
@@ -117798,9 +122247,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "type": "array",
           "items": {
@@ -117808,7 +122255,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           }
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "desc": {
           "type": "string"
@@ -117820,10 +122268,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "dislike_dimension_list_v2": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V2.DislikeDimensionListV2"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V2.DislikeDimensionListV2"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "distribute_circle": {
           "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V2.DistributeCircle"
@@ -117917,9 +122372,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "guide_scene_info": {
           "type": "object"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V2.ImageAlbumMusicInfo"
         },
@@ -117967,10 +122420,11 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           ]
         },
         "interactive_info": {
-          "type": "object"
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V2.WorkMobileInteractiveInfo"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "is_24_story": {
           "type": "number"
@@ -118041,9 +122495,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_warn_notification": {
           "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V2.ItemWarnNotification"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -118122,7 +122574,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "related_music_anchor": {
           "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V2.RelatedMusicAnchor"
@@ -118202,9 +122655,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -118228,13 +122679,21 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V2.XiguaBaseInfo"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
+        },
+        "fake_horizontal_info": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V2.WorkMobileFakeHorizontal"
+        },
+        "is_friend_panel": {
+          "type": "number"
+        },
+        "trends_top_music": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V2.WorkMobileTrendsMusic"
         }
       },
       "required": [
         "activity_video_type",
-        "admire_auth",
-        "aigc_chat_follow_shoot_property",
         "anchors",
         "authentication_token",
         "author",
@@ -118248,7 +122707,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "boost_status",
         "can_cache_to_local",
         "caption",
-        "caption_template_id",
         "cf_assets_type",
         "cf_recheck_ts",
         "challenge_position",
@@ -118259,9 +122717,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "comment_gid",
         "comment_list",
         "comment_permission_info",
-        "comment_words_recommend",
         "commerce_config_data",
-        "common_bar_info",
         "component_control",
         "component_info_v2",
         "cover_labels",
@@ -118283,18 +122739,14 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "ent_log_extra",
         "entertainment_product_info",
         "entertainment_recommend_info",
-        "entertainment_ui_config",
         "entertainment_video_paid_way",
         "entertainment_video_type",
         "f_s_grouth_property",
         "fall_card_struct",
         "feed_comment_config",
-        "feed_comment_panel_ai_tab",
-        "feed_component_decision_reasons",
         "flash_mob_trends",
         "follow_shoot_clip_info",
         "follow_shoot_property",
-        "friend_interaction",
         "friend_recommend_info",
         "game_tag_info",
         "geofencing",
@@ -118306,15 +122758,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "image_comment",
         "image_crop_ctrl",
         "image_infos",
-        "image_ins_creation_info",
         "image_list",
         "images",
         "img_bitrate",
         "impression_data",
         "incentive_item_type",
         "interaction_stickers",
-        "interactive_info",
-        "ip_attribution",
         "is_24_story",
         "is_25_story",
         "is_ads",
@@ -118343,7 +122792,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "long_video",
         "mark_largely_following",
         "media_type",
-        "meta_info",
         "music",
         "nickname_position",
         "origin_comment_ids",
@@ -118357,7 +122805,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "photo_search_entrance",
         "play_progress",
         "position",
-        "press_panel_info",
         "preview_title",
         "preview_video_status",
         "product_genre_info",
@@ -118365,7 +122812,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "publish_plus_alienation",
         "rate",
         "region",
-        "related_music_anchor",
         "relation_labels",
         "risk_infos",
         "sec_item_id",
@@ -118380,10 +122826,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "social_tag_list",
         "statistics",
         "status",
-        "suggest_words",
         "text_extra",
         "trends_event_track",
-        "unified_music_group",
         "uniqid_position",
         "user_digged",
         "user_recommend_status",
@@ -118407,6 +122851,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "trace_info": {
           "type": "string"
+        },
+        "music_cover_listen": {
+          "type": "number"
         }
       },
       "required": [
@@ -118625,6 +123072,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "landscape_block_buttons": {
           "type": "array",
           "items": {}
+        },
+        "guidance_buttons": {
+          "type": "null"
+        },
+        "landscape_preview_buttons": {
+          "type": "null"
         }
       },
       "required": [
@@ -119441,6 +123894,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_duration": {
           "type": "number"
+        },
+        "music_image_beats": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V2.WorkMobileImageBeats"
         }
       },
       "required": [
@@ -119771,6 +124227,23 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -120088,6 +124561,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "type": "object",
       "properties": {
         "ug_id": {
+          "type": "string"
+        },
+        "major_ug_id": {
+          "type": "string"
+        },
+        "minor_ug_id": {
           "type": "string"
         }
       },
@@ -120478,6 +124957,105 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "track_info": {
           "type": "string"
+        },
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "sticker_config": {
+          "type": "string"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V2.WorkMobileCommentWordsRecommend": {
+      "type": "object",
+      "properties": {
+        "zero_comment": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V2.WorkMobileFakeHorizontal": {
+      "type": "object",
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        },
+        "top": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V2.WorkMobileImageBeats": {
+      "type": "object",
+      "properties": {
+        "music_image_beats_url": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V2.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V2.WorkMobileInteractiveInfo": {
+      "type": "object",
+      "properties": {
+        "comment_list": {
+          "type": "null"
+        },
+        "digg_list": {
+          "type": "null"
+        },
+        "digg_preload_uid_list": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V2.WorkMobileResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_slidesWork.SlidesWork_V2.WorkMobileTrendsMusic": {
+      "type": "object",
+      "properties": {
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_slidesWork.SlidesWork_V2.WorkMobileResource"
         }
       },
       "additionalProperties": {}
@@ -120502,6 +125080,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "type": {
+          "type": "number"
         }
       },
       "additionalProperties": {}
@@ -120946,6 +125530,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "verification_type": {
           "type": "number"
+        },
+        "allow_story_normal_like": {
+          "type": "boolean"
+        },
+        "story_message": {
+          "type": "number"
         }
       },
       "required": [
@@ -121169,11 +125759,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "desc": {
           "type": "string"
@@ -121185,7 +125774,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "dislike_dimension_list_v2": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "distribute_circle": {
           "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.DistributeCircle"
@@ -121264,9 +125861,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "guide_scene_info": {
           "type": "object"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.ImageAlbumMusicInfo"
         },
@@ -121378,9 +125973,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "array",
           "items": {}
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -121459,7 +126052,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "relation_labels": {
           "type": "null"
@@ -121539,9 +126133,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -121562,10 +126154,69 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.XiguaBaseInfo"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "city": {
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
+        },
+        "admire_auth": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileAdmireAuth"
+        },
+        "aigc_chat_follow_shoot_property": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileAiFollowShoot"
+        },
+        "caption_template_id": {
+          "type": "number"
+        },
+        "comment_words_recommend": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileCommentWordsRecommend"
+        },
+        "common_bar_info": {
           "type": "string"
+        },
+        "entertainment_ui_config": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileEntertainmentUi"
+        },
+        "fake_horizontal_info": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileFakeHorizontal"
+        },
+        "feed_comment_panel_ai_tab": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileCommentAiTab"
+        },
+        "feed_component_decision_reasons": {
+          "type": "string"
+        },
+        "friend_interaction": {
+          "type": "number"
+        },
+        "image_ins_creation_info": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileImageCreation"
+        },
+        "interactive_info": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileInteractiveInfo"
+        },
+        "is_friend_panel": {
+          "type": "number"
+        },
+        "meta_info": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileMetaInfo"
+        },
+        "press_panel_info": {
+          "type": "string"
+        },
+        "related_music_anchor": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileRelatedMusicAnchor"
+        },
+        "trends_top_music": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileTrendsMusic"
+        },
+        "unified_music_group": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileUnifiedMusicGroup"
+        },
+        "vtag_search": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileVtagSearch"
         }
       },
       "required": [
@@ -121674,7 +126325,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "original_images",
         "pack_usage_scene_by_req_path",
         "packed_clips",
-        "pc_need_login",
         "personal_page_botton_diagnose_style",
         "photo_search_entrance",
         "play_progress",
@@ -121689,8 +126339,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "relation_labels",
         "risk_infos",
         "sec_item_id",
-        "select_anchor_expanded_content",
-        "seo_info",
         "series_basic_info",
         "series_paid_info",
         "share_info",
@@ -121702,7 +126350,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "social_tag_list",
         "statistics",
         "status",
-        "suggest_words",
         "text_extra",
         "trends_event_track",
         "uniqid_position",
@@ -121724,6 +126371,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "properties": {
         "trace_info": {
           "type": "string"
+        },
+        "listen_diversion": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileListenDiversion"
+        },
+        "music_cover_listen": {
+          "type": "number"
         }
       },
       "required": [
@@ -121862,7 +126515,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         }
       },
       "required": [
-        "fail_info",
         "level"
       ]
     },
@@ -121966,6 +126618,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "properties": {
         "recommend_reason_v2": {
           "type": "string"
+        },
+        "cover_bg_color": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileCoverBackground"
         }
       },
       "required": [
@@ -121995,6 +126650,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "input_config_text_type": {
           "type": "string"
+        },
+        "image_challenge": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileImageChallenge"
+        },
+        "is_use_preload_threshold": {
+          "type": "boolean"
+        },
+        "preload_threshold": {
+          "type": "number"
         }
       },
       "required": [
@@ -122391,6 +127055,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_duration": {
           "type": "number"
+        },
+        "matched_song": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileMatchedSong"
+        },
+        "music_image_beats": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileImageBeats"
         }
       },
       "required": [
@@ -122514,6 +127184,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "width": {
           "type": "number"
+        },
+        "data_size": {
+          "type": "number"
         }
       },
       "required": [
@@ -122578,6 +127251,23 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -122834,7 +127524,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "is_delete",
         "is_prohibited",
         "listen_video_status",
-        "not_allow_soft_del_reason",
         "part_see",
         "private_status",
         "review_result"
@@ -122909,6 +127598,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "type": {
+          "type": "number"
+        },
+        "sub_type": {
           "type": "number"
         }
       },
@@ -123118,6 +127810,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "is_show_img_entrance": {
           "type": "boolean"
+        },
+        "panel_entrance_intent": {
+          "type": "string"
+        },
+        "panel_entrance_text": {
+          "type": "string"
+        },
+        "tag_space": {
+          "type": "string"
         }
       },
       "required": [
@@ -123185,6 +127886,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "index": {
+          "type": "number"
+        },
+        "preview": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileImagePreview"
         }
       },
       "required": [
@@ -123213,6 +127920,417 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "track_info": {
           "type": "string"
+        },
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "sticker_config": {
+          "type": "string"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileAdmireAuth": {
+      "type": "object",
+      "properties": {
+        "admire_button": {
+          "type": "number"
+        },
+        "author_can_admire": {
+          "type": "number"
+        },
+        "exit_admire_in_aweme_post": {
+          "type": "number"
+        },
+        "is_admire": {
+          "type": "number"
+        },
+        "is_click_admire_icon_recently": {
+          "type": "number"
+        },
+        "is_fifty_admire_author_stable_fans": {
+          "type": "number"
+        },
+        "is_iron_fans_in_aweme_post": {
+          "type": "number"
+        },
+        "is_show_admire_button": {
+          "type": "number"
+        },
+        "is_show_admire_tab": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileAiFollowShoot": {
+      "type": "object",
+      "properties": {
+        "exclude_reason": {
+          "type": "string"
+        },
+        "extra_info": {
+          "type": "string"
+        },
+        "music_inflow_button_icon": {
+          "type": "string"
+        },
+        "music_inflow_button_text": {
+          "type": "string"
+        },
+        "should_ai_follow": {
+          "type": "boolean"
+        },
+        "sticker_detail_button_icon": {
+          "type": "string"
+        },
+        "sticker_detail_button_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileAnchorImage": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileCommentAiTab": {
+      "type": "object",
+      "properties": {
+        "fit_ai_summarize": {
+          "type": "boolean"
+        },
+        "show_comment_ai_tab": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileCommentWordsRecommend": {
+      "type": "object",
+      "properties": {
+        "zero_comment": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileCoverBackground": {
+      "type": "object",
+      "properties": {
+        "for_dark": {
+          "type": "string"
+        },
+        "for_white": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileEntertainmentUi": {
+      "type": "object",
+      "properties": {
+        "block_card_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "flow_bottom_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "landscape_block_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "guidance_buttons": {
+          "type": "null"
+        },
+        "landscape_preview_buttons": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileFakeHorizontal": {
+      "type": "object",
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        },
+        "top": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileImageBeats": {
+      "type": "object",
+      "properties": {
+        "music_image_beats_url": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileImageChallenge": {
+      "type": "object",
+      "properties": {
+        "inner_publish_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileImageCreation": {
+      "type": "object",
+      "properties": {
+        "button": {
+          "type": "string"
+        },
+        "dark_icon": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileResource"
+        },
+        "dark_panel_icon": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileResource"
+        },
+        "icon": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileResource"
+        },
+        "log_info": {
+          "type": "string"
+        },
+        "panel_icon": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileResource"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "sub_title": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileImagePreview": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "meta_key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileInteractiveInfo": {
+      "type": "object",
+      "properties": {
+        "comment_list": {
+          "type": "null"
+        },
+        "digg_list": {
+          "type": "null"
+        },
+        "digg_preload_uid_list": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileListenDiversion": {
+      "type": "object",
+      "properties": {
+        "extra": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileListenExtra"
+          }
+        },
+        "popup_scene": {
+          "type": "number"
+        },
+        "side_desc": {
+          "type": "string"
+        },
+        "sub_title_type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileListenExtra": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "val": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileMatchedSong": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileResource"
+        },
+        "dsp_name": {
+          "type": "string"
+        },
+        "full_clip_id": {
+          "type": "string"
+        },
+        "group_id": {
+          "type": "string"
+        },
+        "h5_url": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileMetaInfo": {
+      "type": "object",
+      "properties": {
+        "req_time": {
+          "type": "number"
+        },
+        "sec_uid": {
+          "type": "string"
+        },
+        "source": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileRelatedMusicAnchor": {
+      "type": "object",
+      "properties": {
+        "extra": {
+          "type": "string"
+        },
+        "image_url": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileAnchorImage"
+        },
+        "priority": {
+          "type": "number"
+        },
+        "schema_url": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileTrendsMusic": {
+      "type": "object",
+      "properties": {
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V0.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileUnifiedMusicGroup": {
+      "type": "object",
+      "properties": {
+        "major_ug_id": {
+          "type": "string"
+        },
+        "minor_ug_id": {
+          "type": "string"
+        },
+        "ug_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V0.WorkMobileVtagSearch": {
+      "type": "object",
+      "properties": {
+        "default_vtag_data": {
+          "type": "string"
+        },
+        "default_vtag_enable": {
+          "type": "boolean"
         }
       },
       "additionalProperties": {}
@@ -123237,6 +128355,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "type": {
+          "type": "number"
         }
       },
       "additionalProperties": {}
@@ -123326,6 +128450,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "string"
         },
         "sticker_detail_button_text": {
+          "type": "string"
+        },
+        "extra_info": {
           "type": "string"
         }
       },
@@ -123599,6 +128726,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "verification_type": {
           "type": "number"
+        },
+        "story_message": {
+          "type": "number"
         }
       },
       "required": [
@@ -123824,7 +128954,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.CommentPermissionInfo"
         },
         "comment_words_recommend": {
-          "type": "object"
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.WorkMobileCommentWordsRecommend"
         },
         "commerce_config_data": {
           "type": "null"
@@ -123838,11 +128968,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "desc": {
           "type": "string"
@@ -123854,10 +128983,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "dislike_dimension_list_v2": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.DislikeDimensionListV2"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.DislikeDimensionListV2"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "distribute_circle": {
           "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.DistributeCircle"
@@ -123948,9 +129084,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "guide_scene_info": {
           "type": "object"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.ImageAlbumMusicInfo"
         },
@@ -124002,10 +129136,11 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           ]
         },
         "interactive_info": {
-          "type": "object"
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.WorkMobileInteractiveInfo"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "is_24_story": {
           "type": "number"
@@ -124068,9 +129203,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "array",
           "items": {}
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -124152,7 +129285,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "related_music_anchor": {
           "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.RelatedMusicAnchor"
@@ -124229,9 +129363,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -124255,13 +129387,27 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.XiguaBaseInfo"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
+        },
+        "fake_horizontal_info": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.WorkMobileFakeHorizontal"
+        },
+        "image_ins_creation_info": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.WorkMobileImageCreation"
+        },
+        "is_friend_panel": {
+          "type": "number"
+        },
+        "trends_top_music": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.WorkMobileTrendsMusic"
+        },
+        "unified_music_group": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.WorkMobileUnifiedMusicGroup"
         }
       },
       "required": [
         "activity_video_type",
-        "admire_auth",
-        "aigc_chat_follow_shoot_property",
         "anchors",
         "article_info",
         "authentication_token",
@@ -124277,7 +129423,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "boost_status",
         "can_cache_to_local",
         "caption",
-        "caption_template_id",
         "cf_assets_type",
         "cf_recheck_ts",
         "challenge_position",
@@ -124287,9 +129432,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "comment_gid",
         "comment_list",
         "comment_permission_info",
-        "comment_words_recommend",
         "commerce_config_data",
-        "common_bar_info",
         "component_control",
         "component_info_v2",
         "cover_labels",
@@ -124310,17 +129453,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "ent_log_extra",
         "entertainment_product_info",
         "entertainment_recommend_info",
-        "entertainment_ui_config",
         "entertainment_video_paid_way",
         "entertainment_video_type",
         "f_s_grouth_property",
         "fall_card_struct",
         "feed_comment_config",
-        "feed_comment_panel_ai_tab",
-        "feed_component_decision_reasons",
         "flash_mob_trends",
         "follow_shoot_clip_info",
-        "friend_interaction",
         "friend_recommend_info",
         "game_tag_info",
         "geofencing",
@@ -124338,8 +129477,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "impression_data",
         "incentive_item_type",
         "interaction_stickers",
-        "interactive_info",
-        "ip_attribution",
         "is_24_story",
         "is_25_story",
         "is_ads",
@@ -124366,7 +129503,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "main_arch_common",
         "mark_largely_following",
         "media_type",
-        "meta_info",
         "music",
         "nickname_position",
         "origin_comment_ids",
@@ -124380,7 +129516,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "photo_search_entrance",
         "play_progress",
         "position",
-        "press_panel_info",
         "preview_title",
         "preview_video_status",
         "product_genre_info",
@@ -124388,7 +129523,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "publish_plus_alienation",
         "rate",
         "region",
-        "related_music_anchor",
         "relation_labels",
         "risk_infos",
         "sec_item_id",
@@ -124403,7 +129537,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "social_tag_list",
         "statistics",
         "status",
-        "suggest_words",
         "text_extra",
         "trends_event_track",
         "uniqid_position",
@@ -124429,6 +129562,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "trace_info": {
           "type": "string"
+        },
+        "music_cover_listen": {
+          "type": "number"
         }
       },
       "required": [
@@ -124590,7 +129726,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         }
       },
       "required": [
-        "fail_info",
         "level"
       ]
     },
@@ -124630,6 +129765,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "landscape_block_buttons": {
           "type": "array",
           "items": {}
+        },
+        "guidance_buttons": {
+          "type": "null"
+        },
+        "landscape_preview_buttons": {
+          "type": "null"
         }
       },
       "required": [
@@ -124757,6 +129898,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "properties": {
         "recommend_reason_v2": {
           "type": "string"
+        },
+        "cover_bg_color": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.WorkMobileCoverBackground"
         }
       },
       "required": [
@@ -125268,6 +130412,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_duration": {
           "type": "number"
+        },
+        "matched_song": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.WorkMobileMatchedSong"
         }
       },
       "required": [
@@ -125403,6 +130550,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "width": {
           "type": "number"
+        },
+        "data_size": {
+          "type": "number"
         }
       },
       "required": [
@@ -125494,6 +130644,23 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -126127,6 +131294,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "index": {
+          "type": "number"
+        },
+        "preview": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.WorkMobileImagePreview"
         }
       },
       "required": [
@@ -126155,6 +131328,207 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "track_info": {
           "type": "string"
+        },
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "sticker_config": {
+          "type": "string"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V1.WorkMobileCommentWordsRecommend": {
+      "type": "object",
+      "properties": {
+        "zero_comment": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V1.WorkMobileCoverBackground": {
+      "type": "object",
+      "properties": {
+        "for_dark": {
+          "type": "string"
+        },
+        "for_white": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V1.WorkMobileFakeHorizontal": {
+      "type": "object",
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        },
+        "top": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V1.WorkMobileImageCreation": {
+      "type": "object",
+      "properties": {
+        "button": {
+          "type": "string"
+        },
+        "dark_icon": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.WorkMobileResource"
+        },
+        "dark_panel_icon": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.WorkMobileResource"
+        },
+        "icon": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.WorkMobileResource"
+        },
+        "log_info": {
+          "type": "string"
+        },
+        "panel_icon": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.WorkMobileResource"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "sub_title": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V1.WorkMobileImagePreview": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "meta_key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V1.WorkMobileInteractiveInfo": {
+      "type": "object",
+      "properties": {
+        "comment_list": {
+          "type": "null"
+        },
+        "digg_list": {
+          "type": "null"
+        },
+        "digg_preload_uid_list": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V1.WorkMobileMatchedSong": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.WorkMobileResource"
+        },
+        "dsp_name": {
+          "type": "string"
+        },
+        "full_clip_id": {
+          "type": "string"
+        },
+        "group_id": {
+          "type": "string"
+        },
+        "h5_url": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V1.WorkMobileResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V1.WorkMobileTrendsMusic": {
+      "type": "object",
+      "properties": {
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_textWork.TextWork_V1.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_textWork.TextWork_V1.WorkMobileUnifiedMusicGroup": {
+      "type": "object",
+      "properties": {
+        "major_ug_id": {
+          "type": "string"
+        },
+        "minor_ug_id": {
+          "type": "string"
+        },
+        "ug_id": {
+          "type": "string"
         }
       },
       "additionalProperties": {}
@@ -126179,6 +131553,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "type": {
+          "type": "number"
         }
       },
       "additionalProperties": {}
@@ -126620,9 +132000,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "type": "array",
           "items": {
@@ -126630,7 +132008,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           }
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "danmaku_control": {
           "$ref": "#/components/schemas/douyin_userFavoriteList.UserFavoriteList_V0.DanmakuControl"
@@ -126721,9 +132100,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "horizontal_type": {
           "type": "number"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_userFavoriteList.UserFavoriteList_V0.ImageAlbumMusicInfo"
         },
@@ -126844,9 +132221,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_warn_notification": {
           "$ref": "#/components/schemas/douyin_userFavoriteList.UserFavoriteList_V0.ItemWarnNotification"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -126924,7 +132299,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_userFavoriteList.UserFavoriteList_V0.PublishPlusAlienation"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "related_music_anchor": {
           "$ref": "#/components/schemas/douyin_userFavoriteList.UserFavoriteList_V0.RelatedMusicAnchor"
@@ -127004,9 +132380,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -127027,6 +132401,14 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "xigua_base_info": {
           "$ref": "#/components/schemas/douyin_userFavoriteList.UserFavoriteList_V0.XiguaBaseInfo"
+        },
+        "ip_attribution": {
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
+        },
+        "city": {
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
         }
       },
       "required": [
@@ -132312,7 +137694,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
         },
         "cmt_swt": {
           "type": "boolean"
@@ -132350,9 +137733,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "anyOf": [
             {
@@ -132367,7 +137748,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           ]
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "danmaku_control": {
           "$ref": "#/components/schemas/douyin_userRecommendList.UserRecommendList_V0.DanmakuControl"
@@ -132515,9 +137897,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "hot_list": {
           "$ref": "#/components/schemas/douyin_userRecommendList.UserRecommendList_V0.HotList"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_userRecommendList.UserRecommendList_V0.ImageAlbumMusicInfo"
         },
@@ -132686,9 +138066,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "jump_tab_info_list": {
           "type": "null"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -132809,7 +138187,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "related_music_anchor": {
           "$ref": "#/components/schemas/douyin_userRecommendList.UserRecommendList_V0.RelatedMusicAnchor"
@@ -132938,9 +138317,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -132977,6 +138354,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "yumme_recreason": {
           "type": "null"
+        },
+        "ip_attribution": {
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         }
       },
       "required": [
@@ -135470,6 +140851,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn_level": {
           "type": "number"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -137342,14 +142730,13 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_scale_type": {
           "type": "null"
         },
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "danmaku_control": {
           "$ref": "#/components/schemas/douyin_userVideoList.UserVideoList_V0.DanmakuControl"
@@ -137467,9 +142854,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "hot_list": {
           "$ref": "#/components/schemas/douyin_userVideoList.UserVideoList_V0.HotList"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_userVideoList.UserVideoList_V0.ImageAlbumMusicInfo"
         },
@@ -137563,9 +142948,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "jump_tab_info_list": {
           "type": "null"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -137652,7 +143035,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "relation_label": {
           "$ref": "#/components/schemas/douyin_userVideoList.UserVideoList_V0.RelationLabel"
@@ -137753,9 +143137,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -137782,6 +143164,14 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "yumme_recreason": {
           "type": "null"
+        },
+        "ip_attribution": {
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
+        },
+        "city": {
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
         }
       },
       "required": [
@@ -141009,6 +146399,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "verification_type": {
           "type": "number"
+        },
+        "allow_story_normal_like": {
+          "type": "boolean"
+        },
+        "story_message": {
+          "type": "number"
         }
       },
       "required": [
@@ -141240,11 +146636,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "danmaku_control": {
           "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.DanmakuControl"
@@ -141259,7 +146654,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "dislike_dimension_list_v2": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "distribute_circle": {
           "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.DistributeCircle"
@@ -141353,9 +146756,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "horizontal_type": {
           "type": "number"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.ImageAlbumMusicInfo"
         },
@@ -141463,9 +146864,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_warn_notification": {
           "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.ItemWarnNotification"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -141550,7 +146949,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "relation_labels": {
           "type": "null"
@@ -141630,9 +147030,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -141656,10 +147054,63 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.XiguaBaseInfo"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "city": {
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
+        },
+        "admire_auth": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileAdmireAuth"
+        },
+        "aigc_chat_follow_shoot_property": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileAiFollowShoot"
+        },
+        "caption_template_id": {
+          "type": "number"
+        },
+        "comment_words_recommend": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileCommentWordsRecommend"
+        },
+        "common_bar_info": {
           "type": "string"
+        },
+        "entertainment_ui_config": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileEntertainmentUi"
+        },
+        "fake_horizontal_info": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileFakeHorizontal"
+        },
+        "feed_comment_panel_ai_tab": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileCommentAiTab"
+        },
+        "friend_interaction": {
+          "type": "number"
+        },
+        "image_ins_creation_info": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileImageCreation"
+        },
+        "interactive_info": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileInteractiveInfo"
+        },
+        "is_friend_panel": {
+          "type": "number"
+        },
+        "meta_info": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileMetaInfo"
+        },
+        "press_panel_info": {
+          "type": "string"
+        },
+        "related_music_anchor": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileRelatedMusicAnchor"
+        },
+        "trends_top_music": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileTrendsMusic"
+        },
+        "unified_music_group": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileUnifiedMusicGroup"
         }
       },
       "required": [
@@ -141719,7 +147170,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "follow_shoot_clip_info",
         "follow_shoot_property",
         "friend_recommend_info",
-        "galileo_pad_textcrop",
         "game_tag_info",
         "geofencing",
         "geofencing_regions",
@@ -141770,7 +147220,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "original_images",
         "pack_usage_scene_by_req_path",
         "packed_clips",
-        "pc_need_login",
         "personal_page_botton_diagnose_style",
         "photo_search_entrance",
         "play_progress",
@@ -141785,8 +147234,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "relation_labels",
         "risk_infos",
         "sec_item_id",
-        "select_anchor_expanded_content",
-        "seo_info",
         "series_basic_info",
         "series_paid_info",
         "share_info",
@@ -141820,6 +147267,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
       "properties": {
         "trace_info": {
           "type": "string"
+        },
+        "listen_diversion": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileListenDiversion"
+        },
+        "music_cover_listen": {
+          "type": "number"
         }
       },
       "required": [
@@ -142295,6 +147748,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "recommend_reason_v2": {
           "type": "string"
+        },
+        "cover_bg_color": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileCoverBackground"
         }
       },
       "required": [
@@ -142327,6 +147783,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "input_config_text_type": {
           "type": "string"
+        },
+        "image_challenge": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileImageChallenge"
+        },
+        "is_use_preload_threshold": {
+          "type": "boolean"
+        },
+        "preload_threshold": {
+          "type": "number"
         }
       },
       "required": [
@@ -142477,6 +147942,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           }
         },
         "width": {
+          "type": "number"
+        },
+        "data_size": {
           "type": "number"
         }
       },
@@ -142849,6 +148317,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_duration": {
           "type": "number"
+        },
+        "matched_song": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileMatchedSong"
+        },
+        "music_image_beats": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileImageBeats"
         }
       },
       "required": [
@@ -143101,6 +148575,23 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -143325,7 +148816,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "is_delete",
         "is_prohibited",
         "listen_video_status",
-        "not_allow_soft_del_reason",
         "part_see",
         "private_status",
         "review_result"
@@ -143419,6 +148909,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "type": {
+          "type": "number"
+        },
+        "sub_type": {
           "type": "number"
         }
       },
@@ -143565,7 +149058,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "duration",
         "dynamic_cover",
         "format",
-        "gaussian_cover",
         "has_download_suffix_logo_addr",
         "has_watermark",
         "height",
@@ -143579,7 +149071,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "play_addr_265",
         "play_addr_h264",
         "ratio",
-        "video_model",
         "width"
       ]
     },
@@ -143722,6 +149213,15 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "visual_search_longpress": {
           "type": "number"
+        },
+        "panel_entrance_intent": {
+          "type": "string"
+        },
+        "panel_entrance_text": {
+          "type": "string"
+        },
+        "tag_space": {
+          "type": "string"
         }
       },
       "required": [
@@ -143739,6 +149239,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "vtag_enable": {
+          "type": "boolean"
+        },
+        "default_vtag_data": {
+          "type": "string"
+        },
+        "default_vtag_enable": {
           "type": "boolean"
         }
       },
@@ -143805,6 +149311,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "index": {
+          "type": "number"
+        },
+        "preview": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileImagePreview"
         }
       },
       "required": [
@@ -143833,6 +149345,405 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "track_info": {
           "type": "string"
+        },
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "sticker_config": {
+          "type": "string"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileAdmireAuth": {
+      "type": "object",
+      "properties": {
+        "admire_button": {
+          "type": "number"
+        },
+        "author_can_admire": {
+          "type": "number"
+        },
+        "exit_admire_in_aweme_post": {
+          "type": "number"
+        },
+        "is_admire": {
+          "type": "number"
+        },
+        "is_click_admire_icon_recently": {
+          "type": "number"
+        },
+        "is_fifty_admire_author_stable_fans": {
+          "type": "number"
+        },
+        "is_iron_fans_in_aweme_post": {
+          "type": "number"
+        },
+        "is_show_admire_button": {
+          "type": "number"
+        },
+        "is_show_admire_tab": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileAiFollowShoot": {
+      "type": "object",
+      "properties": {
+        "exclude_reason": {
+          "type": "string"
+        },
+        "extra_info": {
+          "type": "string"
+        },
+        "music_inflow_button_icon": {
+          "type": "string"
+        },
+        "music_inflow_button_text": {
+          "type": "string"
+        },
+        "should_ai_follow": {
+          "type": "boolean"
+        },
+        "sticker_detail_button_icon": {
+          "type": "string"
+        },
+        "sticker_detail_button_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileAnchorImage": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileCommentAiTab": {
+      "type": "object",
+      "properties": {
+        "fit_ai_summarize": {
+          "type": "boolean"
+        },
+        "show_comment_ai_tab": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileCommentWordsRecommend": {
+      "type": "object",
+      "properties": {
+        "zero_comment": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileCoverBackground": {
+      "type": "object",
+      "properties": {
+        "for_dark": {
+          "type": "string"
+        },
+        "for_white": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileEntertainmentUi": {
+      "type": "object",
+      "properties": {
+        "block_card_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "flow_bottom_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "landscape_block_buttons": {
+          "type": "array",
+          "items": {}
+        },
+        "guidance_buttons": {
+          "type": "null"
+        },
+        "landscape_preview_buttons": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileFakeHorizontal": {
+      "type": "object",
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        },
+        "top": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileImageBeats": {
+      "type": "object",
+      "properties": {
+        "music_image_beats_url": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileImageChallenge": {
+      "type": "object",
+      "properties": {
+        "inner_publish_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileImageCreation": {
+      "type": "object",
+      "properties": {
+        "button": {
+          "type": "string"
+        },
+        "dark_icon": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileResource"
+        },
+        "dark_panel_icon": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileResource"
+        },
+        "icon": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileResource"
+        },
+        "log_info": {
+          "type": "string"
+        },
+        "panel_icon": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileResource"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "sub_title": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileImagePreview": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "meta_key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileInteractiveInfo": {
+      "type": "object",
+      "properties": {
+        "comment_list": {
+          "type": "null"
+        },
+        "digg_list": {
+          "type": "null"
+        },
+        "digg_preload_uid_list": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileListenDiversion": {
+      "type": "object",
+      "properties": {
+        "extra": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileListenExtra"
+          }
+        },
+        "popup_scene": {
+          "type": "number"
+        },
+        "side_desc": {
+          "type": "string"
+        },
+        "sub_title_type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileListenExtra": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "val": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileMatchedSong": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileResource"
+        },
+        "dsp_name": {
+          "type": "string"
+        },
+        "full_clip_id": {
+          "type": "string"
+        },
+        "group_id": {
+          "type": "string"
+        },
+        "h5_url": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileMetaInfo": {
+      "type": "object",
+      "properties": {
+        "req_time": {
+          "type": "number"
+        },
+        "sec_uid": {
+          "type": "string"
+        },
+        "source": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileRelatedMusicAnchor": {
+      "type": "object",
+      "properties": {
+        "extra": {
+          "type": "string"
+        },
+        "image_url": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileAnchorImage"
+        },
+        "priority": {
+          "type": "number"
+        },
+        "schema_url": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileTrendsMusic": {
+      "type": "object",
+      "properties": {
+        "cover_medium": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V0.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V0.WorkMobileUnifiedMusicGroup": {
+      "type": "object",
+      "properties": {
+        "major_ug_id": {
+          "type": "string"
+        },
+        "minor_ug_id": {
+          "type": "string"
+        },
+        "ug_id": {
+          "type": "string"
         }
       },
       "additionalProperties": {}
@@ -143857,6 +149768,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "type": {
+          "type": "number"
         }
       },
       "additionalProperties": {}
@@ -143961,6 +149878,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "string"
         },
         "sticker_detail_button_text": {
+          "type": "string"
+        },
+        "extra_info": {
           "type": "string"
         }
       },
@@ -144142,6 +150062,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "verification_type": {
+          "type": "number"
+        },
+        "story_message": {
           "type": "number"
         }
       },
@@ -144337,7 +150260,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.CommentPermissionInfo"
         },
         "comment_words_recommend": {
-          "type": "object"
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.WorkMobileCommentWordsRecommend"
         },
         "commerce_config_data": {
           "type": "null"
@@ -144351,11 +150274,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "component_info_v2": {
           "type": "string"
         },
-        "cover_labels": {
-          "type": "null"
-        },
+        "cover_labels": {},
         "create_time": {
-          "type": "number"
+          "type": "number",
+          "description": "作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。"
         },
         "danmaku_control": {
           "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.DanmakuControl"
@@ -144370,10 +150292,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "null"
         },
         "dislike_dimension_list_v2": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.DislikeDimensionListV2"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.DislikeDimensionListV2"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "distribute_circle": {
           "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.DistributeCircle"
@@ -144473,9 +150402,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "horizontal_type": {
           "type": "number"
         },
-        "hybrid_label": {
-          "type": "null"
-        },
+        "hybrid_label": {},
         "image_album_music_info": {
           "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.ImageAlbumMusicInfo"
         },
@@ -144527,10 +150454,11 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           ]
         },
         "interactive_info": {
-          "type": "object"
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.WorkMobileInteractiveInfo"
         },
         "ip_attribution": {
-          "type": "string"
+          "type": "string",
+          "description": "作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。"
         },
         "is_24_story": {
           "type": "number"
@@ -144589,9 +150517,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "item_warn_notification": {
           "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.ItemWarnNotification"
         },
-        "label_top_text": {
-          "type": "null"
-        },
+        "label_top_text": {},
         "libfinsert_task_id": {
           "type": "string"
         },
@@ -144676,7 +150602,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "type": "number"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。"
         },
         "relation_labels": {
           "type": "null"
@@ -144756,9 +150683,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "video_game_data_channel_config": {
           "type": "object"
         },
-        "video_labels": {
-          "type": "null"
-        },
+        "video_labels": {},
         "video_share_edit_status": {
           "type": "number"
         },
@@ -144782,13 +150707,24 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
           "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.XiguaBaseInfo"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。"
+        },
+        "fake_horizontal_info": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.WorkMobileFakeHorizontal"
+        },
+        "image_ins_creation_info": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.WorkMobileImageCreation"
+        },
+        "is_friend_panel": {
+          "type": "number"
+        },
+        "related_music_anchor": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.WorkMobileRelatedMusicAnchor"
         }
       },
       "required": [
         "activity_video_type",
-        "admire_auth",
-        "aigc_chat_follow_shoot_property",
         "anchors",
         "authentication_token",
         "author",
@@ -144803,7 +150739,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "can_be_oc_cover",
         "can_cache_to_local",
         "caption",
-        "caption_template_id",
         "cf_assets_type",
         "cf_recheck_ts",
         "challenge_position",
@@ -144813,9 +150748,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "comment_gid",
         "comment_list",
         "comment_permission_info",
-        "comment_words_recommend",
         "commerce_config_data",
-        "common_bar_info",
         "component_control",
         "component_info_v2",
         "cover_labels",
@@ -144838,18 +150771,14 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "ent_log_extra",
         "entertainment_product_info",
         "entertainment_recommend_info",
-        "entertainment_ui_config",
         "entertainment_video_paid_way",
         "entertainment_video_type",
         "f_s_grouth_property",
         "fall_card_struct",
         "feed_comment_config",
-        "feed_comment_panel_ai_tab",
-        "feed_component_decision_reasons",
         "flash_mob_trends",
         "follow_shoot_clip_info",
         "follow_shoot_property",
-        "friend_interaction",
         "friend_recommend_info",
         "game_tag_info",
         "geofencing",
@@ -144868,8 +150797,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "impression_data",
         "incentive_item_type",
         "interaction_stickers",
-        "interactive_info",
-        "ip_attribution",
         "is_24_story",
         "is_25_story",
         "is_ads",
@@ -144896,7 +150823,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "main_arch_common",
         "mark_largely_following",
         "media_type",
-        "meta_info",
         "music",
         "nickname_position",
         "origin_comment_ids",
@@ -144910,7 +150836,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "photo_search_entrance",
         "play_progress",
         "position",
-        "press_panel_info",
         "preview_title",
         "preview_video_status",
         "product_genre_info",
@@ -144932,11 +150857,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "social_tag_list",
         "statistics",
         "status",
-        "suggest_words",
         "text_extra",
         "trends_event_track",
-        "trends_top_music",
-        "unified_music_group",
         "uniqid_position",
         "user_digged",
         "user_recommend_status",
@@ -145287,7 +151209,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         }
       },
       "required": [
-        "fail_info",
         "level"
       ]
     },
@@ -145327,6 +151248,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "landscape_block_buttons": {
           "type": "array",
           "items": {}
+        },
+        "guidance_buttons": {
+          "type": "null"
+        },
+        "landscape_preview_buttons": {
+          "type": "null"
         }
       },
       "required": [
@@ -146026,6 +151953,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "video_duration": {
           "type": "number"
+        },
+        "music_image_beats": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.WorkMobileImageBeats"
         }
       },
       "required": [
@@ -146195,6 +152125,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "width": {
           "type": "number"
+        },
+        "data_size": {
+          "type": "number"
         }
       },
       "required": [
@@ -146266,6 +152199,23 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "warn": {
           "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        },
+        "warn_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "原始提示等级。"
+        },
+        "icon_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "提示图标资源地址，可缺，不自动下载。"
         }
       },
       "required": [
@@ -146765,7 +152715,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "play_addr_265",
         "play_addr_h264",
         "ratio",
-        "video_model",
         "width"
       ]
     },
@@ -147011,6 +152960,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "index": {
+          "type": "number"
+        },
+        "preview": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.WorkMobileImagePreview"
         }
       },
       "required": [
@@ -147039,6 +152994,183 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         },
         "track_info": {
           "type": "string"
+        },
+        "attr": {
+          "type": "string"
+        },
+        "clip_scope": {
+          "type": "number"
+        },
+        "index": {
+          "type": "number"
+        },
+        "sticker_config": {
+          "type": "string"
+        },
+        "text_interaction": {
+          "type": "null"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V1.WorkMobileAnchorImage": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V1.WorkMobileCommentWordsRecommend": {
+      "type": "object",
+      "properties": {
+        "zero_comment": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V1.WorkMobileFakeHorizontal": {
+      "type": "object",
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        },
+        "top": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V1.WorkMobileImageBeats": {
+      "type": "object",
+      "properties": {
+        "music_image_beats_url": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.WorkMobileResource"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V1.WorkMobileImageCreation": {
+      "type": "object",
+      "properties": {
+        "button": {
+          "type": "string"
+        },
+        "dark_icon": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.WorkMobileResource"
+        },
+        "dark_panel_icon": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.WorkMobileResource"
+        },
+        "icon": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.WorkMobileResource"
+        },
+        "log_info": {
+          "type": "string"
+        },
+        "panel_icon": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.WorkMobileResource"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "sub_title": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V1.WorkMobileImagePreview": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "meta_key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V1.WorkMobileInteractiveInfo": {
+      "type": "object",
+      "properties": {
+        "comment_list": {
+          "type": "null"
+        },
+        "digg_list": {
+          "type": "null"
+        },
+        "digg_preload_uid_list": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V1.WorkMobileRelatedMusicAnchor": {
+      "type": "object",
+      "properties": {
+        "extra": {
+          "type": "string"
+        },
+        "image_url": {
+          "$ref": "#/components/schemas/douyin_videoWork.VideoWork_V1.WorkMobileAnchorImage"
+        },
+        "priority": {
+          "type": "number"
+        },
+        "schema_url": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "douyin_videoWork.VideoWork_V1.WorkMobileResource": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "url_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "type": "number"
         }
       },
       "additionalProperties": {}
@@ -147063,6 +153195,12 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
               "type": "null"
             }
           ]
+        },
+        "orientation": {
+          "type": "number"
+        },
+        "type": {
+          "type": "number"
         }
       },
       "additionalProperties": {}

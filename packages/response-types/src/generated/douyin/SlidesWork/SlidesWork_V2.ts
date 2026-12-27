@@ -16,8 +16,8 @@ export type SlidesWork_V2 = {
 
 type AwemeDetail = {
   activity_video_type: number
-  admire_auth: AdmireAuth
-  aigc_chat_follow_shoot_property: AigcChatFollowShootProperty
+  admire_auth?: AdmireAuth
+  aigc_chat_follow_shoot_property?: AigcChatFollowShootProperty
   anchors: null
   authentication_token: string
   author: Author
@@ -31,7 +31,7 @@ type AwemeDetail = {
   boost_status: number
   can_cache_to_local: boolean
   caption: string
-  caption_template_id: number
+  caption_template_id?: number
   cf_assets_type: number
   cf_recheck_ts: number
   challenge_position: null
@@ -42,18 +42,19 @@ type AwemeDetail = {
   comment_gid: string
   comment_list: null
   comment_permission_info: CommentPermissionInfo
-  comment_words_recommend: { [property: string]: any }
+  comment_words_recommend?: WorkMobileCommentWordsRecommend
   commerce_config_data: null
-  common_bar_info: string
+  common_bar_info?: string
   component_control: ComponentControl
   component_info_v2: string
-  cover_labels: null
+  cover_labels: unknown
   create_scale_type: string[]
+  /** 作品发布时间，Unix 时间戳（秒）；不是作者或评论时间。 */
   create_time: number
   desc: string
   disable_relation_bar: number
   dislike_dimension_list: null
-  dislike_dimension_list_v2: DislikeDimensionListV2[]
+  dislike_dimension_list_v2: DislikeDimensionListV2[] | null
   distribute_circle: DistributeCircle
   diversion_bar_info: unknown[]
   douplus_user_type: number
@@ -66,38 +67,39 @@ type AwemeDetail = {
   ent_log_extra: EntLogExtra
   entertainment_product_info: EntertainmentProductInfo
   entertainment_recommend_info: string
-  entertainment_ui_config: EntertainmentUiConfig
+  entertainment_ui_config?: EntertainmentUiConfig
   entertainment_video_paid_way: EntertainmentVideoPaidWay
   entertainment_video_type: number
   f_s_grouth_property: FSGrouthProperty
   fall_card_struct: FallCardStruct
   feed_comment_config: FeedCommentConfig
-  feed_comment_panel_ai_tab: FeedCommentPanelAiTab
-  feed_component_decision_reasons: string
+  feed_comment_panel_ai_tab?: FeedCommentPanelAiTab
+  feed_component_decision_reasons?: string
   flash_mob_trends: number
   follow_shoot_clip_info: FollowShootClipInfo
   follow_shoot_property: FollowShootProperty
-  friend_interaction: number
+  friend_interaction?: number
   friend_recommend_info: FriendRecommendInfo
   game_tag_info: GameTagInfo
   geofencing: unknown[]
   geofencing_regions: null
   group_id: string
   guide_scene_info: { [property: string]: any }
-  hybrid_label: null
+  hybrid_label: unknown
   image_album_music_info: ImageAlbumMusicInfo
   image_comment: ImageComment
   image_crop_ctrl: number
   image_infos: null
-  image_ins_creation_info: ImageInsCreationInfo
+  image_ins_creation_info?: ImageInsCreationInfo
   image_list: null
   images: Image[]
   img_bitrate: null
   impression_data: ImpressionData
   incentive_item_type: number
   interaction_stickers: WorkInteractionSticker[] | null
-  interactive_info: { [property: string]: any }
-  ip_attribution: string
+  interactive_info?: WorkMobileInteractiveInfo
+  /** 作品 IP 属地原始文本；不是作者属地，地区转换由插件处理。 */
+  ip_attribution?: string
   is_24_story: number
   is_25_story: number
   is_ads: boolean
@@ -121,12 +123,12 @@ type AwemeDetail = {
   item_aigc_follow_shot: number
   item_title: string
   item_warn_notification: ItemWarnNotification
-  label_top_text: null
+  label_top_text: unknown
   libfinsert_task_id: string
   long_video: null
   mark_largely_following: boolean
   media_type: number
-  meta_info: MetaInfo
+  meta_info?: MetaInfo
   music: Music
   nickname_position: null
   origin_comment_ids: null
@@ -140,15 +142,16 @@ type AwemeDetail = {
   photo_search_entrance: PhotoSearchEntrance
   play_progress: PlayProgress
   position: null
-  press_panel_info: string
+  press_panel_info?: string
   preview_title: string
   preview_video_status: number
   product_genre_info: ProductGenreInfo
   promotions: unknown[]
   publish_plus_alienation: PublishPlusAlienation
   rate: number
+  /** 作品原始国家/地区代码；不是客户端请求 region，不转换为地区名称。 */
   region: string
-  related_music_anchor: RelatedMusicAnchor
+  related_music_anchor?: RelatedMusicAnchor
   relation_labels: null
   risk_infos: RiskInfos
   sec_item_id: string
@@ -163,17 +166,17 @@ type AwemeDetail = {
   social_tag_list: null
   statistics: Statistics
   status: Status
-  suggest_words: SuggestWords
+  suggest_words?: SuggestWords
   text_extra: TextExtra[]
   trends_event_track: string
-  unified_music_group: UnifiedMusicGroup
+  unified_music_group?: UnifiedMusicGroup
   uniqid_position: null
   user_digged: number
   user_recommend_status: number
   video: Video2
   video_control: VideoControl
   video_game_data_channel_config: { [property: string]: any }
-  video_labels: null
+  video_labels: unknown
   video_share_edit_status: number
   video_tag: VideoTag[]
   video_text: unknown[]
@@ -181,7 +184,11 @@ type AwemeDetail = {
   vtag_search: VtagSearch
   xigua_base_info: XiguaBaseInfo
   [property: string]: any
+  /** 作品发布地原始代码；可为国内行政代码或 GeoNames ID，不是中文城市名。 */
   city?: string
+  fake_horizontal_info?: WorkMobileFakeHorizontal
+  is_friend_panel?: number
+  trends_top_music?: WorkMobileTrendsMusic
 }
 
 type AdmireAuth = {
@@ -205,6 +212,7 @@ type AigcChatFollowShootProperty = {
   sticker_detail_button_icon: string
   sticker_detail_button_text: string
   [property: string]: any
+  extra_info?: string
 }
 
 type Author = {
@@ -299,6 +307,7 @@ type AwemeListenStruct = {
   listen_diversion: ListenDiversion
   trace_info: string
   [property: string]: any
+  music_cover_listen?: number
 }
 
 type ListenDiversion = {
@@ -384,6 +393,8 @@ type EntertainmentUiConfig = {
   flow_bottom_buttons: unknown[]
   landscape_block_buttons: unknown[]
   [property: string]: any
+  guidance_buttons?: null
+  landscape_preview_buttons?: null
 }
 
 type EntertainmentVideoPaidWay = {
@@ -678,6 +689,7 @@ type Music = {
   user_count: number
   video_duration: number
   [property: string]: any
+  music_image_beats?: WorkMobileImageBeats
 }
 
 type MatchedPgcSound = {
@@ -774,6 +786,11 @@ type RiskInfos = {
   vote: boolean
   warn: boolean
   [property: string]: any
+  url?: string
+  /** 原始提示等级。 */
+  warn_level?: number | null
+  /** 提示图标资源地址，可缺，不自动下载。 */
+  icon_url?: string | null
 }
 
 type SeriesPaidInfo = {
@@ -863,6 +880,8 @@ type TextExtra = {
 type UnifiedMusicGroup = {
   ug_id: string
   [property: string]: any
+  major_ug_id?: string
+  minor_ug_id?: string
 }
 
 type Video2 = {
@@ -959,9 +978,61 @@ type WorkInteractionSticker = {
   tag_interaction?: WorkStickerTag | null
   track_info?: string
   [property: string]: unknown
+  attr?: string
+  clip_scope?: number
+  index?: number
+  sticker_config?: string
+  text_interaction?: null
+  type?: number
 }
 type WorkStickerTag = {
   title?: string
   custom_tag?: { name?: string } | null
+  [property: string]: unknown
+  orientation?: number
+  type?: number
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileCommentWordsRecommend = {
+  zero_comment?: null
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileFakeHorizontal = {
+  bottom?: number
+  left?: number
+  right?: number
+  top?: number
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileInteractiveInfo = {
+  comment_list?: null
+  digg_list?: null
+  digg_preload_uid_list?: null
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileTrendsMusic = {
+  cover_medium?: WorkMobileResource
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileResource = {
+  height?: number
+  uri?: string
+  url_list?: string[]
+  width?: number
+  [property: string]: unknown
+}
+
+// 完整移动组合的已观测 JSON 字段；不推断必填或封闭协议。
+type WorkMobileImageBeats = {
+  music_image_beats_url?: WorkMobileResource
   [property: string]: unknown
 }

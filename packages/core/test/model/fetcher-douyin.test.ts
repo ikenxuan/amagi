@@ -266,20 +266,18 @@ describe('回归：非 JSON 拦截页与非 2xx 状态', () => {
     expect(result.success).toBe(true)
   })
 
-  it('点名签名的拦截 → SIGNATURE_REFUSED，重试机制不启动（重签补不出访客 id）', async () => {
-    // parseWork 声明了 `retryOn: ['ANTIBOT_PAGE']`；SIGNATURE_REFUSED 不在那个
-    // 名单里，所以同一条恒被拦的 adapter 只发一次、不进退避循环 ——
-    // 那种拦截重签一万次结果一样（成因是 cookie 里没有访客 id，不是令牌过期）
+  it('缺访客 ID → VISITOR_ID_MISSING，重试机制不启动', async () => {
+    // #211：缺凭据不是签名算法失败，不进入 ANTIBOT_PAGE 的退避与重签分支。
     const h = constantAdapter('Blocked by ArgusSecurityPlugin Uifid Not Found', 403)
     const result = await douyinFetcher.parseWork({ aweme_id: AWEME_ID }, COOKIE, { adapter: h.adapter })
 
     expect(result.success).toBe(false)
     if (!result.success) {
-      expect(result.error.kind).toBe('risk')
-      expect(result.error.code).toBe('SIGNATURE_REFUSED')
+      expect(result.error.kind).toBe('auth')
+      expect(result.error.code).toBe('VISITOR_ID_MISSING')
       expect(result.error.retryable).toBe(false)
-      // 兜底文案直接指出方向：这是 amagi 侧的签名问题，换 cookie 无用
-      expect(result.error.message).toContain('换 cookie 无用')
+      expect(result.error.message).toContain('访客')
+      expect(result.error.message).not.toContain('换 cookie 无用')
     }
     expect(h.requests).toHaveLength(1)
   })

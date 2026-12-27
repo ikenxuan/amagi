@@ -1,13 +1,15 @@
 import { stepsToSigner, type SignFn } from '../../../contracts/endpoint'
 import { EndpointError } from '../../../contracts/error'
-import type { RequestSpec } from '../../../contracts/request'
+import { AmagiHeaders, type RequestSpec } from '../../../contracts/request'
+import { browserOf } from '../../../contracts/ua'
+import { WEB_HEAD, WEB_WORKDETAIL_VERSION_OVERRIDE, webQuery } from './params'
 import { douyinBogus } from './sign/steps'
 
 /** Optional mobile-browser request shape on the Web detail URL; not a native App session. */
 export type WorkDetailRequestMode = 'web' | 'web-mobile'
 
-/** Complete combination verified on 2026-12-06; changing only UA/aid is insufficient. */
-export const WEB_MOBILE_WORK_QUERY = {
+/** 旧音乐/合集已验证组合单独保留；作品详情和评论不再使用此 App-like query。 */
+export const LEGACY_MOBILE_APP_QUERY = {
   aid: '1128',
   app_name: 'aweme',
   version_code: '400700',
@@ -27,18 +29,18 @@ export const WEB_MOBILE_WORK_UA =
   'Mozilla/5.0 (Linux; Android 13; SM-G998B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36'
 
 /**
- * Pure builder for the verified unsigned request, with optional explicit Web cookie.
- * complete keeps desktop defaults/device identity out. The endpoint must also skip
- * its Web sign steps in this mode; complete alone does not disable signing.
- * This helper does not register an endpoint or change existing default requests.
+ * Pure builder for the unsigned-before-signing Web6383 request with explicit mobile UA.
+ * complete keeps inherited headers/credentials out; the endpoint still signs this exact
+ * request with the same UA. This helper does not mint cookies or register an endpoint.
  */
+export const WEB_MOBILE_WORK_QUERY = WEB_HEAD
+
 export const webMobileWorkDetailRequest = (awemeId: string, cookie?: string): RequestSpec => ({
   method: 'GET',
-  url: `https://www.douyin.com/aweme/v1/web/aweme/detail/?${new URLSearchParams({ aweme_id: awemeId, ...WEB_MOBILE_WORK_QUERY })}`,
+  url: `https://www.douyin.com/aweme/v1/web/aweme/detail/?${new URLSearchParams(Object.fromEntries(Object.entries(webQuery(browserOf(WEB_MOBILE_WORK_UA), { aweme_id: awemeId, request_source: '600', origin_type: 'video_page' }, { env: WEB_WORKDETAIL_VERSION_OVERRIDE })).map(([key, value]) => [key, String(value)])))}`,
   headers: {
     'User-Agent': WEB_MOBILE_WORK_UA,
-    Origin: 'https://open.douyin.com',
-    Referer: 'https://open.douyin.com/',
+    Referer: 'https://www.douyin.com/',
     ...(cookie ? { Cookie: cookie } : {})
   },
   complete: true,
@@ -47,17 +49,9 @@ export const webMobileWorkDetailRequest = (awemeId: string, cookie?: string): Re
 
 const signDefaultWorkDetail = stepsToSigner(douyinBogus(184))
 
-/** Mobile complete detail is the verified unsigned combination; defaults keep the old signer. */
-export const workDetailSign: SignFn = (spec, ctx) => {
-  const url = new URL(spec.url)
-  const mobile =
-    spec.complete === true &&
-    url.origin === 'https://www.douyin.com' &&
-    url.pathname === '/aweme/v1/web/aweme/detail/' &&
-    url.searchParams.get('aid') === '1128' &&
-    url.searchParams.get('device_platform') === 'android'
-  return mobile ? spec : signDefaultWorkDetail(spec, ctx)
-}
+/** Mobile UA 和默认Web都使用现有Web签名链，签名UA严格取实际发送头。 */
+export const workDetailSign: SignFn = (spec, ctx) =>
+  signDefaultWorkDetail(spec, { ...ctx, userAgent: new AmagiHeaders(spec.headers).get('user-agent') ?? ctx.userAgent })
 
 /** Only the opt-in mode requires a matched detail; the default response semantics stay unchanged. */
 export const normalizeWorkDetail = <T>(decoded: unknown, params: { aweme_id: string; request_mode?: WorkDetailRequestMode }): T => {

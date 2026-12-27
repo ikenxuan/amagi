@@ -5,7 +5,7 @@
  */
 import type { ParsedOf } from '../../../contracts/endpoint'
 import { browserOf, type BrowserIdentity } from '../../../contracts/ua'
-import { WEB_MOBILE_COMMENT_QUERY } from './commentMode'
+import { WEB_MOBILE_COMMENT_UA } from './commentMode'
 import { DOUYIN_PROCESS_FP } from './deviceFp'
 import type { commentReplies } from './endpoints/commentReplies'
 import type { comments } from './endpoints/comments'
@@ -23,6 +23,8 @@ import type { suggestWords } from './endpoints/suggestWords'
 import type { userProfile } from './endpoints/userProfile'
 import type { userVideoList } from './endpoints/userVideoList'
 import type { videoWork } from './endpoints/videoWork'
+import { mobileMixRequest } from './mixMode'
+import { mobileMusicInfoRequest } from './musicMode'
 import { WEB_SEARCH_VERSION_OVERRIDE, WEB_WORKDETAIL_VERSION_OVERRIDE, webQuery } from './params'
 import { webMobileWorkDetailRequest } from './workDetailMode'
 
@@ -79,6 +81,7 @@ export interface MixAwemeParams {
   mix_id: string
   number?: number
   cursor?: number
+  request_mode?: 'web' | 'web-mobile'
 }
 
 /**
@@ -229,10 +232,8 @@ class DouyinAPI {
       item_type: '0',
       ...(data.insert_ids?.length ? { insert_ids: data.insert_ids.join(',') } : {})
     }
-    const params =
-      data.request_mode === 'web-mobile'
-        ? { ...business, ...WEB_MOBILE_COMMENT_QUERY }
-        : webQuery(this.browser, { ...business, whale_cut_token: '', cut_version: '1', rcFT: '' })
+    const browser = data.request_mode === 'web-mobile' ? browserOf(WEB_MOBILE_COMMENT_UA) : this.browser
+    const params = webQuery(browser, { ...business, whale_cut_token: '', cut_version: '1', rcFT: '' })
     return `${baseUrl}?${buildQueryString(params)}`
   }
 
@@ -246,17 +247,15 @@ class DouyinAPI {
       count: data.number,
       item_type: '0'
     }
-    const params =
-      data.request_mode === 'web-mobile'
-        ? { ...business, ...WEB_MOBILE_COMMENT_QUERY }
-        : webQuery(this.browser, {
-            item_id: business.item_id,
-            comment_id: business.comment_id,
-            cut_version: '1',
-            cursor: business.cursor,
-            count: business.count,
-            item_type: '0'
-          })
+    const browser = data.request_mode === 'web-mobile' ? browserOf(WEB_MOBILE_COMMENT_UA) : this.browser
+    const params = webQuery(browser, {
+      item_id: business.item_id,
+      comment_id: business.comment_id,
+      cut_version: '1',
+      cursor: business.cursor,
+      count: business.count,
+      item_type: '0'
+    })
     return `${baseUrl}?${buildQueryString(params)}`
   }
 
@@ -373,7 +372,8 @@ class DouyinAPI {
   }
 
   /** 获取合集分集；分享链接 mid 是音乐 ID，不能作为 mix_id。 */
-  getMixAweme(data: MixAwemeParams): string {
+  getMixAweme = (data: MixAwemeParams): string => {
+    if (data.request_mode === 'web-mobile') return mobileMixRequest(data, '').url
     const params = webQuery(this.browser, { mix_id: data.mix_id, cursor: data.cursor ?? 0, count: data.number ?? 20 })
     return `https://www.douyin.com/aweme/v1/web/mix/aweme/?${buildQueryString(params)}`
   }
@@ -561,7 +561,8 @@ class DouyinAPI {
   }
 
   /** 获取背景音乐数据 */
-  getMusicInfo(data: DouyinMethodOptionsWithoutMethodType['musicInfo']): string {
+  getMusicInfo = (data: DouyinMethodOptionsWithoutMethodType['musicInfo']): string => {
+    if (data.request_mode === 'web-mobile') return mobileMusicInfoRequest(data.music_id, '').url
     const baseUrl = 'https://www.douyin.com/aweme/v1/web/music/detail/'
     const params = webQuery(this.browser, { music_id: data.music_id, scene: '1' })
     return `${baseUrl}?${buildQueryString(params)}`

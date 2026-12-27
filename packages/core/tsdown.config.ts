@@ -40,7 +40,7 @@ export default defineConfig({
       declarationMap: false
     }
   },
-  outExtensions() {
+  outExtensions: () => {
     return {
       js: '.mjs',
       dts: '.d.ts'
