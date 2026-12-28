@@ -2,6 +2,7 @@ import type { RequestConfig } from '../contracts/request'
 import type { LoginNamespace } from '../contracts/session'
 import type { bilibiliRegistry } from '../platforms/bilibili/endpoints'
 import type { douyinAppRegistry, douyinWebRegistry } from '../platforms/douyin/registry'
+import type { DouyinGuestWebApi } from '../platforms/douyin/web-guest'
 import type { checkDouyinLoginState } from '../platforms/douyin/web/loginState'
 import type { kuaishouRegistry } from '../platforms/kuaishou/endpoints'
 import type { xiaohongshuRegistry } from '../platforms/xiaohongshu/endpoints'
@@ -25,6 +26,7 @@ export type XiaohongshuAuth = LoginNamespace
 
 /** 抖音 Web 数据接口。 */
 export type DouyinWebApi = DataApi<'douyin', typeof douyinWebRegistry> & {
+  guest: DouyinGuestWebApi
   request: AmagiRequest
   auth: DouyinWebAuth
 }
@@ -63,6 +65,7 @@ interface SuccessBilibiliAuth extends SuccessAuthApi<'bilibili', typeof bilibili
 interface SuccessKuaishouAuth extends SuccessAuthApi<'kuaishou', typeof kuaishouRegistry>, LoginNamespace {}
 
 interface SuccessDouyinWebApi extends SuccessDataApi<'douyin', typeof douyinWebRegistry> {
+  guest: DouyinGuestWebApi
   request: AmagiRequest
   auth: SuccessDouyinWebAuth
 }

@@ -3,32 +3,25 @@ import { describe, expect, it } from 'vitest'
 
 // This tests request construction, not universal availability of the upstream service.
 describe('webMobileWorkDetailRequest', () => {
-  it('constructs the complete verified anonymous Web-detail request without desktop parameters or signatures', () => {
+  it('constructs the complete mobile-UA Web6383 request before SDK signing', () => {
     const spec = webMobileWorkDetailRequest('7715663111840524175')
     const url = new URL(spec.url)
     expect(spec.method).toBe('GET')
     expect(url.origin + url.pathname).toBe('https://www.douyin.com/aweme/v1/web/aweme/detail/')
-    expect(Object.fromEntries(url.searchParams)).toEqual({
+    expect(Object.fromEntries(url.searchParams)).toMatchObject({
       aweme_id: '7715663111840524175',
-      aid: '1128',
-      app_name: 'aweme',
-      version_code: '400700',
-      version_name: '40.7.0',
-      update_version_code: '40709900',
-      device_platform: 'android',
-      os: 'android',
-      os_version: '13',
-      channel: 'googleplay',
-      device_type: 'SM-G998B',
-      device_brand: 'samsung',
-      language: 'zh',
-      region: 'CN'
+      aid: '6383',
+      device_platform: 'webapp',
+      version_code: '190500',
+      version_name: '19.5.0',
+      request_source: '600',
+      origin_type: 'video_page'
     })
+    for (const key of ['app_name', 'device_type', 'device_brand']) expect(url.searchParams.has(key)).toBe(false)
     expect(spec.headers).toEqual({
       'User-Agent':
         'Mozilla/5.0 (Linux; Android 13; SM-G998B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36',
-      Origin: 'https://open.douyin.com',
-      Referer: 'https://open.douyin.com/'
+      Referer: 'https://www.douyin.com/'
     })
     expect(spec.complete).toBe(true)
     expect(spec.responseType).toBe('json')
@@ -44,7 +37,7 @@ describe('webMobileWorkDetailRequest', () => {
   it('does not splice an ID into query parameters', () => {
     const url = new URL(webMobileWorkDetailRequest('1&aid=6383').url)
     expect(url.searchParams.get('aweme_id')).toBe('1&aid=6383')
-    expect(url.searchParams.get('aid')).toBe('1128')
+    expect(url.searchParams.get('aid')).toBe('6383')
   })
 })
 
@@ -59,18 +52,21 @@ it('自动识别作品详情公开名称为 work，不使用旧 fetcher 的 pars
 })
 
 it.each(['work', 'videoWork', 'imageAlbumWork', 'slidesWork', 'textWork'] as const)(
-  '%s 正式客户端接收移动模式，完整请求不叠加Web签名/桌面身份',
+  '%s 移动UA走Web6383签名，身份与实际发送Cookie一致',
   async (method) => {
     const requested: string[] = []
     const adapter: AxiosAdapter = async (config) => {
       requested.push(config.url!)
       const q = new URL(config.url!).searchParams
-      expect(q.get('aid')).toBe('1128')
-      expect(q.get('update_version_code')).toBe('40709900')
-      for (const key of ['a_bogus', 'X-Bogus', 'msToken', 'webid', 'verifyFp', 'fp', 'request_source', 'origin_type'])
-        expect(q.has(key)).toBe(false)
+      expect(q.get('aid')).toBe('6383')
+      expect(q.get('version_code')).toBe('190500')
+      for (const key of ['a_bogus', 'msToken', 'verifyFp', 'fp', 'request_source', 'origin_type', 'x-secsdk-web-signature'])
+        expect(q.has(key)).toBe(true)
+      expect(q.has('X-Bogus')).toBe(false)
+      expect(q.has('webid')).toBe(false)
       expect(config.headers.get('User-Agent')).toContain('Android 13')
-      expect(config.headers.get('Referer')).toBe('https://open.douyin.com/')
+      expect(config.headers.get('Origin')).toBeUndefined()
+      expect(config.headers.get('Referer')).toBe('https://www.douyin.com/')
       return {
         status: 200,
         statusText: 'OK',
@@ -79,7 +75,10 @@ it.each(['work', 'videoWork', 'imageAlbumWork', 'slidesWork', 'textWork'] as con
         data: { status_code: 0, aweme_detail: { aweme_id: 'work', is_story: 1, is_25_story: 1, ip_attribution: '广东', city: '441900' } }
       }
     }
-    const client = createClient({ douyin: { web: { cookie: 'ttwid=fixture; sessionid=fixture' } }, request: { adapter } })
+    const client = createClient({
+      douyin: { web: { cookie: 'ttwid=fixture; UIFID_TEMP=fixture-device; sessionid=fixture' } },
+      request: { adapter }
+    })
     const result = await client.douyin.web[method]({ aweme_id: 'work', request_mode: 'web-mobile' })
     expect(result.success).toBe(true)
     expect(requested).toHaveLength(1)

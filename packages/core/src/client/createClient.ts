@@ -3,6 +3,7 @@ import { mergeConfig } from 'axios'
 import type { RequestConfig } from '../contracts/request'
 import { bilibiliRegistry } from '../platforms/bilibili/endpoints'
 import { awemeRegistry, douyinWebRegistry, douyinGuestAppRegistry } from '../platforms/douyin/registry'
+import { createDouyinGuestWeb } from '../platforms/douyin/web-guest'
 import { checkDouyinLoginState } from '../platforms/douyin/web/loginState'
 import { kuaishouRegistry } from '../platforms/kuaishou/endpoints'
 import { xiaohongshuRegistry } from '../platforms/xiaohongshu/endpoints'
@@ -53,6 +54,7 @@ export const createClient = (options: ClientOptions = {}): AmagiClient => {
     douyin: {
       web: {
         ...web.data,
+        guest: createDouyinGuestWeb({ requestConfig: douyinWeb }),
         request: runtime.douyin.request,
         auth: {
           ...web.auth,

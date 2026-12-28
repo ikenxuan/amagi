@@ -30,7 +30,7 @@ export const isDouyinArgusBody = (raw: unknown): boolean => typeof raw === 'stri
  * （它由 secsdk 在真实浏览器里铸造，passport 链路不经过那一步）。见
  * `sign/secsdkWebSign.ts` 的 `applySecsdkWebSign`。
  */
-const SIGNATURE_REFUSAL_MARKERS: readonly string[] = ['uifid not found', 'signature not found', 'sign invalid', 'sign expired']
+const SIGNATURE_REFUSAL_MARKERS: readonly string[] = ['signature not found', 'sign invalid', 'sign expired']
 
 /**
  * 从 Argus 拦截文本里认出「签名被拒」。
@@ -265,6 +265,11 @@ export const douyinJudge: Judge = (raw, http) => {
   // 空响应：HTTP 200 + 0 字节，抖音在设备参数与会话对不上时就是这个形状
   if (raw === '') {
     return { ok: false, kind: 'auth', code: 'EMPTY_RESPONSE', retryable: false }
+  }
+
+  // #211：平台明确点名缺访客 ID，不等于签名算法错误，也不等于登录态过期。
+  if (isDouyinArgusBody(raw) && typeof raw === 'string' && /uifid not found/i.test(raw)) {
+    return { ok: false, kind: 'auth', code: 'VISITOR_ID_MISSING', retryable: false }
   }
 
   // 签名被拒：必须排在 verdictFromNonJsonBody 之前 —— 两者匹配同一段 403 纯文本，

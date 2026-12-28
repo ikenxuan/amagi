@@ -4,6 +4,7 @@ import type { RequestSpec } from '../../../../contracts/request'
 import type { DouyinMusicAwemeListResponse } from '../../../../types/generated'
 import { createDouyinApiUrls } from '../api'
 import { DOUYIN_RISK_RETRY, defineDouyinEndpoint, type } from '../define'
+import { normalizeMusicWorks, preserveIdentityParam, preserveMusicWebRequest } from '../musicMode'
 import { douyinBogus } from '../sign/steps'
 
 /**
@@ -26,11 +27,17 @@ export const musicAwemeList = defineDouyinEndpoint({
   params: zod.object({
     music_id: zod.string().min(1, { error: '音乐ID不能为空' }).describe('原声 ID'),
     number: zod.coerce.number().int().min(1).optional().describe('本页条数，默认 10'),
-    cursor: zod.coerce.number().int().min(0).optional().describe('翻页游标，默认 0')
+    cursor: zod.coerce.number().int().min(0).optional().describe('翻页游标，默认 0'),
+    preserve_identity: preserveIdentityParam
   }),
-  build: (p, ctx): RequestSpec => ({ method: 'GET', url: createDouyinApiUrls(ctx.userAgent).getMusicAwemeList(p) }),
+  build: (p, ctx): RequestSpec => {
+    const url = createDouyinApiUrls(ctx.userAgent).getMusicAwemeList(p)
+    return p.preserve_identity === true ? preserveMusicWebRequest(url, ctx) : { method: 'GET', url }
+  },
+  preserveIdentity: (params) => params.preserve_identity === true,
   sign: douyinBogus(116),
   retryOn: DOUYIN_RISK_RETRY,
   retryFresh: true,
+  normalize: (decoded, params) => normalizeMusicWorks<DouyinMusicAwemeListResponse>(decoded, params),
   response: type<DouyinMusicAwemeListResponse>()
 })

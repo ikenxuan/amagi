@@ -4,7 +4,7 @@
  * 图集7715663111840524175的贴字在images内；第6张静图无video，前5张带video。
  * 仅 Web 成功作品模型，已有更丰富类型保留。不推导动态枚举或媒体可访问性。
  */
-const TARGET = /^douyin\/(VideoWork|ImageAlbumWork|SlidesWork|TextWork|ParseWork)\/\1_V\d+\.ts$/
+const TARGET = /^douyin\/(VideoWork|ImageAlbumWork|SlidesWork|TextWork|ParseWork|MixAweme)\/\1_V\d+\.ts$/
 const declaration = (name: string) => new RegExp(`^type ${name} = \\{\\n[\\s\\S]*?^\\}`, 'm')
 const STICKER_TYPES = `// 作品/图片级贴字：仅JSON结构，不渲染、不下载媒体。
 type WorkInteractionSticker = {
@@ -34,11 +34,12 @@ type WorkImage = {
 
 export const supplementDouyinWorkFields = (path: string, source: string): string => {
   if (!TARGET.test(path)) return source
-  const work = source.match(declaration('AwemeDetail'))?.[0]
+  const workName = path.startsWith('douyin/MixAweme/') ? 'AwemeList' : 'AwemeDetail'
+  const work = source.match(declaration(workName))?.[0]
   if (work === undefined) return source
   let stickers = false
   let images = false
-  let out = source.replace(declaration('AwemeDetail'), (block) => {
+  let out = source.replace(declaration(workName), (block) => {
     let updated = block
     for (const key of ['ip_attribution', 'city']) {
       if (!new RegExp(`^  ${key}\\??:`, 'm').test(updated)) updated = updated.replace(/\n\}$/, `\n  ${key}?: string\n}`)

@@ -1,5 +1,6 @@
 import axios from 'axios'
 
+import { emitLogWarn } from '../../../model/events'
 import { computeAcSignature } from './sign/acSignature'
 import { extractUifidFromCookie, UIFID_COOKIE_NAMES } from './sign/secsdkWebSign'
 import { ensureDouyinTtwid, type TtwidDeps } from './ttwid'
@@ -76,8 +77,27 @@ export interface DouyinMintedVisitor {
  * 继承 {@link TtwidDeps}：审计的两条出网路径（铸造、ttwid 回落）共用同一个 deps
  * 对象，调用方注入一次就能把两条都挡在测试之外。
  */
+export interface DouyinMintHomeResponse {
+  setCookies: string[]
+  status?: number
+  contentLength?: number
+  systemError?: string | number
+}
+
+/** #211 安全诊断：只有阶段、原因、数字响应头和存在性，不含Cookie、nonce、签名或响应体。 */
+export interface DouyinMintDiagnostic {
+  stage: 'first-home' | 'second-home'
+  reason: 'nonce-missing' | 'visitor-id-missing' | 'request-failed'
+  status?: number
+  contentLength?: number
+  systemError?: number
+  noncePresent?: boolean
+  ttwidPresent?: boolean
+  visitorIdPresent?: boolean
+}
 export interface MintDeps extends TtwidDeps {
-  getHome?: (cookie: string | undefined, userAgent: string) => Promise<{ setCookies: string[] }>
+  getHome?: (cookie: string | undefined, userAgent: string) => Promise<DouyinMintHomeResponse>
+  onDiagnostic?: (diagnostic: DouyinMintDiagnostic) => void
 }
 
 /**
@@ -99,7 +119,7 @@ const testEnvGuard = async (): Promise<never> => {
  */
 const mintDisabledByEnv = (): boolean => process.env.AMAGI_DISABLE_DOUYIN_MINT === '1'
 
-const defaultGetHome = async (cookie: string | undefined, userAgent: string): Promise<{ setCookies: string[] }> => {
+const defaultGetHome = async (cookie: string | undefined, userAgent: string): Promise<DouyinMintHomeResponse> => {
   if (process.env.VITEST) return testEnvGuard()
   if (mintDisabledByEnv()) return testEnvGuard()
   // 响应体照旧收下（HTTP 层没有「只要头」的选项），但**不读** —— 见 MintDeps 的说明。
@@ -111,7 +131,43 @@ const defaultGetHome = async (cookie: string | undefined, userAgent: string): Pr
     responseType: 'text'
   })
   const setCookies = response.headers['set-cookie'] ?? []
-  return { setCookies: Array.isArray(setCookies) ? setCookies : [setCookies] }
+  return {
+    setCookies: Array.isArray(setCookies) ? setCookies : [setCookies],
+    status: response.status,
+    contentLength: safeDiagnosticInteger(response.headers['content-length']),
+    systemError: safeDiagnosticInteger(response.headers['x-tt-system-error'])
+  }
+}
+
+const safeDiagnosticInteger = (value: unknown): number | undefined => {
+  if (typeof value === 'string' && !/^\d{1,12}$/.test(value)) return undefined
+  if (typeof value !== 'number' && typeof value !== 'string') return undefined
+  const number = Number(value)
+  return Number.isSafeInteger(number) && number >= 0 && number <= 1e12 ? number : undefined
+}
+const diagnosticHttp = (value: unknown): Pick<DouyinMintDiagnostic, 'status' | 'contentLength' | 'systemError'> => {
+  const input = value !== null && typeof value === 'object' ? (value as Record<string, unknown>) : {}
+  const status = safeDiagnosticInteger(input.status)
+  const contentLength = safeDiagnosticInteger(input.contentLength)
+  const systemError = safeDiagnosticInteger(input.systemError)
+  return {
+    ...(status === undefined || status > 599 ? {} : { status }),
+    ...(contentLength === undefined ? {} : { contentLength }),
+    ...(systemError === undefined ? {} : { systemError })
+  }
+}
+const emitMintDiagnostic = (deps: MintDeps | undefined, value: DouyinMintDiagnostic): void => {
+  const diagnostic = Object.freeze(value)
+  try {
+    deps?.onDiagnostic?.(diagnostic)
+  } catch {
+    /* 日志订阅者不能改变原请求语义。 */
+  }
+  try {
+    emitLogWarn('[douyin.visitorMint] 访客凭据准备未完成', diagnostic)
+  } catch {
+    /* 旧日志总线订阅者异常不影响取数。 */
+  }
 }
 
 /** 从 Set-Cookie 行数组里取某个 cookie 的值 */
@@ -159,17 +215,31 @@ const setCookieValue = (cookies: string[], name: string): string | undefined => 
 export const mintDouyinVisitorCookie = async (userAgent?: string, deps?: MintDeps): Promise<DouyinMintedVisitor | undefined> => {
   const ua = userAgent || DEFAULT_MINT_UA
   const getHome = deps?.getHome ?? defaultGetHome
+  let stage: DouyinMintDiagnostic['stage'] = 'first-home'
   try {
     const first = await getHome(undefined, ua)
     const nonce = setCookieValue(first.setCookies, '__ac_nonce')
-    if (!nonce) return undefined
+    if (!nonce) {
+      emitMintDiagnostic(deps, { stage, reason: 'nonce-missing', ...diagnosticHttp(first), noncePresent: false })
+      return undefined
+    }
 
     const signature = computeAcSignature(nonce, ua)
 
+    stage = 'second-home'
     const second = await getHome(`__ac_nonce=${nonce}; __ac_signature=${signature}`, ua)
     const ttwid = setCookieValue(second.setCookies, 'ttwid')
     const uifidTemp = setCookieValue(second.setCookies, 'UIFID_TEMP')
-    if (!ttwid || !uifidTemp) return undefined
+    if (!ttwid || !uifidTemp) {
+      emitMintDiagnostic(deps, {
+        stage,
+        reason: 'visitor-id-missing',
+        ...diagnosticHttp(second),
+        ttwidPresent: Boolean(ttwid),
+        visitorIdPresent: Boolean(uifidTemp)
+      })
+      return undefined
+    }
     // 另外两个是**可选**的：核心两项缺任何一个都算铸造失败，这两项缺了照样出货
     return {
       ttwid,
@@ -177,7 +247,17 @@ export const mintDouyinVisitorCookie = async (userAgent?: string, deps?: MintDep
       webSignToken: setCookieValue(second.setCookies, 'web_sign_token'),
       enterPcOnce: setCookieValue(second.setCookies, 'enter_pc_once')
     }
-  } catch {
+  } catch (error) {
+    const response = (error as { response?: { status?: unknown; headers?: Record<string, unknown> } } | null)?.response
+    emitMintDiagnostic(deps, {
+      stage,
+      reason: 'request-failed',
+      ...diagnosticHttp({
+        status: response?.status,
+        contentLength: response?.headers?.['content-length'],
+        systemError: response?.headers?.['x-tt-system-error']
+      })
+    })
     return undefined
   }
 }
@@ -331,7 +411,11 @@ const cache = new Map<string, string>()
  * 结果、连它的 `sessionid` 一起拿走 —— 实打实的凭证串台。amagi 是接口库，一个进程服务多份
  * 凭证是正常用法。回归用例见 mint.test.ts 的「⑦ 并发不串台」。
  */
-const mintInflight = new Map<string, Promise<DouyinMintedVisitor | undefined>>()
+interface MintJob {
+  promise: Promise<DouyinMintedVisitor | undefined>
+  diagnostics: DouyinMintDiagnostic[]
+}
+const mintInflight = new Map<string, MintJob>()
 
 const CACHE_MAX_ENTRIES = 64
 
@@ -362,12 +446,26 @@ export const ensureDouyinVisitorCookie = async (
   const mintKey = userAgent ?? ''
   let flying = mintInflight.get(mintKey)
   if (flying === undefined) {
-    flying = mintDouyinVisitorCookie(userAgent, deps).finally(() => mintInflight.delete(mintKey))
+    const diagnostics: DouyinMintDiagnostic[] = []
+    const promise = mintDouyinVisitorCookie(userAgent, {
+      ...deps,
+      onDiagnostic: (diagnostic) => {
+        diagnostics.push(diagnostic)
+      }
+    }).finally(() => mintInflight.delete(mintKey))
+    flying = { promise, diagnostics }
     mintInflight.set(mintKey, flying)
   }
 
   try {
-    const minted = await flying
+    const minted = await flying.promise
+    for (const diagnostic of flying.diagnostics) {
+      try {
+        deps?.onDiagnostic?.(diagnostic)
+      } catch {
+        /* 每调用的观察者异常不影响其他账号。 */
+      }
+    }
     // 铸造失败 → 回落到 ttwid 注册。降级结果**刻意不进审计缓存**：缓了就等于在整个
     // 进程生命周期里放弃再铸一次真访客 id 的机会。代价是铸造失败后每次调用都重试铸造
     // ——这条路本来已经是坏的，而 ttwid 自己有缓存与失败冷却，重试的只是铸造那两发。

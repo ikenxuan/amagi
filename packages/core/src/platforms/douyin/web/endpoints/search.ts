@@ -29,7 +29,7 @@ export const searchJudge: Judge = (raw, http) => {
   if (http.status >= 200 && http.status < 300 && isDouyinCaptchaHeader(http.headers)) {
     return { ok: false, kind: 'risk', code: 'CAPTCHA_REQUIRED', retryable: false }
   }
-  if (isDouyinArgusBody(raw)) return { ok: false, kind: 'risk', code: 'ANTIBOT_PAGE', retryable: true }
+  if (isDouyinArgusBody(raw)) return douyinJudge(raw, http)
   if (raw === '') return { ok: false, kind: 'auth', code: 'EMPTY_RESPONSE', retryable: false }
   if (typeof raw !== 'object' || raw === null) {
     return { ok: false, kind: 'auth', code: 'COOKIE_EXPIRED', retryable: false }

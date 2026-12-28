@@ -41,27 +41,19 @@ describe('Web 评论可选 web-mobile 请求模式', () => {
     const { url, headers } = h.requests[0]
     expect(url.origin + url.pathname).toBe('https://www.douyin.com/aweme/v1/web/comment/list/')
     expect(Object.fromEntries(url.searchParams)).toMatchObject({
-      aid: '1128',
-      app_name: 'aweme',
-      version_code: '400700',
-      version_name: '40.7.0',
-      update_version_code: '40709900',
-      device_platform: 'android',
-      os: 'android',
-      os_version: '13',
-      channel: 'googleplay',
-      device_type: 'SM-G998B',
-      device_brand: 'samsung',
-      language: 'zh',
-      region: 'CN',
+      aid: '6383',
+      device_platform: 'webapp',
+      channel: 'channel_pc_web',
+      version_code: '170400',
+      version_name: '17.4.0',
       insert_ids: '7714550435768501049'
     })
-    expect(url.searchParams.has('pc_client_type')).toBe(false)
+    expect(url.searchParams.has('pc_client_type')).toBe(true)
+    expect(url.searchParams.has('device_type')).toBe(false)
     expect(url.searchParams.has('request_mode')).toBe(false)
     expect(headers).toMatchObject({
       'user-agent': mobileUa,
-      origin: 'https://open.douyin.com',
-      referer: 'https://open.douyin.com/',
+      referer: 'https://www.douyin.com/',
       'sec-ch-ua-mobile': '?1',
       'sec-ch-ua-platform': '"Android"'
     })
@@ -89,7 +81,7 @@ describe('Web 评论可选 web-mobile 请求模式', () => {
     })
     expect(result.success).toBe(true)
     expect(h.requests[0].url.pathname).toBe('/aweme/v1/web/comment/list/reply/')
-    expect(h.requests[0].url.searchParams.get('aid')).toBe('1128')
+    expect(h.requests[0].url.searchParams.get('aid')).toBe('6383')
     expect(h.requests[0].headers['user-agent']).toBe(mobileUa)
     if (result.success) expect(result.data.comments[0]).toMatchObject({ text: '', image_list: images })
   })

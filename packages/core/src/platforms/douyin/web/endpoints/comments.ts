@@ -34,8 +34,9 @@ export const comments = defineDouyinEndpoint({
   }),
   build: (p, ctx): RequestSpec => {
     const url = createDouyinApiUrls(ctx.userAgent).getComments(p)
-    return p.request_mode === 'web-mobile' ? webMobileCommentRequest(url) : { method: 'GET', url }
+    return p.request_mode === 'web-mobile' ? webMobileCommentRequest(url, ctx.cookie) : { method: 'GET', url }
   },
+  preserveIdentity: (params) => params.request_mode === 'web-mobile',
   sign: commentSign(),
   retryOn: DOUYIN_RISK_RETRY,
   retryFresh: true,

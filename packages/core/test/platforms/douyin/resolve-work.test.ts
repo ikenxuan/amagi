@@ -12,7 +12,7 @@ const reply = (config: Parameters<AxiosAdapter>[0], data: unknown, status = 200)
   data
 })
 
-describe('游客作品有限兜底', () => {
+describe('旧web-mobile显式兼容策略有限兜底', () => {
   it('游客Web成功只一次且不泄漏已绑定或覆盖Cookie', async () => {
     const calls: string[] = []
     const adapter: AxiosAdapter = async (config) => {
@@ -22,7 +22,10 @@ describe('游客作品有限兜底', () => {
       return reply(config, { status_code: 0, aweme_detail: detail })
     }
     const client = createClient({ douyin: { web: { cookie: 'sessionid=bound' } }, request: { adapter } })
-    const result = await resolveDouyinWork(client.douyin, id, { requestConfig: { headers: { cOoKiE: 'sessionid=override' } } })
+    const result = await resolveDouyinWork(client.douyin, id, {
+      guestStrategy: 'web-mobile',
+      requestConfig: { headers: { cOoKiE: 'sessionid=override' } }
+    })
     expect(result.source).toBe('guest-web')
     expect(result.detail).toEqual(detail)
     expect(calls).toHaveLength(1)
@@ -51,7 +54,8 @@ describe('游客作品有限兜底', () => {
     }
     const result = await resolveDouyinWork(
       createClient({ douyin: { web: { cookie: 'sessionid=bound' } }, request: { adapter } }).douyin,
-      id
+      id,
+      { guestStrategy: 'web-mobile' }
     )
     expect(result.source).toBe('guest-slidesinfo')
     expect(hosts).toEqual(['www.douyin.com', 'www.iesdouyin.com'])
@@ -71,7 +75,10 @@ describe('游客作品有限兜底', () => {
       return reply(config, { status_code: 0 })
     }
     const client = createClient({ douyin: { web: { cookie: 'sessionid=bound' } }, request: { adapter } })
-    const result = await resolveDouyinWork(client.douyin, id, { requestConfig: { headers: { Cookie: 'sessionid=override' } } })
+    const result = await resolveDouyinWork(client.douyin, id, {
+      guestStrategy: 'web-mobile',
+      requestConfig: { headers: { Cookie: 'sessionid=override' } }
+    })
     expect(result.result.success).toBe(true)
     expect(result.source).toBe('web-cookie-app')
     expect(result.detail).toEqual(detail)
@@ -94,7 +101,7 @@ describe('游客作品有限兜底', () => {
       return reply(config, { status_code: 0 })
     }
     const client = createClient({ douyin: { web: { cookie: 'sessionid=bound' } }, request: { adapter } })
-    const result = await resolveDouyinWork(client.douyin, id)
+    const result = await resolveDouyinWork(client.douyin, id, { guestStrategy: 'web-mobile' })
     expect(result.result.success).toBe(true)
     expect(result.result.data).toEqual(body)
     expect(result.source).toBe('web-cookie-app')
@@ -112,7 +119,7 @@ describe('游客作品有限兜底', () => {
       hosts.push(new URL(config.url!).hostname)
       return reply(config, { status_code: 0 })
     }
-    const result = await resolveDouyinWork(createClient({ request: { adapter } }).douyin, id)
+    const result = await resolveDouyinWork(createClient({ request: { adapter } }).douyin, id, { guestStrategy: 'web-mobile' })
     expect(result.result).toMatchObject({ success: false, error: { code: 'NOT_FOUND' } })
     expect(result.source).toBeNull()
     expect(hosts).toEqual(['www.douyin.com', 'www.iesdouyin.com'])
@@ -125,7 +132,8 @@ describe('游客作品有限兜底', () => {
     }
     const result = await resolveDouyinWork(
       createClient({ douyin: { web: { cookie: 'sessionid=bound' } }, request: { adapter } }).douyin,
-      id
+      id,
+      { guestStrategy: 'web-mobile' }
     )
     expect(result.result.success).toBe(false)
     expect(calls).toBe(1)
@@ -138,7 +146,8 @@ describe('游客作品有限兜底', () => {
     }
     const result = await resolveDouyinWork(
       createClient({ douyin: { web: { cookie: 'sessionid=bound' } }, request: { adapter } }).douyin,
-      id
+      id,
+      { guestStrategy: 'web-mobile' }
     )
     expect(result.result).toMatchObject({ success: false, error: { kind: 'risk' } })
     expect(calls).toBe(1)
@@ -150,7 +159,7 @@ describe('游客作品有限兜底', () => {
         calls++
         return reply(config, body)
       }
-      await resolveDouyinWork(createClient({ request: { adapter } }).douyin, id)
+      await resolveDouyinWork(createClient({ request: { adapter } }).douyin, id, { guestStrategy: 'web-mobile' })
       expect(calls).toBe(1)
     }
   })
@@ -161,6 +170,7 @@ describe('游客作品有限兜底', () => {
       return reply(config, { status_code: 0 })
     }
     const result = await resolveDouyinWork(createClient({ request: { adapter } }).douyin, id, {
+      guestStrategy: 'web-mobile',
       guestSlidesInfo: false,
       webCookieFallback: false
     })
@@ -175,7 +185,8 @@ describe('游客作品有限兜底', () => {
     }
     const result = await resolveDouyinWork(
       createClient({ douyin: { web: { cookie: 'sessionid=bound' } }, request: { adapter } }).douyin,
-      id
+      id,
+      { guestStrategy: 'web-mobile' }
     )
     expect(result.result.success).toBe(false)
     expect(calls).toBe(3)

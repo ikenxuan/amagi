@@ -3,6 +3,7 @@ import zod from 'zod'
 import type { DouyinMixAwemeResponse } from '../../../../types/generated'
 import { createDouyinApiUrls } from '../api'
 import { DOUYIN_RISK_RETRY, defineDouyinEndpoint, internalParam, type } from '../define'
+import { decodeMixPage, mobileMixRequest, mixSign } from '../mixMode'
 
 /** 合集作品列表。合集 ID 取自作品详情的 `aweme_detail.mix_info.mix_id`，不是音乐 ID：mid。 */
 export const mixAweme = defineDouyinEndpoint({
@@ -15,10 +16,19 @@ export const mixAweme = defineDouyinEndpoint({
   params: zod.object({
     mix_id: zod.string().trim().min(1, { error: '合集ID不能为空' }).describe('合集 ID，取自作品详情 mix_info.mix_id'),
     number: zod.coerce.number().int().min(1).optional().describe('目标条数，默认 20'),
+    request_mode: zod
+      .enum(['web', 'web-mobile'])
+      .optional()
+      .describe('默认 web；web-mobile 为完整 Android 浏览器请求组合，不是原生 App 或短剧剧集接口'),
     cursor: internalParam(zod.coerce.number().int().min(0).optional().describe('翻页游标，一般不用传'))
   }),
-  build: (params, ctx) => ({ method: 'GET', url: createDouyinApiUrls(ctx.userAgent).getMixAweme(params) }),
-  sign: 'a-bogus',
+  build: (params, ctx) =>
+    params.request_mode === 'web-mobile'
+      ? mobileMixRequest(params, ctx.cookie)
+      : { method: 'GET', url: createDouyinApiUrls(ctx.userAgent).getMixAweme(params) },
+  preserveIdentity: (params) => params.request_mode === 'web-mobile',
+  sign: mixSign,
+  decode: decodeMixPage,
   retryOn: DOUYIN_RISK_RETRY,
   retryFresh: true,
   // 中途某页失败时保留已取数据，截断经 meta.incomplete 显式告知

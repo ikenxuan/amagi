@@ -200,7 +200,25 @@ export const makeClientCtx = (
     judge: runtime.judge,
     ...(runtime.challenge === undefined ? {} : { challenge: runtime.challenge }),
     ...(runtime.observe === undefined ? {} : { observe: runtime.observe }),
-    ...(runtime.ensureCookie === undefined ? {} : { ensureCookie: runtime.ensureCookie }),
+    ...(runtime.ensureCookie === undefined
+      ? {}
+      : {
+          ensureCookie:
+            platform === 'douyin' && !app
+              ? async (currentCookie: string, userAgent?: string) => {
+                  const audited = await ensureDouyinVisitorCookie(currentCookie, userAgent, {
+                    onDiagnostic: (diagnostic) => {
+                      try {
+                        bus?.emit('log:warn', { level: 'warn', message: '[douyin.visitorMint] 访客凭据准备未完成', args: [diagnostic] })
+                      } catch {
+                        /* 日志观察者不影响身份。 */
+                      }
+                    }
+                  })
+                  return applyDouyinAcNonce(audited ?? currentCookie, userAgent) ?? audited
+                }
+              : runtime.ensureCookie
+        }),
     ...(runtime.solveChallenge === undefined ? {} : { solveChallenge: runtime.solveChallenge }),
     ...(bus === undefined ? {} : { bus }),
     // 不写 `debug: undefined` —— ctx 上不该凭空多一个键（与信封「运行时形状

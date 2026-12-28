@@ -8,7 +8,8 @@
     "rootDir": ".",
     "types": ["node"],
     "paths": {
-      "amagi/*": ["./src/*"]
+      "amagi/*": ["./src/*"],
+      "@ikenxuan/amagi-response-types": ["../response-types/dist/index.d.ts"]
     }
   },
   "include": ["src/**/*", "test/**/*"],

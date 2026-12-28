@@ -48,6 +48,12 @@ describe('二级评论图片的证据型生成补充', () => {
     expect(supplementDouyinReplyImages(path, source)).toBe(source)
   })
 
+  it.each([1, 2, 7])('成功 V%s 延续相同回复图片证据，不漏掉新版本', (version) => {
+    const source = supplementDouyinReplyImages(`douyin/AppCommentReplies/AppCommentReplies_V${version}.ts`, shape('Comment'))
+    expect(source).toContain('image_list: ReplyCommentImage[] | null')
+    expect(supplementDouyinReplyImages(`douyin/AppCommentReplies/AppCommentReplies_V${version}.ts`, source)).toBe(source)
+  })
+
   it.each(['ImageList[] | null', 'unknown[]', 'ExistingImage[]', 'any[] | null'])('已有数组 %s 不被证据规则覆盖', (imageType: string) => {
     const original = `${shape('Comment', imageType)}\ntype ExistingImage = {\n  extra: string\n}\n`
     expect(supplementDouyinReplyImages('douyin/AppCommentReplies/AppCommentReplies_V0.ts', original)).toBe(original)
@@ -57,7 +63,7 @@ describe('二级评论图片的证据型生成补充', () => {
     'douyin/AppComments/AppComments_V0.ts',
     'douyin/VideoWork/VideoWork_V0.ts',
     'douyin/AppCommentReplies/AppCommentReplies_Error_V0.ts',
-    'douyin/AppCommentReplies/AppCommentReplies_V1.ts',
+
     'douyin/AppCommentReplies/index.ts',
     'bilibili/CommentReplies/CommentReplies_V0.ts',
     'xiaohongshu/Comments/Comments_V0.ts',
