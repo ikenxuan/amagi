@@ -58,14 +58,17 @@ const officialHttps = (url: URL): boolean =>
   !url.port &&
   (workHosts.has(url.hostname) || url.hostname === 'v.douyin.com')
 
-/** Decimal ID, official HTTPS work page, or aweme schema with item_id/aweme_id. */
+/** Decimal ID, official HTTPS work page, or aweme detail path / item_id / aweme_id schema. */
 export const extractDouyinWorkId = (input: string): string | null => {
   const text = input.trim()
   const id = decimalId(text)
   if (id) return id
   const url = urlOf(text)
   if (!url || url.username || url.password || url.port) return null
-  if (url.protocol === 'aweme:') return decimalId(url.searchParams.get('item_id')) ?? decimalId(url.searchParams.get('aweme_id'))
+  if (url.protocol === 'aweme:') {
+    const pathId = url.hostname === 'aweme' ? url.pathname.match(/^\/detail\/(\d+)\/?$/)?.[1] : undefined
+    return pathId ?? decimalId(url.searchParams.get('item_id')) ?? decimalId(url.searchParams.get('aweme_id'))
+  }
   if (!officialHttps(url) || !workHosts.has(url.hostname)) return null
   const pathId = url.pathname.match(/^\/(?:share\/)?(?:video|note|article|slides)\/(\d+)\/?$/)?.[1]
   if (pathId) return pathId

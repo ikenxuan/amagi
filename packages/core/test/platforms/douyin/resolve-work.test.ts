@@ -67,7 +67,7 @@ describe('旧web-mobile显式兼容策略有限兜底', () => {
       hosts.push(host)
       if (host === 'aweme.snssdk.com') {
         expect(config.headers.get('Cookie')).toBe('sessionid=override')
-        expect(config.headers.get('User-Agent')).toContain('380700')
+        expect(config.headers.get('User-Agent')).toContain('40709900')
         expect(new URL(config.url!).searchParams.has('a_bogus')).toBe(false)
         return reply(config, { status_code: 0, aweme_detail: detail })
       }

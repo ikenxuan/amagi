@@ -3,7 +3,7 @@ import zod from 'zod'
 import type { RequestSpec } from '../../../../contracts/request'
 import type { DouyinCommentRepliesResponse } from '../../../../types/generated'
 import { createDouyinApiUrls } from '../api'
-import { commentReplySign, webMobileCommentRequest } from '../commentMode'
+import { commentReplySign, webAppCommentRequest, webMobileCommentRequest } from '../commentMode'
 import { DOUYIN_RISK_RETRY, defineDouyinEndpoint, internalParam, type } from '../define'
 
 type DouyinReply = NonNullable<DouyinCommentRepliesResponse['comments']>[number]
@@ -26,16 +26,19 @@ export const commentReplies = defineDouyinEndpoint({
     comment_id: zod.string().min(1, { error: '评论ID不能为空' }).describe('要取回复的评论 ID'),
     number: zod.coerce.number().int().min(1).optional().describe('目标条数，默认 3'),
     request_mode: zod
-      .enum(['web', 'web-mobile'])
+      .enum(['web', 'web-mobile', 'web-app'])
       .optional()
-      .describe('默认 web；web-mobile 使用完整移动浏览器请求组合，评论集合可能不同，且可能缺少缩略图与部分用户字段'),
+      .describe(
+        '默认 web；web-mobile 使用移动浏览器 UA；web-app 使用 App UA 与网页 Cookie 和 Web 签名，不注册原生 App。评论集合及可选字段可能不同'
+      ),
     cursor: internalParam(zod.coerce.number().int().min(0).optional().describe('翻页游标，一般不用传'))
   }),
   build: (p, ctx): RequestSpec => {
     const url = createDouyinApiUrls(ctx.userAgent).getCommentReplies(p)
+    if (p.request_mode === 'web-app') return webAppCommentRequest(url, ctx.cookie)
     return p.request_mode === 'web-mobile' ? webMobileCommentRequest(url, ctx.cookie) : { method: 'GET', url }
   },
-  preserveIdentity: (params) => params.request_mode === 'web-mobile',
+  preserveIdentity: (params) => params.request_mode === 'web-mobile' || params.request_mode === 'web-app',
   sign: commentReplySign(),
   retryOn: DOUYIN_RISK_RETRY,
   retryFresh: true,

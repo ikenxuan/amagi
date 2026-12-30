@@ -13,9 +13,12 @@ import { AmagiHeaders, type RequestConfig, type RawResponse, type RequestSpec } 
 import type { AmagiResult } from '../../contracts/result'
 import { HttpClient, TransportError } from '../../transport/client'
 import { parseJsonBigintSafe } from '../../transport/safeJson'
+import { webCookieWork } from './app/endpoints/cookieWork'
+import { WEB_COOKIE_WORK_UA } from './app/webCookieWork'
 import { douyinJudge, isDouyinCaptchaHeader } from './shared/judge'
 import { detectAnticrawler } from './web/anticrawler/detect'
 import { parseDouyinCaptcha } from './web/captcha'
+import { WEB_APP_COMMENT_UA } from './web/commentMode'
 import {
   parseWork,
   videoWork,
@@ -121,6 +124,9 @@ const validateGuestData = (name: string, raw: unknown, params: Record<string, un
     invalid('PRIVATE')
   if (['douyin.parseWork', 'douyin.videoWork', 'douyin.imageAlbumWork', 'douyin.slidesWork', 'douyin.textWork'].includes(name)) {
     if (!object(raw.aweme_detail) || scalarId(raw.aweme_detail.aweme_id) !== target) invalid('NOT_FOUND')
+  } else if (name === 'douyin.appWebCookieWork') {
+    const detail = raw.aweme_detail || raw.aweme
+    if (!object(detail) || scalarId(detail.aweme_id ?? detail.awemeId) !== target) invalid('NOT_FOUND')
   } else if (name === 'douyin.comments' || name === 'douyin.commentReplies') {
     if (!Array.isArray(raw.comments)) invalid('EMPTY_RESPONSE')
   } else if (['douyin.mixAweme', 'douyin.musicAwemeList', 'douyin.userVideoList'].includes(name)) {
@@ -165,10 +171,13 @@ const sourceRegistry = {
   comments,
   commentReplies,
   userProfile,
-  userVideoList
+  userVideoList,
+  appWebCookieWork: webCookieWork
 } as const
 type GuestRegistry = typeof sourceRegistry
-type GuestParams<P> = { [K in keyof P]: K extends 'request_mode' ? 'web' : K extends 'preserve_identity' ? true : P[K] }
+type GuestParams<P> = {
+  [K in keyof P]: K extends 'request_mode' ? Extract<P[K], 'web' | 'web-app'> : K extends 'preserve_identity' ? true : P[K]
+}
 export type DouyinGuestWebApi = {
   [K in keyof GuestRegistry as ApiName<'douyin', K>]: <T = DataOf<GuestRegistry[K]>>(
     params: GuestParams<PublicParamsOf<GuestRegistry[K]>>,
@@ -344,18 +353,23 @@ export const createDouyinGuestWeb = (options: { requestConfig?: RequestConfig; u
       build: (params, ctx: EndpointCtx) => {
         if (!object(params)) invalid('PARAM_INVALID')
         channel.params = params
-        const forced = { ...params, request_mode: 'web', preserve_identity: true }
+        const webApp = params.request_mode === 'web-app' || def.name === 'douyin.appWebCookieWork'
+        const forced = { ...params, request_mode: webApp ? 'web-app' : 'web', preserve_identity: true }
         const spec = def.build!(forced, ctx)
         if (Array.isArray(spec)) invalid('PARAM_INVALID')
         const url = new URL(spec.url)
-        if (url.origin !== 'https://www.douyin.com' || !url.pathname.startsWith('/aweme/v1/web/')) invalid('PARAM_INVALID')
+        const allowed =
+          def.name === 'douyin.appWebCookieWork'
+            ? url.origin === 'https://aweme.snssdk.com' && url.pathname === '/aweme/v1/aweme/detail/'
+            : url.origin === 'https://www.douyin.com' && url.pathname.startsWith('/aweme/v1/web/')
+        if (!allowed) invalid('PARAM_INVALID')
         return {
           ...spec,
           complete: true,
           noRetry: true,
           headers: new AmagiHeaders()
             .set('Accept', 'application/json, text/plain, */*')
-            .set('User-Agent', userAgent)
+            .set('User-Agent', def.name === 'douyin.appWebCookieWork' ? WEB_COOKIE_WORK_UA : webApp ? WEB_APP_COMMENT_UA : userAgent)
             .set('Cookie', channel.cookie)
             .set('Referer', HOME)
         }
@@ -374,8 +388,11 @@ export const createDouyinGuestWeb = (options: { requestConfig?: RequestConfig; u
       },
       normalize: (raw, params) => {
         if (!object(params)) invalid('PARAM_INVALID')
+        const webApp = params.request_mode === 'web-app' || def.name === 'douyin.appWebCookieWork'
         validateGuestData(def.name, raw, params)
-        return def.normalize ? def.normalize(raw, { ...params, request_mode: 'web', preserve_identity: true }) : (raw as T)
+        return def.normalize
+          ? def.normalize(raw, { ...params, request_mode: webApp ? 'web-app' : 'web', preserve_identity: true })
+          : (raw as T)
       }
     }
   }
@@ -391,7 +408,8 @@ export const createDouyinGuestWeb = (options: { requestConfig?: RequestConfig; u
     comments: wrapEndpoint(comments),
     commentReplies: wrapEndpoint(commentReplies),
     userProfile: wrapEndpoint(userProfile),
-    userVideoList: wrapEndpoint(userVideoList)
+    userVideoList: wrapEndpoint(userVideoList),
+    appWebCookieWork: wrapEndpoint(webCookieWork)
   }
   const ctx = makeClientCtx('douyin', '', { ...baseConfig, headers: { 'User-Agent': userAgent } }, 'douyin-guest')
   ctx.send = (spec) => channel.send(spec)
@@ -436,14 +454,20 @@ export const createDouyinGuestWeb = (options: { requestConfig?: RequestConfig; u
         try {
           if (
             object(params) &&
-            ((params.request_mode !== undefined && params.request_mode !== 'web') ||
+            ((params.request_mode !== undefined && params.request_mode !== 'web' && params.request_mode !== 'web-app') ||
               (params.preserve_identity !== undefined && params.preserve_identity !== true))
           )
             invalid('PARAM_INVALID')
           channel.select({ ...baseConfig, ...requestConfig })
           const result = await method(params as never, guestConfig(channel.config))
           if (!result.success) {
-            if (channel.attempts > before && result.error.code !== 'NOT_FOUND' && result.error.code !== 'PRIVATE')
+            if (
+              channel.attempts > before &&
+              result.error.code !== 'NOT_FOUND' &&
+              result.error.code !== 'PRIVATE' &&
+              result.error.code !== 'SOURCE_RESTRICTED' &&
+              result.error.code !== 'CONTENT_FILTERED'
+            )
               channel.failure ??= { ...result.error, message: errorMessageFor(result.error.code), retryable: false }
             return failure(result.error.code, channel.attempts - before, channel.failure ?? result.error)
           }

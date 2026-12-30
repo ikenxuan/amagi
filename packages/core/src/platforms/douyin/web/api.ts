@@ -5,7 +5,7 @@
  */
 import type { ParsedOf } from '../../../contracts/endpoint'
 import { browserOf, type BrowserIdentity } from '../../../contracts/ua'
-import { WEB_MOBILE_COMMENT_UA } from './commentMode'
+import { WEB_APP_COMMENT_QUERY, WEB_MOBILE_COMMENT_UA } from './commentMode'
 import { DOUYIN_PROCESS_FP } from './deviceFp'
 import type { commentReplies } from './endpoints/commentReplies'
 import type { comments } from './endpoints/comments'
@@ -233,7 +233,10 @@ class DouyinAPI {
       ...(data.insert_ids?.length ? { insert_ids: data.insert_ids.join(',') } : {})
     }
     const browser = data.request_mode === 'web-mobile' ? browserOf(WEB_MOBILE_COMMENT_UA) : this.browser
-    const params = webQuery(browser, { ...business, whale_cut_token: '', cut_version: '1', rcFT: '' })
+    const params =
+      data.request_mode === 'web-app'
+        ? { ...business, ...WEB_APP_COMMENT_QUERY }
+        : webQuery(browser, { ...business, whale_cut_token: '', cut_version: '1', rcFT: '' })
     return `${baseUrl}?${buildQueryString(params)}`
   }
 
@@ -248,14 +251,17 @@ class DouyinAPI {
       item_type: '0'
     }
     const browser = data.request_mode === 'web-mobile' ? browserOf(WEB_MOBILE_COMMENT_UA) : this.browser
-    const params = webQuery(browser, {
-      item_id: business.item_id,
-      comment_id: business.comment_id,
-      cut_version: '1',
-      cursor: business.cursor,
-      count: business.count,
-      item_type: '0'
-    })
+    const params =
+      data.request_mode === 'web-app'
+        ? { ...business, ...WEB_APP_COMMENT_QUERY }
+        : webQuery(browser, {
+            item_id: business.item_id,
+            comment_id: business.comment_id,
+            cut_version: '1',
+            cursor: business.cursor,
+            count: business.count,
+            item_type: '0'
+          })
     return `${baseUrl}?${buildQueryString(params)}`
   }
 

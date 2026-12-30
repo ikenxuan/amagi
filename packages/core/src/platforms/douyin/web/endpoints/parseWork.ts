@@ -4,6 +4,7 @@ import type { RequestSpec } from '../../../../contracts/request'
 import type { DouyinParseWorkResponse } from '../../../../types/generated'
 import { createDouyinApiUrls } from '../api'
 import { DOUYIN_RISK_RETRY, defineDouyinEndpoint, type } from '../define'
+import { preserveIdentityParam } from '../musicMode'
 import { withDouyinReferer } from '../referer'
 import { normalizeWorkDetail, webMobileWorkDetailRequest, workDetailSign } from '../workDetailMode'
 
@@ -26,7 +27,8 @@ export const parseWork = defineDouyinEndpoint({
     request_mode: zod
       .enum(['web', 'web-mobile'])
       .optional()
-      .describe('默认 web；web-mobile 使用完整移动浏览器请求组合，可增加贴字/发布地，但可能减少视频码率与音轨数据')
+      .describe('默认 web；web-mobile 使用完整移动浏览器请求组合，可增加贴字/发布地，但可能减少视频码率与音轨数据'),
+    preserve_identity: preserveIdentityParam
   }),
   build: (p, ctx): RequestSpec =>
     p.request_mode === 'web-mobile'
@@ -36,7 +38,7 @@ export const parseWork = defineDouyinEndpoint({
           url: createDouyinApiUrls(ctx.userAgent).getWorkDetail(p),
           headers: withDouyinReferer(ctx, { kind: 'video', awemeId: p.aweme_id })
         },
-  preserveIdentity: (params) => params.request_mode === 'web-mobile',
+  preserveIdentity: (params) => params.request_mode === 'web-mobile' || params.preserve_identity === true,
   sign: workDetailSign,
   retryOn: DOUYIN_RISK_RETRY,
   retryFresh: true,

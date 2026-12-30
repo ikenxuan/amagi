@@ -13,13 +13,15 @@ const AWEME_ID = '7713272565683157491'
 const WEB_COOKIE = 'sessionid=fixture%2Bunchanged; ttwid=fixture; opaque=a=b=='
 const DETAIL = { status_code: 0, aweme_detail: { aweme_id: AWEME_ID, is_story: 1, is_25_story: 1 } }
 const APP_URL = 'https://aweme.snssdk.com/aweme/v1/aweme/detail/'
-const APP_UA = 'com.ss.android.ugc.aweme/380700 (Linux; U; Android 13; zh_CN; SM-G998B; Build/TP1A.220624.014)'
+const APP_UA =
+  'com.ss.android.ugc.aweme/40709900 (Linux; U; Android 13; zh_CN; SM-G998B; Build/TP1A.220624.014; Cronet/TTNetVersion:5.1.137.0)'
 const EXPECTED_QUERY = {
   aweme_id: AWEME_ID,
   aid: '1128',
   app_name: 'aweme',
-  version_code: '380700',
-  version_name: '38.7.0',
+  version_code: '400700',
+  version_name: '40.7.0',
+  update_version_code: '40709900',
   device_platform: 'android',
   os: 'android',
   os_version: '13',
@@ -63,7 +65,7 @@ const expectContract = (spec: RequestSpec, cookie = WEB_COOKIE) => {
 }
 
 describe('Web Cookie App work request builder', () => {
-  it('keeps the exact historical 38.7/native-UA unsigned App detail contract', () => {
+  it('keeps the exact 40.7/native-UA unsigned App detail contract', () => {
     expectContract(webCookieWorkRequest(AWEME_ID, WEB_COOKIE))
   })
 

@@ -16,6 +16,12 @@ describe('Douyin share input helpers', () => {
     expect(await resolveDouyinShareInput(workId)).toEqual({ id: workId, source: 'id' })
   })
 
+  it('评论分享 detail 路径里的作品 ID 不被 query.cid 替代', () => {
+    expect(
+      extractDouyinWorkId('aweme://aweme/detail/1234567890123456789?cid=9876543210987654321&share_scene=multi_appid_comment_share')
+    ).toBe('1234567890123456789')
+  })
+
   it.each([
     `https://www.douyin.com/video/${workId}`,
     `https://www.douyin.com/note/${workId}/?share=1`,

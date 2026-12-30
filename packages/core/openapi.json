@@ -65,6 +65,18 @@
                 "web-mobile"
               ]
             }
+          },
+          {
+            "name": "preserve_identity",
+            "in": "query",
+            "required": false,
+            "description": "保持当前 Web Cookie/UA，只请求一次，不补游客、不自动解挑战或重试",
+            "schema": {
+              "type": [
+                "string",
+                "boolean"
+              ]
+            }
           }
         ],
         "responses": {
@@ -739,12 +751,13 @@
             "name": "request_mode",
             "in": "query",
             "required": false,
-            "description": "默认 web；web-mobile 使用完整移动浏览器请求组合，评论集合可能不同，且可能缺少缩略图与部分用户字段",
+            "description": "默认 web；web-mobile 使用移动浏览器 UA；web-app 使用 App UA 与网页 Cookie 和 Web 签名，不注册原生 App。评论集合及可选字段可能不同",
             "schema": {
               "type": "string",
               "enum": [
                 "web",
-                "web-mobile"
+                "web-mobile",
+                "web-app"
               ]
             }
           },
@@ -887,12 +900,13 @@
             "name": "request_mode",
             "in": "query",
             "required": false,
-            "description": "默认 web；web-mobile 使用完整移动浏览器请求组合，评论集合可能不同，且可能缺少缩略图与部分用户字段",
+            "description": "默认 web；web-mobile 使用移动浏览器 UA；web-app 使用 App UA 与网页 Cookie 和 Web 签名，不注册原生 App。评论集合及可选字段可能不同",
             "schema": {
               "type": "string",
               "enum": [
                 "web",
-                "web-mobile"
+                "web-mobile",
+                "web-app"
               ]
             }
           }

@@ -2,24 +2,11 @@ import { parseCookie } from '../../../contracts/cookie'
 import type { EndpointCtx } from '../../../contracts/endpoint'
 import { EndpointError } from '../../../contracts/error'
 import type { RequestSpec } from '../../../contracts/request'
+import { DOUYIN_WEB_APP_QUERY, DOUYIN_WEB_APP_UA } from '../web-app-identity'
 
-/** Historical Web Cookie + App detail combination, not the www.douyin.com Web API. */
-export const WEB_COOKIE_WORK_QUERY = {
-  aid: '1128',
-  app_name: 'aweme',
-  version_code: '380700',
-  version_name: '38.7.0',
-  device_platform: 'android',
-  os: 'android',
-  os_version: '13',
-  channel: 'googleplay',
-  device_type: 'SM-G998B',
-  device_brand: 'samsung',
-  language: 'zh',
-  region: 'CN'
-} as const
-
-export const WEB_COOKIE_WORK_UA = 'com.ss.android.ugc.aweme/380700 (Linux; U; Android 13; zh_CN; SM-G998B; Build/TP1A.220624.014)'
+/** Web Cookie + App detail combination, not the www.douyin.com Web API. */
+export const WEB_COOKIE_WORK_QUERY = DOUYIN_WEB_APP_QUERY
+export const WEB_COOKIE_WORK_UA = DOUYIN_WEB_APP_UA
 
 /** Validate locally without guessing required Cookie names, decoding or minting credentials. */
 const requireWebCookie = (raw: string): string => {

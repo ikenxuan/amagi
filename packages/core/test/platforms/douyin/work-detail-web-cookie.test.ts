@@ -8,7 +8,7 @@ const DETAIL = { status_code: 0, aweme_detail: { aweme_id: AWEME_ID, is_story: 1
 
 // Offline transport fixtures verify this explicit App contract, not upstream story availability.
 describe('Web Cookie App work detail', () => {
-  it('uses the formal app client with the bound Web Cookie and exact unsigned 38.7.0 App request', async () => {
+  it('uses the formal app client with the bound Web Cookie and exact unsigned 40.7.0 App request', async () => {
     const urls: string[] = []
     const adapter: AxiosAdapter = async (config) => {
       urls.push(config.url!)
@@ -18,8 +18,9 @@ describe('Web Cookie App work detail', () => {
         aweme_id: AWEME_ID,
         aid: '1128',
         app_name: 'aweme',
-        version_code: '380700',
-        version_name: '38.7.0',
+        version_code: '400700',
+        version_name: '40.7.0',
+        update_version_code: '40709900',
         device_platform: 'android',
         os: 'android',
         os_version: '13',
@@ -30,7 +31,7 @@ describe('Web Cookie App work detail', () => {
         region: 'CN'
       })
       expect(config.headers.get('User-Agent')).toBe(
-        'com.ss.android.ugc.aweme/380700 (Linux; U; Android 13; zh_CN; SM-G998B; Build/TP1A.220624.014)'
+        'com.ss.android.ugc.aweme/40709900 (Linux; U; Android 13; zh_CN; SM-G998B; Build/TP1A.220624.014; Cronet/TTNetVersion:5.1.137.0)'
       )
       expect(config.headers.get('Cookie')).toBe(WEB_COOKIE)
       for (const header of ['Origin', 'Referer', 'X-Khan', 'X-Gorgon', 'X-Argus', 'X-Ladon']) {
