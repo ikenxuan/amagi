@@ -327,6 +327,18 @@ export const douyinJudge: Judge = (raw, http) => {
     return { ok: false, kind: 'risk', code: 'CAPTCHA_REQUIRED', retryable: false }
   }
 
+  // 即使业务码为 0，明确拒绝也不能被详情端点归为 NOT_FOUND。
+  if ([body.risk_error, body.riskerror].some((value) => value !== undefined && value !== null && value !== '')) {
+    return { ok: false, kind: 'risk', code: 'RISK_CONTROL', retryable: false }
+  }
+  if (
+    typeof body.status_msg === 'string' &&
+    body.status_msg.length <= 4096 &&
+    /请先登录|登录后(?:查看|访问)|login required|please log in|not logged in/i.test(body.status_msg)
+  ) {
+    return { ok: false, kind: 'auth', code: 'LOGIN_REQUIRED', retryable: false }
+  }
+
   // filter_reason 说明当前响应被过滤，但只有已知私密原因才能归为 PRIVATE。
   const filterDetail = body.filter_detail as { filter_reason?: unknown } | undefined
   const filterReason = filterDetail?.filter_reason

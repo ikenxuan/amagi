@@ -14,7 +14,7 @@ const WEB_COOKIE = 'sessionid=fixture%2Bunchanged; ttwid=fixture; opaque=a=b=='
 const DETAIL = { status_code: 0, aweme_detail: { aweme_id: AWEME_ID, is_story: 1, is_25_story: 1 } }
 const APP_URL = 'https://aweme.snssdk.com/aweme/v1/aweme/detail/'
 const APP_UA =
-  'com.ss.android.ugc.aweme/40709900 (Linux; U; Android 13; zh_CN; SM-G998B; Build/TP1A.220624.014; Cronet/TTNetVersion:5.1.137.0)'
+  'com.ss.android.ugc.aweme/400700 (Linux; U; Android 13; zh_CN; SM-G998B; Build/TP1A.220624.014; Cronet/TTNetVersion:5.1.137.0)'
 const EXPECTED_QUERY = {
   aweme_id: AWEME_ID,
   aid: '1128',
@@ -32,7 +32,7 @@ const EXPECTED_QUERY = {
   region: 'CN'
 }
 
-// Only offline fixtures. A successful fixture is not a live www.douyin.com story result.
+// Only offline fixtures for explicit legacy App mode; success is not a live www.douyin.com story result.
 const fixtureContext = (cookie = WEB_COOKIE, body: unknown = DETAIL, status = 200, headers = {}) => {
   const send = vi.fn<EndpointCtx['send']>(async (spec) => ({
     url: spec.url,
@@ -58,27 +58,32 @@ const expectContract = (spec: RequestSpec, cookie = WEB_COOKIE) => {
   expect(url.origin + url.pathname).toBe(APP_URL)
   expect(Object.fromEntries(url.searchParams)).toEqual(EXPECTED_QUERY)
   expect(Array.from(url.searchParams.keys())).toHaveLength(Object.keys(EXPECTED_QUERY).length)
-  expect(spec.headers).toEqual({ 'User-Agent': APP_UA, Cookie: cookie })
+  expect(spec.headers).toEqual({
+    'User-Agent': APP_UA,
+    Cookie: cookie,
+    Referer: 'https://www.douyin.com/',
+    Accept: 'application/json, text/plain, */*'
+  })
   expect(spec.complete).toBe(true)
   expect(spec.responseType).toBe('json')
   expect(spec.body).toBeUndefined()
 }
 
-describe('Web Cookie App work request builder', () => {
-  it('keeps the exact 40.7/native-UA unsigned App detail contract', () => {
-    expectContract(webCookieWorkRequest(AWEME_ID, WEB_COOKIE))
+describe('Web Cookie work request builder with explicit legacy App source', () => {
+  it('keeps the exact 40.7/native-UA unsigned App detail contract when source is app', () => {
+    expectContract(webCookieWorkRequest(AWEME_ID, WEB_COOKIE, 'app'))
   })
 
   it('encodes the ID as one value without adding injected query fields', () => {
-    const url = new URL(webCookieWorkRequest('1&aid=6383&source=web', WEB_COOKIE).url)
+    const url = new URL(webCookieWorkRequest('1&aid=6383&source=web', WEB_COOKIE, 'app').url)
     expect(url.searchParams.get('aweme_id')).toBe('1&aid=6383&source=web')
     expect(url.searchParams.get('aid')).toBe('1128')
     expect(url.searchParams.has('source')).toBe(false)
   })
 
   it('trims outer whitespace only and neither decodes nor rewrites Cookie values', () => {
-    expectContract(webCookieWorkRequest(AWEME_ID, `  ${WEB_COOKIE}  `))
-    expect(webCookieWorkRequest(AWEME_ID, 'unexamined_key=fixture').headers).toMatchObject({ Cookie: 'unexamined_key=fixture' })
+    expectContract(webCookieWorkRequest(AWEME_ID, `  ${WEB_COOKIE}  `, 'app'))
+    expect(webCookieWorkRequest(AWEME_ID, 'unexamined_key=fixture', 'app').headers).toMatchObject({ Cookie: 'unexamined_key=fixture' })
   })
 
   it('prepares a caller-supplied Web Cookie with no network operation', async () => {
@@ -88,12 +93,12 @@ describe('Web Cookie App work request builder', () => {
   })
 })
 
-describe('Web Cookie App detail endpoint without registry wiring', () => {
+describe('Web Cookie detail endpoint with explicit legacy App source, without registry wiring', () => {
   it.each(['', '  ', '\t', 'not-a-cookie', 'sessionid=', 'Cookie: sessionid=fixture', 'sessionid=fixture\r\nX-Khan: injected'])(
     'rejects missing or malformed Cookie locally with zero requests: %j',
     async (cookie) => {
       const { ctx, send } = fixtureContext(cookie)
-      const result = await callEndpoint(webCookieWork, ctx, { aweme_id: AWEME_ID })
+      const result = await callEndpoint(webCookieWork, ctx, { aweme_id: AWEME_ID, detail_source: 'app' })
       expect(result).toMatchObject({
         success: false,
         error: { kind: 'validation', code: 'PARAM_INVALID', retryable: false },
@@ -106,7 +111,7 @@ describe('Web Cookie App detail endpoint without registry wiring', () => {
 
   it.each(['', '   '])('rejects an empty work ID before any request: %j', async (aweme_id) => {
     const { ctx, send } = fixtureContext()
-    const result = await callEndpoint(webCookieWork, ctx, { aweme_id })
+    const result = await callEndpoint(webCookieWork, ctx, { aweme_id, detail_source: 'app' })
     expect(result).toMatchObject({ success: false, error: { code: 'PARAM_INVALID' } })
     expect(send).not.toHaveBeenCalled()
   })
@@ -119,7 +124,7 @@ describe('Web Cookie App detail endpoint without registry wiring', () => {
     ctx.douyinApp = { signerBaseUrl: 'https://signer.invalid' }
     ctx.douyinAppSession = { ensure, sign }
     ctx.signers = { 'a-bogus': webSigner, 'x-bogus': webSigner }
-    const result = await callEndpoint(webCookieWork, ctx, { aweme_id: `  ${AWEME_ID}  ` })
+    const result = await callEndpoint(webCookieWork, ctx, { aweme_id: `  ${AWEME_ID}  `, detail_source: 'app' })
     expect(result).toMatchObject({ success: true, data: DETAIL, meta: { endpoint: 'douyin.appWebCookieWork' } })
     expect(send).toHaveBeenCalledTimes(1)
     expectContract(send.mock.calls[0][0])
@@ -131,7 +136,7 @@ describe('Web Cookie App detail endpoint without registry wiring', () => {
   it('accepts the historical aweme fallback and returns the original payload unchanged', async () => {
     const body = { status_code: 0, aweme_detail: null, aweme: DETAIL.aweme_detail }
     const { ctx, send } = fixtureContext(WEB_COOKIE, body)
-    const result = await callEndpoint(webCookieWork, ctx, { aweme_id: AWEME_ID })
+    const result = await callEndpoint(webCookieWork, ctx, { aweme_id: AWEME_ID, detail_source: 'app' })
     expect(result).toMatchObject({ success: true, data: body })
     expect(send).toHaveBeenCalledTimes(1)
   })
@@ -145,7 +150,7 @@ describe('Web Cookie App detail endpoint without registry wiring', () => {
     ''
   ])('does not call HTTP 200/status0 an available detail when detail is empty: %j', async (body) => {
     const { ctx, send } = fixtureContext(WEB_COOKIE, body)
-    const result = await callEndpoint(webCookieWork, ctx, { aweme_id: AWEME_ID })
+    const result = await callEndpoint(webCookieWork, ctx, { aweme_id: AWEME_ID, detail_source: 'app' })
     expect(result).toMatchObject({ success: false, error: { code: 'EMPTY_RESPONSE', retryable: false } })
     expect(send).toHaveBeenCalledTimes(1)
     expect(result).not.toHaveProperty('data')
@@ -153,19 +158,19 @@ describe('Web Cookie App detail endpoint without registry wiring', () => {
 
   it('treats a mismatched work ID as upstream not-found, not an SDK internal failure', async () => {
     const { ctx, send } = fixtureContext(WEB_COOKIE, { status_code: 0, aweme_detail: { aweme_id: '7714269612851295227' } })
-    const result = await callEndpoint(webCookieWork, ctx, { aweme_id: AWEME_ID })
+    const result = await callEndpoint(webCookieWork, ctx, { aweme_id: AWEME_ID, detail_source: 'app' })
     expect(result).toMatchObject({ success: false, error: { kind: 'not_found', code: 'NOT_FOUND', retryable: false } })
     expect(send).toHaveBeenCalledTimes(1)
     expect(result).not.toHaveProperty('data')
   })
 })
 
-describe('Web Cookie App work preserves the supplied identity', () => {
+describe('Web Cookie work with explicit legacy App source preserves the supplied identity', () => {
   it('does not audit, mint or replace Cookie after prepare', async () => {
     const { ctx, send } = fixtureContext()
     const ensureCookie = vi.fn(async () => 'sessionid=replaced; UIFID_TEMP=created')
     ctx.ensureCookie = ensureCookie
-    const result = await callEndpoint(webCookieWork, ctx, { aweme_id: AWEME_ID })
+    const result = await callEndpoint(webCookieWork, ctx, { aweme_id: AWEME_ID, detail_source: 'app' })
     expect(result.success).toBe(true)
     expect(ensureCookie).not.toHaveBeenCalled()
     expect(send).toHaveBeenCalledTimes(1)
@@ -192,7 +197,7 @@ describe('Web Cookie App work preserves the supplied identity', () => {
     const solveChallenge = vi.fn(() => 'sessionid=challenge-replacement')
     ctx.solveChallenge = solveChallenge
     ctx.debug = true
-    const result = await callEndpoint(webCookieWork, ctx, { aweme_id: AWEME_ID })
+    const result = await callEndpoint(webCookieWork, ctx, { aweme_id: AWEME_ID, detail_source: 'app' })
     expect(result).toMatchObject({ success: false, error: { code, http: { status }, raw: body } })
     expect(send).toHaveBeenCalledTimes(1)
     expect(solveChallenge).not.toHaveBeenCalled()
@@ -219,12 +224,14 @@ const offlineTransport = (data: unknown = DETAIL, status = 200, headers = {}, re
 }
 
 const expectTransportContract = (config: Parameters<AxiosAdapter>[0], cookie = WEB_COOKIE) => {
-  expect(config.url).toBe(webCookieWorkRequest(AWEME_ID, cookie).url)
+  expect(config.url).toBe(webCookieWorkRequest(AWEME_ID, cookie, 'app').url)
   expect(Object.fromEntries(new URL(config.url!).searchParams)).toEqual(EXPECTED_QUERY)
   expect(config.method).toBe('get')
   expect(config.headers.get('Cookie')).toBe(cookie)
   expect(config.headers.get('User-Agent')).toBe(APP_UA)
-  for (const name of ['Origin', 'Referer', 'X-Khan', 'X-Gorgon', 'X-Argus', 'X-Ladon', 'Authorization']) {
+  expect(config.headers.get('Referer')).toBe('https://www.douyin.com/')
+  expect(config.headers.get('Accept')).toBe('application/json, text/plain, */*')
+  for (const name of ['Origin', 'X-Khan', 'X-Gorgon', 'X-Argus', 'X-Ladon', 'Authorization']) {
     expect(config.headers.get(name)).toBeUndefined()
   }
   expect(config.params).toBeUndefined()
@@ -234,7 +241,7 @@ const expectTransportContract = (config: Parameters<AxiosAdapter>[0], cookie = W
   expect(config.maxRedirects).toBe(0)
 }
 
-describe('Web Cookie App work through actual HTTP transport, still offline', () => {
+describe('Web Cookie work with explicit legacy App source through actual HTTP transport, still offline', () => {
   it('does not merge Web/App signatures, credentials or query parameters from request configuration', async () => {
     const adapter = offlineTransport()
     const ctx = makeClientCtx('douyin', WEB_COOKIE, {
@@ -255,7 +262,7 @@ describe('Web Cookie App work through actual HTTP transport, still offline', () 
     const result = await callEndpoint(
       webCookieWork,
       ctx,
-      { aweme_id: AWEME_ID },
+      { aweme_id: AWEME_ID, detail_source: 'app' },
       {
         headers: { Origin: 'https://call.invalid', 'User-Agent': 'call-desktop', 'X-Argus': 'call-injected' },
         params: { X_Bogus: 'call-injected' },
@@ -273,7 +280,7 @@ describe('Web Cookie App work through actual HTTP transport, still offline', () 
     async (status) => {
       const adapter = offlineTransport({ status_code: 0 }, status, {}, true)
       const ctx = makeClientCtx('douyin', WEB_COOKIE, { adapter })
-      const result = await callEndpoint(webCookieWork, ctx, { aweme_id: AWEME_ID })
+      const result = await callEndpoint(webCookieWork, ctx, { aweme_id: AWEME_ID, detail_source: 'app' })
       expect(result).toMatchObject({
         success: false,
         error: { http: { status }, code: status === 403 ? 'RISK_CONTROL' : 'RATE_LIMITED' },
@@ -285,7 +292,7 @@ describe('Web Cookie App work through actual HTTP transport, still offline', () 
   )
 })
 
-describe('public client.douyin.app.webCookieWork with Web credentials', () => {
+describe('public client.douyin.app.webCookieWork with explicit legacy App source and Web credentials', () => {
   it('reads options.douyin.web.cookie over native App context and request defaults', async () => {
     const adapter = offlineTransport()
     const appAdapter = vi.fn<AxiosAdapter>(async () => {
@@ -297,7 +304,7 @@ describe('public client.douyin.app.webCookieWork with Web credentials', () => {
         app: { request: { adapter: appAdapter } }
       }
     })
-    const result = await client.douyin.app.webCookieWork({ aweme_id: AWEME_ID })
+    const result = await client.douyin.app.webCookieWork({ aweme_id: AWEME_ID, detail_source: 'app' })
     expect(result.success, result.success ? undefined : result.error.message).toBe(true)
     expect(result).toMatchObject({ success: true, data: DETAIL, meta: { endpoint: 'douyin.appWebCookieWork', attempts: 1 } })
     expect(adapter).toHaveBeenCalledTimes(1)
@@ -310,12 +317,12 @@ describe('public client.douyin.app.webCookieWork with Web credentials', () => {
     const override = 'sessionid=call-fixture; opaque=not%2Fdecoded=='
     const client = createClient({ douyin: { web: { cookie: WEB_COOKIE } }, request: { adapter } })
     const first = await client.douyin.app.webCookieWork(
-      { aweme_id: AWEME_ID },
+      { aweme_id: AWEME_ID, detail_source: 'app' },
       {
         headers: { [header]: override, 'User-Agent': 'injected', Origin: 'https://call.invalid', 'X-Khan': 'injected' }
       }
     )
-    const second = await client.douyin.app.webCookieWork({ aweme_id: AWEME_ID })
+    const second = await client.douyin.app.webCookieWork({ aweme_id: AWEME_ID, detail_source: 'app' })
     expect(first.success).toBe(true)
     expect(second.success).toBe(true)
     expect(adapter).toHaveBeenCalledTimes(2)
@@ -326,7 +333,7 @@ describe('public client.douyin.app.webCookieWork with Web credentials', () => {
   it('allows an explicit per-call Web Cookie when no bound Cookie exists', async () => {
     const adapter = offlineTransport()
     const result = await createClient({ request: { adapter } }).douyin.app.webCookieWork(
-      { aweme_id: AWEME_ID },
+      { aweme_id: AWEME_ID, detail_source: 'app' },
       { headers: { Cookie: WEB_COOKIE } }
     )
     expect(result).toMatchObject({ success: true, data: DETAIL, meta: { attempts: 1 } })
@@ -337,7 +344,8 @@ describe('public client.douyin.app.webCookieWork with Web credentials', () => {
   it.each([undefined, '', '   '])('returns local credential failure and zero transport requests for bound Cookie %j', async (cookie) => {
     const adapter = offlineTransport()
     const result = await createClient({ douyin: { web: { cookie } }, request: { adapter } }).douyin.app.webCookieWork({
-      aweme_id: AWEME_ID
+      aweme_id: AWEME_ID,
+      detail_source: 'app'
     })
     expect(result).toMatchObject({ success: false, error: { code: 'PARAM_INVALID', retryable: false }, meta: { attempts: 0 } })
     expect(adapter).not.toHaveBeenCalled()
@@ -346,7 +354,7 @@ describe('public client.douyin.app.webCookieWork with Web credentials', () => {
   it('explicit empty per-call Cookie does not fall back to the bound Cookie or mint credentials', async () => {
     const adapter = offlineTransport()
     const client = createClient({ douyin: { web: { cookie: WEB_COOKIE } }, request: { adapter } })
-    const result = await client.douyin.app.webCookieWork({ aweme_id: AWEME_ID }, { headers: { COOKIE: '' } })
+    const result = await client.douyin.app.webCookieWork({ aweme_id: AWEME_ID, detail_source: 'app' }, { headers: { COOKIE: '' } })
     expect(result).toMatchObject({ success: false, error: { code: 'PARAM_INVALID' }, meta: { attempts: 0 } })
     expect(adapter).not.toHaveBeenCalled()
   })
@@ -357,7 +365,8 @@ describe('public client.douyin.app.webCookieWork with Web credentials', () => {
   ])('does not return an empty or mismatched detail as success: $code', async ({ body, code }) => {
     const adapter = offlineTransport(body)
     const result = await createClient({ douyin: { web: { cookie: WEB_COOKIE } }, request: { adapter } }).douyin.app.webCookieWork({
-      aweme_id: AWEME_ID
+      aweme_id: AWEME_ID,
+      detail_source: 'app'
     })
     expect(result).toMatchObject({ success: false, error: { code, retryable: false }, meta: { attempts: 1 } })
     expect(adapter).toHaveBeenCalledTimes(1)

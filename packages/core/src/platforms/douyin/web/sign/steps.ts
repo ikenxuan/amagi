@@ -3,6 +3,7 @@ import { AmagiHeaders, type RequestSpec } from '../../../../contracts/request'
 import { extractUifidFromCookie } from '../cookie'
 import { douyinDeviceFpFor, withDouyinDeviceFp } from '../deviceFp'
 import { douyinWebidFor, withDouyinWebid } from '../webid'
+import { buildBrowserInfo } from './a_bogus'
 import { douyinSign } from './index'
 import { applySecsdkWebSign } from './secsdkWebSign'
 
@@ -219,7 +220,33 @@ export const aBogus = (): SignStep => ({
     if (!isAbsoluteUrl(spec.url)) {
       throw new Error(`a_bogus 前置条件不满足：URL 必须是绝对地址（收到 "${spec.url}"）`)
     }
-    return applyBogus(spec, ctx, (full) => ['a_bogus', douyinSign.AB(full, ctx.userAgent)])
+    const request = new URL(spec.url)
+    const params = request.searchParams
+    const mobileDetail =
+      request.hostname === 'www.douyin.com' &&
+      request.pathname === '/aweme/v1/web/aweme/detail/' &&
+      params.get('platform') === 'Android' &&
+      params.get('os_name') === 'Android' &&
+      /Android.*Mobile/.test(ctx.userAgent)
+    if (!mobileDetail) return applyBogus(spec, ctx, (full) => ['a_bogus', douyinSign.AB(full, ctx.userAgent)])
+    const width = Number(params.get('screen_width'))
+    const height = Number(params.get('screen_height'))
+    const platform = params.get('browser_platform')
+    if (!Number.isSafeInteger(width) || width <= 0 || !Number.isSafeInteger(height) || height <= 0 || !platform) {
+      throw new Error('移动 Web 签名需要与 query 一致的屏幕尺寸和浏览器平台')
+    }
+    const browserInfo = buildBrowserInfo({
+      innerWidth: width,
+      innerHeight: Math.max(height - 85, 1),
+      outerWidth: width,
+      outerHeight: height,
+      availWidth: width,
+      availHeight: height,
+      screenWidth: width,
+      screenHeight: height,
+      platform
+    })
+    return applyBogus(spec, ctx, (full) => ['a_bogus', douyinSign.AB(full, ctx.userAgent, { browserInfo })])
   }
 })
 

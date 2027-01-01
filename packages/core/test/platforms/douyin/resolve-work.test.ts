@@ -67,7 +67,7 @@ describe('旧web-mobile显式兼容策略有限兜底', () => {
       hosts.push(host)
       if (host === 'aweme.snssdk.com') {
         expect(config.headers.get('Cookie')).toBe('sessionid=override')
-        expect(config.headers.get('User-Agent')).toContain('40709900')
+        expect(config.headers.get('User-Agent')).toContain('400700')
         expect(new URL(config.url!).searchParams.has('a_bogus')).toBe(false)
         return reply(config, { status_code: 0, aweme_detail: detail })
       }
@@ -113,6 +113,25 @@ describe('旧web-mobile显式兼容策略有限兜底', () => {
       { source: 'web-cookie-app', success: true }
     ])
   })
+  it.each([
+    [{ risk_error: 'deny' }, 'RISK_CONTROL'],
+    [{ riskerror: 'deny' }, 'RISK_CONTROL'],
+    [{ status_msg: '请先登录' }, 'LOGIN_REQUIRED']
+  ] as const)('slidesinfo 拒绝 %j 不再请求账号来源', async (refusal, code) => {
+    const hosts: string[] = []
+    const adapter: AxiosAdapter = async (config) => {
+      hosts.push(new URL(config.url!).hostname)
+      return reply(config, hosts.length === 1 ? { status_code: 0 } : { status_code: 0, aweme_details: [], ...refusal })
+    }
+    const client = createClient({ douyin: { web: { cookie: 'sessionid=fixture' } }, request: { adapter } })
+    const result = await resolveDouyinWork(client.douyin, '1234567890123456789', { guestStrategy: 'web-mobile' })
+    expect(hosts).toEqual(['www.douyin.com', 'www.iesdouyin.com'])
+    expect(result.result).toMatchObject({ success: false, error: { code, retryable: false } })
+    expect(result.steps).toEqual([
+      { source: 'guest-web', success: false, code: 'NOT_FOUND' },
+      { source: 'guest-slidesinfo', success: false, code }
+    ])
+  })
   it('无CK本地拒绝不会发App或覆盖游客失败', async () => {
     const hosts: string[] = []
     const adapter: AxiosAdapter = async (config) => {
@@ -123,6 +142,24 @@ describe('旧web-mobile显式兼容策略有限兜底', () => {
     expect(result.result).toMatchObject({ success: false, error: { code: 'NOT_FOUND' } })
     expect(result.source).toBeNull()
     expect(hosts).toEqual(['www.douyin.com', 'www.iesdouyin.com'])
+  })
+  it.each([
+    ['', 'EMPTY_RESPONSE'],
+    [{ status_code: 0, status_msg: '请先登录' }, 'LOGIN_REQUIRED'],
+    [{ status_code: 0, risk_error: 'deny' }, 'RISK_CONTROL']
+  ] as const)('游客被拒绝时停止解析，不尝试其他来源：%j', async (body, code) => {
+    const paths: string[] = []
+    const adapter: AxiosAdapter = async (config) => {
+      const path = new URL(config.url!).pathname
+      paths.push(path)
+      if (path === '/') return { ...reply(config, ''), headers: { 'set-cookie': ['ttwid=fixture; Path=/', 'UIFID_TEMP=fixture'] } }
+      return reply(config, body)
+    }
+    const client = createClient({ douyin: { web: { cookie: 'sessionid=fixture' } }, request: { adapter } })
+    const result = await resolveDouyinWork(client.douyin, '1234567890123456789')
+    expect(paths).toEqual(['/', '/aweme/v1/web/aweme/detail/'])
+    expect(result.result).toMatchObject({ success: false, error: { code } })
+    expect(client.douyin.web.guest.status().stopped).toBe(true)
   })
   it.each([403, 429])('游客HTTP%s立即停，不能换Cookie绕风控', async (status) => {
     let calls = 0

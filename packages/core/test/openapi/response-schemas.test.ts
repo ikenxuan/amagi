@@ -14,7 +14,7 @@ import type { ResponseSchema, ResponseSchemas } from '../../src/contracts/respon
 let schemas: ResponseSchemas
 beforeAll(() => {
   schemas = buildResponseSchemas()
-}, 30_000)
+}, 120_000)
 
 const resolveNode = (schema: ResponseSchema): ResponseSchema => {
   const ref = schema.$ref

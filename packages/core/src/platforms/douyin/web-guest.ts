@@ -3,12 +3,13 @@ import type zod from 'zod'
 
 import { createApi } from '../../client/api'
 import type { ApiName } from '../../client/api-names'
-import { createFetcherFromRegistry } from '../../client/fetcher'
+import { callEndpoint, createFetcherFromRegistry } from '../../client/fetcher'
 import { makeClientCtx } from '../../client/runtime'
 import { parseCookie, serializeCookie } from '../../contracts/cookie'
 import type { DataOf, EndpointDef, EndpointCtx, PublicParamsOf } from '../../contracts/endpoint'
 import type { AmagiError, AmagiErrorCode } from '../../contracts/error'
 import { EndpointError, errorMessageFor, verdictFromHttpStatus } from '../../contracts/error'
+import type { AmagiMeta } from '../../contracts/meta'
 import { AmagiHeaders, type RequestConfig, type RawResponse, type RequestSpec } from '../../contracts/request'
 import type { AmagiResult } from '../../contracts/result'
 import { HttpClient, TransportError } from '../../transport/client'
@@ -35,6 +36,15 @@ import {
 } from './web/endpoints'
 import { signDouyinGuestChallenge } from './web/guest/challenge'
 import { rememberDouyinWebid } from './web/webid'
+import { WEB_MOBILE_WORK_UA } from './web/workDetailMode'
+
+const GUEST_MOBILE_WORK_NAMES = new Set([
+  'douyin.parseWork',
+  'douyin.videoWork',
+  'douyin.imageAlbumWork',
+  'douyin.slidesWork',
+  'douyin.textWork'
+])
 
 /** Explicit from-start policy; neither a native App session nor a CAPTCHA fallback. */
 export const DOUYIN_GUEST_BOOTSTRAP_UA =
@@ -98,13 +108,6 @@ const guestJudge: typeof douyinJudge = (raw, http) => {
   if (!verdict.ok) return { ...verdict, retryable: false }
   if (http.status !== 200)
     return verdictFromHttpStatus(http.status) ?? { ok: false, kind: 'unknown', code: 'PLATFORM_ERROR', retryable: false }
-  if (
-    object(raw) &&
-    typeof raw.status_msg === 'string' &&
-    raw.status_msg.length <= 4096 &&
-    /请先登录|登录后(?:查看|访问)|login required|please log in|not logged in/i.test(raw.status_msg)
-  )
-    return { ok: false, kind: 'auth', code: 'LOGIN_REQUIRED', retryable: false }
   return verdict
 }
 
@@ -175,14 +178,31 @@ const sourceRegistry = {
   appWebCookieWork: webCookieWork
 } as const
 type GuestRegistry = typeof sourceRegistry
-type GuestParams<P> = {
-  [K in keyof P]: K extends 'request_mode' ? Extract<P[K], 'web' | 'web-app'> : K extends 'preserve_identity' ? true : P[K]
+type GuestWorkName = 'parseWork' | 'videoWork' | 'imageAlbumWork' | 'slidesWork' | 'textWork'
+export type GuestParams<P, Name> = {
+  [K in keyof P]: K extends 'request_mode'
+    ? Extract<P[K], Name extends GuestWorkName ? 'web' | 'web-mobile' : 'web' | 'web-app'>
+    : K extends 'preserve_identity'
+      ? true
+      : K extends 'detail_profile'
+        ? Extract<P[K], 'default'>
+        : P[K]
+} & (Name extends 'appWebCookieWork' | 'comments' | 'commentReplies' ? { fallback_to_web?: boolean } : {})
+
+export interface DouyinGuestSource {
+  source: 'web' | 'web-mobile' | 'web-app'
+  requestedSource: 'web' | 'web-mobile' | 'web-app'
+  fallback?: { from: 'web-app'; to: 'web'; reason: AmagiErrorCode }
 }
+
+/** Source describes the returned response, never a merged Web/App publication location. */
+export type DouyinGuestWebResult<T> = AmagiResult<T> & { meta: AmagiMeta & { douyinGuest?: DouyinGuestSource } }
+
 export type DouyinGuestWebApi = {
   [K in keyof GuestRegistry as ApiName<'douyin', K>]: <T = DataOf<GuestRegistry[K]>>(
-    params: GuestParams<PublicParamsOf<GuestRegistry[K]>>,
+    params: GuestParams<PublicParamsOf<GuestRegistry[K]>, K>,
     requestConfig?: RequestConfig
-  ) => Promise<AmagiResult<T>>
+  ) => NoInfer<Promise<DouyinGuestWebResult<T>>>
 } & {
   initialize(requestConfig?: RequestConfig): Promise<AmagiResult<DouyinGuestWebStatus>>
   status(): DouyinGuestWebStatus
@@ -338,6 +358,21 @@ export const createDouyinGuestWeb = (options: { requestConfig?: RequestConfig; u
   const userAgent = options.userAgent ?? DOUYIN_GUEST_WEB_UA
   if (typeof userAgent !== 'string' || !userAgent || /[\r\n\0]/.test(userAgent)) invalid('PARAM_INVALID')
   const channel = new GuestChannel(baseConfig, userAgent)
+  // 仅当前串行App作品调用的安全filter token；不留raw、Cookie，也不跨作品继承。
+  let workFilterReason: string | undefined
+  // Only the current serialized business response may authorize one fallback; never retain raw data or credentials.
+  let missingDataMarker = false
+  const missingData = (name: string, raw: unknown, params: Record<string, unknown>): boolean => {
+    if (!object(raw) || raw.status_code !== 0) return false
+    if (typeof raw.status_msg === 'string' && /私密|无权限|禁止访问|forbidden|private|login|登录/i.test(raw.status_msg)) return false
+    if (object(raw.filter_detail) && present(raw.filter_detail.filter_reason)) return false
+    if (raw.filter_list !== undefined && raw.filter_list !== null && (!Array.isArray(raw.filter_list) || raw.filter_list.length > 0))
+      return false
+    if (present(raw.aweme_id) && scalarId(raw.aweme_id) !== scalarId(params.aweme_id)) return false
+    if (name === 'douyin.appWebCookieWork') return !present(raw.aweme_detail) && !present(raw.aweme)
+    if (name === 'douyin.comments' || name === 'douyin.commentReplies') return !Array.isArray(raw.comments)
+    return false
+  }
   const wrapEndpoint = <P extends zod.ZodType, T, S extends string, Page, Item>(
     def: EndpointDef<P, T, S, Page, Item>
   ): EndpointDef<P, T, S, Page, Item> => {
@@ -354,13 +389,16 @@ export const createDouyinGuestWeb = (options: { requestConfig?: RequestConfig; u
         if (!object(params)) invalid('PARAM_INVALID')
         channel.params = params
         const webApp = params.request_mode === 'web-app' || def.name === 'douyin.appWebCookieWork'
-        const forced = { ...params, request_mode: webApp ? 'web-app' : 'web', preserve_identity: true }
+        const webMobile = params.request_mode === 'web-mobile' && GUEST_MOBILE_WORK_NAMES.has(def.name)
+        const forced = { ...params, request_mode: webApp ? 'web-app' : webMobile ? 'web-mobile' : 'web', preserve_identity: true }
         const spec = def.build!(forced, ctx)
         if (Array.isArray(spec)) invalid('PARAM_INVALID')
         const url = new URL(spec.url)
         const allowed =
           def.name === 'douyin.appWebCookieWork'
-            ? url.origin === 'https://aweme.snssdk.com' && url.pathname === '/aweme/v1/aweme/detail/'
+            ? params.detail_source === 'web'
+              ? url.origin === 'https://www.douyin.com' && url.pathname === '/aweme/v1/web/aweme/detail/'
+              : url.origin === 'https://aweme.snssdk.com' && url.pathname === '/aweme/v1/aweme/detail/'
             : url.origin === 'https://www.douyin.com' && url.pathname.startsWith('/aweme/v1/web/')
         if (!allowed) invalid('PARAM_INVALID')
         return {
@@ -369,29 +407,49 @@ export const createDouyinGuestWeb = (options: { requestConfig?: RequestConfig; u
           noRetry: true,
           headers: new AmagiHeaders()
             .set('Accept', 'application/json, text/plain, */*')
-            .set('User-Agent', def.name === 'douyin.appWebCookieWork' ? WEB_COOKIE_WORK_UA : webApp ? WEB_APP_COMMENT_UA : userAgent)
+            .set(
+              'User-Agent',
+              def.name === 'douyin.appWebCookieWork'
+                ? (new AmagiHeaders(spec.headers).get('User-Agent') ?? WEB_COOKIE_WORK_UA)
+                : webApp
+                  ? WEB_APP_COMMENT_UA
+                  : webMobile
+                    ? WEB_MOBILE_WORK_UA
+                    : userAgent
+            )
             .set('Cookie', channel.cookie)
             .set('Referer', HOME)
         }
       },
       judge: (raw, http) => {
-        if (
+        if (def.name === 'douyin.appWebCookieWork' && object(raw) && object(raw.filter_detail)) {
+          const filter = raw.filter_detail
+          const token = filter.filter_reason
+          const requested = scalarId(channel.params.aweme_id)
+          if (requested && scalarId(filter.aweme_id) === requested && typeof token === 'string' && /^[A-Za-z0-9_]{1,160}$/.test(token)) {
+            workFilterReason = token
+          }
+        }
+        const judgedRaw =
           object(raw) &&
           object(raw.filter_detail) &&
           scalarId(channel.params.aweme_id) !== undefined &&
           scalarId(raw.filter_detail.aweme_id) !== undefined &&
           scalarId(raw.filter_detail.aweme_id) !== scalarId(channel.params.aweme_id)
-        ) {
-          return guestJudge({ ...raw, filter_detail: undefined }, http)
-        }
-        return guestJudge(raw, http)
+            ? { ...raw, filter_detail: undefined }
+            : raw
+        const verdict = guestJudge(judgedRaw, http)
+        // 空正文由 guestJudge 判为鉴权失败，只有成功业务响应缺字段才允许回退。
+        missingDataMarker = verdict.ok && missingData(def.name, raw, channel.params)
+        return verdict
       },
       normalize: (raw, params) => {
         if (!object(params)) invalid('PARAM_INVALID')
         const webApp = params.request_mode === 'web-app' || def.name === 'douyin.appWebCookieWork'
+        const webMobile = params.request_mode === 'web-mobile' && GUEST_MOBILE_WORK_NAMES.has(def.name)
         validateGuestData(def.name, raw, params)
         return def.normalize
-          ? def.normalize(raw, { ...params, request_mode: webApp ? 'web-app' : 'web', preserve_identity: true })
+          ? def.normalize(raw, { ...params, request_mode: webApp ? 'web-app' : webMobile ? 'web-mobile' : 'web', preserve_identity: true })
           : (raw as T)
       }
     }
@@ -450,32 +508,99 @@ export const createDouyinGuestWeb = (options: { requestConfig?: RequestConfig; u
     output[name] = (params?: unknown, requestConfig?: RequestConfig) =>
       serialized(async () => {
         const before = channel.attempts
-        if (channel.failure) return failure(channel.failure.code, 0, channel.failure)
+        workFilterReason = undefined
+        missingDataMarker = false
+        const requestedSource: DouyinGuestSource['source'] =
+          name === 'webCookieWork'
+            ? object(params) && params.detail_source === 'web'
+              ? 'web'
+              : 'web-app'
+            : object(params) && params.request_mode === 'web-app'
+              ? 'web-app'
+              : object(params) && params.request_mode === 'web-mobile'
+                ? 'web-mobile'
+                : 'web'
+        let source: DouyinGuestSource = { source: requestedSource, requestedSource }
+        const tagged = <T>(result: AmagiResult<T>): DouyinGuestWebResult<T> => ({
+          ...result,
+          meta: { ...result.meta, attempts: channel.attempts - before, douyinGuest: source }
+        })
+        if (channel.failure) return tagged(failure(channel.failure.code, 0, channel.failure))
         try {
+          const hasFallback = object(params) && 'fallback_to_web' in params
+          if (
+            hasFallback &&
+            (typeof params.fallback_to_web !== 'boolean' ||
+              !['webCookieWork', 'comments', 'commentReplies'].includes(name) ||
+              requestedSource !== 'web-app' ||
+              (name === 'webCookieWork' &&
+                ((params.detail_source !== undefined && params.detail_source !== 'app') ||
+                  (params.detail_profile !== undefined && params.detail_profile !== 'default') ||
+                  params.request_mode !== undefined)))
+          )
+            invalid('PARAM_INVALID')
+          const fallbackToWeb = hasFallback && params.fallback_to_web === true
+          const businessParams = hasFallback ? (({ fallback_to_web: _flag, ...rest }) => rest)(params) : params
+          if (name === 'webCookieWork' && object(params) && params.detail_profile === 'story38') invalid('PARAM_INVALID')
           if (
             object(params) &&
-            ((params.request_mode !== undefined && params.request_mode !== 'web' && params.request_mode !== 'web-app') ||
+            ((params.request_mode !== undefined &&
+              params.request_mode !== 'web' &&
+              params.request_mode !== 'web-app' &&
+              !(
+                params.request_mode === 'web-mobile' && ['work', 'videoWork', 'imageAlbumWork', 'slidesWork', 'textWork'].includes(name)
+              )) ||
               (params.preserve_identity !== undefined && params.preserve_identity !== true))
           )
             invalid('PARAM_INVALID')
           channel.select({ ...baseConfig, ...requestConfig })
-          const result = await method(params as never, guestConfig(channel.config))
-          if (!result.success) {
-            if (
-              channel.attempts > before &&
-              result.error.code !== 'NOT_FOUND' &&
-              result.error.code !== 'PRIVATE' &&
-              result.error.code !== 'SOURCE_RESTRICTED' &&
-              result.error.code !== 'CONTENT_FILTERED'
+          let result = await method(businessParams as never, guestConfig(channel.config))
+          if (
+            !result.success &&
+            fallbackToWeb &&
+            missingDataMarker &&
+            !channel.failure &&
+            !result.error.challenge &&
+            ['EMPTY_RESPONSE', 'NOT_FOUND'].includes(result.error.code)
+          ) {
+            source = { source: 'web', requestedSource, fallback: { from: 'web-app', to: 'web', reason: result.error.code } }
+            missingDataMarker = false
+            workFilterReason = undefined
+            const fallbackParams =
+              name === 'webCookieWork'
+                ? { aweme_id: (businessParams as Record<string, unknown>).aweme_id, request_mode: 'web', preserve_identity: true }
+                : { ...(businessParams as Record<string, unknown>), request_mode: 'web', preserve_identity: true }
+            result = await callEndpoint(
+              name === 'webCookieWork' ? registry.parseWork : name === 'comments' ? registry.comments : registry.commentReplies,
+              ctx,
+              fallbackParams,
+              guestConfig(channel.config)
             )
-              channel.failure ??= { ...result.error, message: errorMessageFor(result.error.code), retryable: false }
-            return failure(result.error.code, channel.attempts - before, channel.failure ?? result.error)
           }
-          return { ...result, meta: { ...result.meta, attempts: channel.attempts - before } }
+          if (!result.success) {
+            if (channel.attempts > before && !['NOT_FOUND', 'PRIVATE', 'SOURCE_RESTRICTED', 'CONTENT_FILTERED'].includes(result.error.code))
+              channel.failure ??= { ...result.error, message: errorMessageFor(result.error.code), retryable: false }
+            const failed = failure(result.error.code, channel.attempts - before, channel.failure ?? result.error)
+            if (
+              workFilterReason &&
+              !failed.success &&
+              result.error.kind === 'forbidden' &&
+              ['CONTENT_FILTERED', 'PRIVATE', 'SOURCE_RESTRICTED'].includes(result.error.code)
+            ) {
+              const message = `${failed.message}（平台过滤原因：${workFilterReason}）`
+              return tagged({
+                ...failed,
+                message,
+                error: { ...failed.error, message, platform: { code: result.error.platform?.code ?? '', message: workFilterReason } }
+              })
+            }
+            return tagged(failed)
+          }
+          return tagged(result)
         } catch (error) {
           const local = caughtFailure(error)
           if (channel.attempts > before) channel.failure ??= local
-          return failure(local.code, channel.attempts - before, channel.failure ?? local)
+          return tagged(failure(local.code, channel.attempts - before, channel.failure ?? local))
         }
       })
   }

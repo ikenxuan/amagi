@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 const id = '1234567890123456789'
 const webCookie = 'sessionid=web-fixture; ttwid=web-identity; UIFID_TEMP=web-uifid; UIFID=web-uifid'
 const workUa =
-  'com.ss.android.ugc.aweme/40709900 (Linux; U; Android 13; zh_CN; SM-G998B; Build/TP1A.220624.014; Cronet/TTNetVersion:5.1.137.0)'
+  'com.ss.android.ugc.aweme/400700 (Linux; U; Android 13; zh_CN; SM-G998B; Build/TP1A.220624.014; Cronet/TTNetVersion:5.1.137.0)'
 const appUa =
   'com.ss.android.ugc.aweme/40709900 (Linux; U; Android 13; zh_CN; SM-G998B; Build/TP1A.220624.014; Cronet/TTNetVersion:5.1.137.0)'
 const response = (config: Parameters<AxiosAdapter>[0], data: unknown, status = 200, headers = {}) => ({
@@ -80,19 +80,16 @@ describe('高层作品解析显式 Web-App 来源', () => {
       },
       { webAppSource, media: '动态图片图集', aweme_type: 68, images: [{ url_list: ['https://example.test/animated.webp'] }] }
     ])
-  )('$webAppSource保留$media的音乐、媒体和作品级发布地原字段，不合并来源信封', async ({ webAppSource, aweme_type, images }) => {
+  )('$webAppSource 保留 $media 的真实Web-App发布地与原媒体，不合并网页来源', async ({ webAppSource, aweme_type, images }) => {
     const raw = {
       status_code: 0,
       aweme_detail: {
         aweme_id: id,
         aweme_type,
         region: 'CN',
-        country: 'CN',
-        province: '示例省',
         city: '510600',
-        district: '示例区',
+        province: '四川省',
         ip_attribution: '四川',
-        location: { country: 'CN', province: '示例省', city: '示例市', district: '示例区' },
         author: { city: '000000', ip_location: 'IP属地：示例作者地区' },
         music: { id, id_str: id, play_url: { url_list: ['https://example.test/music.mp3'] } },
         video: {
@@ -112,7 +109,18 @@ describe('高层作品解析显式 Web-App 来源', () => {
         return response(config, '', 200, { 'set-cookie': ['ttwid=guest-fixture', 'UIFID_TEMP=guest-uifid'] })
       }
       expect(url.hostname).toBe('aweme.snssdk.com')
+      expect(url.pathname).toBe('/aweme/v1/aweme/detail/')
+      expect(config.headers.get('User-Agent')).toBe(workUa)
       expect(config.headers.get('Cookie')).toBe(webAppSource === 'web-cookie' ? webCookie : 'ttwid=guest-fixture; UIFID_TEMP=guest-uifid')
+      expect(config.headers.get('Referer')).toBe('https://www.douyin.com/')
+      expect(config.headers.has('Origin')).toBe(false)
+      expect(config.headers.has('Authorization')).toBe(false)
+      expect(url.searchParams.get('aweme_id')).toBe(id)
+      expect(url.searchParams.get('aid')).toBe('1128')
+      expect(url.searchParams.get('version_code')).toBe('400700')
+      expect(url.searchParams.get('device_platform')).toBe('android')
+      expect(url.searchParams.has('a_bogus')).toBe(false)
+      expect(url.searchParams.has('X-Bogus')).toBe(false)
       return response(config, raw)
     }
     const client = createClient({ douyin: { web: { cookie: webCookie } }, request: { adapter } })
@@ -121,6 +129,8 @@ describe('高层作品解析显式 Web-App 来源', () => {
     expect(result.result.success).toBe(true)
     expect(result.result.data).toEqual(raw)
     expect(result.detail).toEqual(raw.aweme_detail)
+    expect(result.detail).toHaveProperty('city', '510600')
+    expect(result.detail).not.toHaveProperty('location')
     expect(result.source).toBe(source)
     expect(result.steps).toEqual([{ source, success: true }])
     expect(paths).toEqual(webAppSource === 'web-cookie' ? ['/aweme/v1/aweme/detail/'] : ['/', '/aweme/v1/aweme/detail/'])
@@ -165,17 +175,28 @@ describe('匿名网页游客复用到Web-App作品与评论', () => {
       }
       expect(config.headers.get('User-Agent')).toBe(url.hostname === 'aweme.snssdk.com' ? workUa : appUa)
       expect(config.headers.get('Cookie')).toBe('ttwid=guest-web; UIFID_TEMP=guest-uifid')
+      expect(config.headers.get('Referer')).toBe('https://www.douyin.com/')
+      expect(config.headers.has('Origin')).toBe(false)
       expect(config.headers.has('Authorization')).toBe(false)
+      expect(url.searchParams.get('aid')).toBe('1128')
+      expect(url.searchParams.get('version_code')).toBe('400700')
+      expect(url.searchParams.get('device_platform')).toBe('android')
+      expect(url.searchParams.has('X-Bogus')).toBe(false)
       if (url.hostname === 'aweme.snssdk.com') {
         expect(url.pathname).toBe('/aweme/v1/aweme/detail/')
-        expect(url.searchParams.get('aid')).toBe('1128')
+        expect(url.searchParams.has('a_bogus')).toBe(false)
         return response(config, { status_code: 0, aweme_detail: { aweme_id: id, region: 'CN', city: '510600', ip_attribution: '四川' } })
       }
+      expect(url.hostname).toBe('www.douyin.com')
+      expect(url.searchParams.get('a_bogus')).toEqual(expect.any(String))
+      expect(url.searchParams.get('a_bogus')).not.toBe('')
       expect(url.pathname).toBe('/aweme/v1/web/comment/list/')
       return response(config, { status_code: 0, comments: [], has_more: 0, cursor: 0 })
     }
     const guest = createClient({ douyin: { web: { cookie: 'sessionid=account' } }, request: { adapter } }).douyin.web.guest
-    expect(await guest.webCookieWork({ aweme_id: id })).toMatchObject({ success: true, data: { aweme_detail: { city: '510600' } } })
+    const work = await guest.webCookieWork({ aweme_id: id })
+    expect(work).toMatchObject({ success: true, data: { aweme_detail: { region: 'CN', city: '510600', ip_attribution: '四川' } } })
+    expect(work.data?.aweme_detail).toHaveProperty('city', '510600')
     expect(await guest.comments({ aweme_id: id, request_mode: 'web-app' })).toMatchObject({ success: true })
     expect(paths).toEqual(['/', '/aweme/v1/aweme/detail/', '/aweme/v1/web/comment/list/'])
   })

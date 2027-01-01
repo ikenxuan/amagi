@@ -43,7 +43,9 @@ describe('移动UA属于Web6383请求，游客与登录态保留独立身份', (
     const result = await client.douyin.web[method]({ aweme_id: 'fixture', request_mode: 'web-mobile' })
     expect(result.success).toBe(true)
     expect(calls).toBe(1)
-    expect(ab).toHaveBeenCalledWith(expect.any(String), WEB_MOBILE_WORK_UA)
+    expect(ab).toHaveBeenCalledWith(expect.any(String), WEB_MOBILE_WORK_UA, {
+      browserInfo: '360|715|360|800|360|800|360|800|Linux armv8l'
+    })
   })
   it.each(['comments', 'commentReplies'] as const)('%s 使用Web6383参数和同UA签名，评论与回复都不铸造或重试', async (method) => {
     const ab = vi.spyOn(douyinSign, 'AB').mockReturnValue('fixture-ab')
@@ -92,7 +94,12 @@ describe('移动UA属于Web6383请求，游客与登录态保留独立身份', (
     const api = createDouyinApiUrls(WEB_MOBILE_WORK_UA)
     const mobile = new URL(api.getWorkDetail({ aweme_id: 'fixture', request_mode: 'web-mobile' }))
     const ordinary = new URL(api.getWorkDetail({ aweme_id: 'fixture', request_mode: 'web' }))
-    expect(mobile.search).toBe(ordinary.search)
+    expect(mobile.searchParams.get('platform')).toBe('Android')
+    expect(mobile.searchParams.get('os_name')).toBe('Android')
+    expect(mobile.searchParams.has('pc_libra_divert')).toBe(false)
+    expect(ordinary.searchParams.get('platform')).toBe('PC')
+    expect(ordinary.searchParams.get('browser_platform')).toBe('Win32')
+    expect(api.getWorkDetail({ aweme_id: 'fixture', request_mode: 'web' })).toBe(api.getWorkDetail({ aweme_id: 'fixture' }))
     expect(api.getComments({ aweme_id: 'fixture', request_mode: 'web-mobile' })).toBe(api.getComments({ aweme_id: 'fixture' }))
   })
   it.each([403, 429])('移动评论HTTP%s只发一次，保持失败不切身份', async (status) => {

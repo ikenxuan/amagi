@@ -29,6 +29,8 @@ export interface DouyinWorkResolution {
 export interface DouyinWorkResolverOptions {
   /** 显式从起点获取 Web-App 作品扩展字段；失败不切换身份，默认旧游客策略不变。 */
   webAppSource?: 'web-cookie' | 'web-guest'
+  /** 仅显式 Web-App 来源有效；默认真实 App 详情，web 仅显式网页媒体来源。 */
+  webAppDetailSource?: 'web' | 'app'
   /** 默认 guest-web：从起点 PC 公开匿名初始化后移动 UA 重签；web-mobile 仅为显式旧策略兼容。 */
   guestStrategy?: 'guest-web' | 'web-mobile'
   /** 默认 true：非风控缺详情时尝试独立 slidesinfo。视频场景可显式关闭。 */
@@ -46,11 +48,11 @@ export type DouyinWorkResolverClient = {
   }
   app: { webCookieWork: FetcherMethod<typeof webCookieWork> }
 }
-const FALLBACK_CODES = new Set<AmagiErrorCode>(['NOT_FOUND', 'EMPTY_RESPONSE', 'LOGIN_REQUIRED', 'COOKIE_EXPIRED'])
 const canFallback = (result: AmagiResult<unknown>): boolean => {
   if (result.success) return false
-  const status = result.error.http?.status
-  return result.error.kind !== 'risk' && (status === undefined || status === 200) && FALLBACK_CODES.has(result.error.code)
+  const { kind, code, http } = result.error
+  if (http && http.status !== 200) return false
+  return (kind === 'not_found' && code === 'NOT_FOUND') || (kind === 'parse' && code === 'EMPTY_RESPONSE')
 }
 const matchedDetail = (data: unknown, id: string): DouyinResolvedWork | null => {
   if (!data || typeof data !== 'object') return null
@@ -85,10 +87,11 @@ export const resolveDouyinWork = async (
     if (options.webAppSource === 'web-guest' && !guestMethod) {
       throw new TypeError('当前客户端没有网页游客 Web-App 作品方法')
     }
+    const params = { aweme_id: awemeId, ...(options.webAppDetailSource ? { detail_source: options.webAppDetailSource } : {}) }
     let result: AmagiResult<DouyinWorkRawResponse> =
       options.webAppSource === 'web-cookie'
-        ? await client.app.webCookieWork({ aweme_id: awemeId }, options.requestConfig)
-        : await guestMethod!({ aweme_id: awemeId }, options.requestConfig)
+        ? await client.app.webCookieWork(params, options.requestConfig)
+        : await guestMethod!(params, options.requestConfig)
     const detail = result.success ? matchedDetail(result.data, awemeId) : null
     if (result.success && !detail) {
       result = {
@@ -126,7 +129,7 @@ export const resolveDouyinWork = async (
     record(result, source)
   }
   if (!result.success && canFallback(result) && options.webCookieFallback !== false) {
-    const fallback = await client.app.webCookieWork({ aweme_id: awemeId }, config)
+    const fallback = await client.app.webCookieWork({ aweme_id: awemeId, detail_source: 'app' }, config)
     // 缺失凭据在 prepare 本地拒绝，保留先前真实游客失败，而非宣称已经登录请求。
     if (!(fallback.success === false && fallback.error.code === 'PARAM_INVALID' && fallback.meta.attempts === 0)) {
       source = 'web-cookie-app'

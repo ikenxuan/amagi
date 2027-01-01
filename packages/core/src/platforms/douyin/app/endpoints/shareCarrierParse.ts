@@ -14,12 +14,13 @@ export const shareCarrierParse = defineAnonymousAwemeEndpoint({
   },
   params: zod.object({
     code_info: zod.string().min(1).describe('分享口令正文'),
+    aid: zod.enum(['1128', '2329']).optional().describe('分享来源：普通抖音1128（默认），抖音极速版2329；请求前选择，不在失败后轮询'),
     carrier_type: zod.coerce.number().int().positive().optional().describe('载体类型，默认 3'),
     source_from: zod.string().optional().describe('请求来源，默认空字符串')
   }),
   build: (p) =>
     anonymousAppRequest('/aweme/share/carrier/parse/', {
-      aid: '1128',
+      aid: p.aid ?? '1128',
       carrier_type: p.carrier_type ?? 3,
       code_info: p.code_info,
       source_from: p.source_from ?? ''

@@ -9,9 +9,9 @@ import { DOUYIN_RISK_RETRY, defineDouyinEndpoint, internalParam, type } from '..
 type DouyinReply = NonNullable<DouyinCommentRepliesResponse['comments']>[number]
 
 /**
- * 二级评论（声明式翻页，maxPageSize 3，签名用 `x_bogus`）。
+ * 二级评论（声明式翻页，maxPageSize 3）。
  *
- * 两种模式均使用现有 Web X-Bogus，web-mobile 只绑定移动浏览器UA和完整Web6383请求。
+ * web-app 使用完整 App 参数、App UA、网页身份与 a_bogus；旧 web/web-mobile 保留 X-Bogus。
  * 游标是 `cursor`（`has_more === 1` 继续），最终形状 `{ ...最后一页, comments, cursor }`。
  */
 export const commentReplies = defineDouyinEndpoint({
