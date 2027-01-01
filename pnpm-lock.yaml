@@ -285,26 +285,26 @@ importers:
         specifier: workspace:*
         version: link:../core
       fumadocs-core:
-        specifier: 17.0.6
-        version: 17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7)
+        specifier: 17.0.10
+        version: 17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7)
       fumadocs-mdx:
-        specifier: 16.1.6
-        version: 16.1.6(@oxc-project/types@0.151.0)(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rolldown@1.2.11)(supports-color@7.2.0)(vite@8.3.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+        specifier: 16.2.0
+        version: 16.2.0(@oxc-project/types@0.151.0)(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rolldown@1.2.11)(supports-color@7.2.0)(vite@8.3.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       fumadocs-openapi:
-        specifier: 13.0.2
-        version: 13.0.2(45c368adb344bb0d563991a2f104b6b5)
+        specifier: 13.0.5
+        version: 13.0.5(fd880560142a7ada46823a082a42052e)
       fumadocs-page-history:
         specifier: 0.5.4
-        version: 0.5.4(c2b58160112a6b71ae2be89dcaf5825d)
+        version: 0.5.4(8ee54351fac260f394807800a976e6d8)
       fumadocs-twoslash:
         specifier: ^4.0.8
-        version: 4.0.8(7645745e0cee162df07a59cfccc29ede)
+        version: 4.0.8(31c902139afdcad6da78d90c551c2a6b)
       fumadocs-ui:
-        specifier: 17.0.6
-        version: 17.0.6(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
+        specifier: 17.0.10
+        version: 17.0.10(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
       lucide-react:
-        specifier: ^1.96.0
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+        specifier: ^1.98.0
+        version: 1.98.0(@types/react@19.3.4)(react@19.3.1)
       next:
         specifier: 16.5.3
         version: 16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -349,8 +349,8 @@ importers:
         specifier: 10.1.0
         version: 10.1.0
       fumadocs-typescript:
-        specifier: 6.0.2
-        version: 6.0.2(fefe5412e9d6f02f1da88c01593ee86f)
+        specifier: 6.0.3
+        version: 6.0.3(83dcf3db453150d4e7ddbe53d30035a4)
       pino:
         specifier: ^10.4.0
         version: 10.4.0
@@ -754,8 +754,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@fumadocs/json-schema@0.3.13':
-    resolution: {integrity: sha512-8uXqkssi0ls9MNSfo37IUh4oZybWyy7mWUgbc0uZcNevuGoE7/IDo1u7Ig3zd+jhgEBc3ZyXh4y6DBR3Y+qtPQ==}
+  '@fumadocs/json-schema@0.3.16':
+    resolution: {integrity: sha512-rwzlgclnj6lj+btC6oodms2g7icMmXfvc09zIKcBB5JWsJ5N93fxrQEk+l0i67Lu+qfD8Z39HE9Y1s+ji1xKdQ==}
     peerDependencies:
       json-schema-typed: '*'
       react: ^19.2.0
@@ -773,8 +773,8 @@ packages:
       tailwindcss:
         optional: true
 
-  '@fumari/image-size@0.1.2':
-    resolution: {integrity: sha512-tYDM/vebf9S7A+Mr7HluNzo8IBF8dYzZYv34A5l6DS6YC7tMQPQhlHzBH2IyO6gojYL7KMdM1XE1LqWNZzs6JA==}
+  '@fumari/image-size@0.1.4':
+    resolution: {integrity: sha512-WuU3wPJMefrt6eyizjbC+jV3fAo8bvsT3feqZSXd3LiIATawh9u+1Z2GRbq1Ty1RFsq4/3tEHoOM7eXFNgPOGA==}
 
   '@fumari/json-schema-ts@1.0.2':
     resolution: {integrity: sha512-1NHGl8Oqg50mhpWMvbhqnwFRLBugkGCRubLSH/TrAzTAS99x4z0xFgOVcbJne+yfaZv94ZNdmRWobDvUiZswPg==}
@@ -1006,8 +1006,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@mdx-js/mdx@3.1.1':
-    resolution: {integrity: sha512-f6ZO2ifpwAQIpzGWaBQT2TXxPv6z3RBzQKpVftEWN78Vl/YweF1uwussDx8ECAXVtr3Rs89fKyG9YlzUs9DyGQ==}
+  '@mdx-js/mdx@3.2.0':
+    resolution: {integrity: sha512-9YUO9LrgMSvsroVtfJJdwCe0j9Ol15g6G9JHn4tQMkanl1Vz3+EtfUTQNnIb1uZi4O+TX9KXJPGaj3YAuQafGg==}
 
   '@modelcontextprotocol/core@2.4.0':
     resolution: {integrity: sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q==}
@@ -1782,8 +1782,8 @@ packages:
     resolution: {integrity: sha512-UEJxmRR++MAGR6hugn0vgVS2W/6lWAts84FFSrnlH9sP0LNol7E5+NQ792pH8liWUhyMyjhTgSUH3k7iD7tc5g==}
     engines: {node: '>=20'}
 
-  '@shikijs/types@4.8.2':
-    resolution: {integrity: sha512-j1C8J7ZlbQSzjye9hN28dYqO5NZw4D3ri8MQ8GdAThSqpk7Ib1QEKaV6s9LB3RZJfwFGeH4CGnaIWX8pBG90yA==}
+  '@shikijs/types@4.8.3':
+    resolution: {integrity: sha512-VpkobmbZgIelQbgGlfK/l9F64d671VQTA3OT9yrtyQFGABVEo2B0QJ/kKDnCjGk7CpZWOqBhodAxDP7FGFLM8Q==}
     engines: {node: '>=20'}
 
   '@shikijs/vscode-textmate@10.1.0':
@@ -2368,14 +2368,14 @@ packages:
   '@vitest/spy@5.0.1':
     resolution: {integrity: sha512-rbto/mF/SGERxEgYOek7Xm6B9b+y+mVoo+f4b2LymYO8zM1b7uB5nHuhVMTP2hxdzgxvGiZYGxGIaMvL5y180Q==}
 
-  '@vue/compiler-core@3.5.48':
-    resolution: {integrity: sha512-CmXQCSb3UJMwFzkKU1fHj6q/Ab36BsNwfSmeHF1L1DRNVGwkzOhVoIFtNb3oro0E24OoZWKp2mAe/LYi3wPFjg==}
+  '@vue/compiler-core@3.5.49':
+    resolution: {integrity: sha512-J41dAuwyX0yCQMtQefvxhAR5Jr+Blt6o2OVIk7ilKq+1eE2knS4MHbc3hOblFIG8Nxky6tkm9DdHXzooJk6diA==}
 
-  '@vue/compiler-dom@3.5.48':
-    resolution: {integrity: sha512-KDOIgoJuUh6kyFpNLG7My2dqSZqlPetdjT7sFXa5WjVgWK07DlBDK17gqhb7uct/OEaxDJ9+CbQKVFbmDZiGEQ==}
+  '@vue/compiler-dom@3.5.49':
+    resolution: {integrity: sha512-yu6wfxHqYtIzbZjDYa2OaWdFIu02Dq3MHC9grs6KWCqQFooIyoUsayaw1/ZxXDSKRO9XHkD5aJN8JZtZrhFJQg==}
 
-  '@vue/shared@3.5.48':
-    resolution: {integrity: sha512-ikUHOOKXU+tw2kbPWqEh++rIOXac/ruO7RCEn+iQV0QrtwZUTdBrfmx+i54QyNXLMx5FKxtXcX8jJolwA1WVgw==}
+  '@vue/shared@3.5.49':
+    resolution: {integrity: sha512-XxgBK8CBq/sUY5Mp7g2HIdYkQMbC4ov3zxIwDMBy6QPU0Qs4YqcamxLL9MBYKbA/NO9bHrQeEkga5Un1SBbRWg==}
 
   '@yuku-codegen/binding-android-arm64@0.9.5':
     resolution: {integrity: sha512-jrOY5WM+AaAqkv51fHP1x28ifto4WgcZVzodLUyMU1jMWn5Sq+VciRdk/n8E0Ey5w4p4cWWE+m5GfXWOYh7Kzw==}
@@ -2952,8 +2952,8 @@ packages:
     resolution: {integrity: sha512-L1l8TNvomm6UVW5B253AGxQagSQr+vGwhMlrrfRS2qmhx46AMpMVJKQYLvWYbysTMY8VoicOvzHzoHMbyzB+4A==}
     engines: {node: '>=10.13.0'}
 
-  enhanced-resolve@5.27.3:
-    resolution: {integrity: sha512-2NjfiEb9rnQdwYRribMsOKy+XV7pCs4tMw3Irqmdfw6re4dHxGdTkrbdXH54kdkOy2SOPN191ORPDpWN4K9zQQ==}
+  enhanced-resolve@5.28.0:
+    resolution: {integrity: sha512-EgtAtmN3lRLQKxte2iXkH9Bfs/cvmd/t/gaCwwKEGVpJA9dBjeat0EjwmLmnVaVEamuCu69AZjah5ICmOxB6Ag==}
     engines: {node: '>=10.13.0'}
 
   entities@7.0.1:
@@ -3010,8 +3010,8 @@ packages:
   estree-util-is-identifier-name@3.0.0:
     resolution: {integrity: sha512-hFtqIDZTIUZ9BXLb8y4pYGyk6+wekIivNVTcmvk8NoOh+VeRn5y6cEHzbURrWbfp1fIqdVipilzj+lfaadNZmg==}
 
-  estree-util-scope@1.0.1:
-    resolution: {integrity: sha512-B0np3dcdxqILX5e9nEi5/Fr4K7gL4oYFVPV1zRa2e9wRCbQoZZNWOZFYyoInvXUPJXBXjss+QXlWLJChDEHDkA==}
+  estree-util-scope@1.1.0:
+    resolution: {integrity: sha512-TtIwF2pk3dAByUKMP4nAbN0/WQLSfuSGbPu3v6+3iFZurX7pjBEqCNaPcTktEY4wawzWk3CwriQ+8hQgvZs9eg==}
 
   estree-util-to-js@2.0.0:
     resolution: {integrity: sha512-WDF+xj5rRWmD5tj6bIqRi6CkLIXbbNQUcxQHzGysQzvHmdYG2G7p/Tf0J0gpxGgkeMZNTIjT/AoSvC9Xehcgdg==}
@@ -3043,8 +3043,8 @@ packages:
   extend@3.0.2:
     resolution: {integrity: sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g==}
 
-  fast-deep-equal@3.1.3:
-    resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
+  fast-deep-equal@3.1.5:
+    resolution: {integrity: sha512-FtbypQDYF6ec2oKHa0VSv9i/6OLyorn5YhL0q72e4VVu8Inec6UaCbRBhvEVluXXr6JO3Y/612ajh9VnS1N2wQ==}
 
   fast-uri@3.1.9:
     resolution: {integrity: sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==}
@@ -3098,8 +3098,8 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  fumadocs-core@17.0.6:
-    resolution: {integrity: sha512-PY/0TytecDbMqwiIRDau2M+m1OGrsMo7eacqu5mfuZ+geTVhktcs6b+SDzPYaHEecAOfl4arv77aKSHPcn1YJw==}
+  fumadocs-core@17.0.10:
+    resolution: {integrity: sha512-YIfvR/2KSTRLTX4Tytdavryrxm9L839kBtxJ5yAu5HfFpR/KPcfwfzM7RLnuxfMZqfCN+6rJx8RCrAEZNTdKXg==}
     peerDependencies:
       '@fumari/oxc-wasm': 0.x.x
       '@mdx-js/mdx': '*'
@@ -3169,8 +3169,8 @@ packages:
       zod:
         optional: true
 
-  fumadocs-mdx@16.1.6:
-    resolution: {integrity: sha512-spEwsHc1M4jszM9mLOJ1qHQv3kdOxOqMSHC8YASXHMZLuQ4xzGBW1XWWqD3XRMEyTsfKHyzieb6HObQkWQo+AA==}
+  fumadocs-mdx@16.2.0:
+    resolution: {integrity: sha512-uZI4ECDNfky7uR/4pNlxkV2pnVqF+hLn1PioBnC4oBiNZbxa6NRjUI7SaH/L6EEP+pp/y1m/uDYw+/ZQHRFeWA==}
     engines: {node: ^22.15.0 || >=23.5.0}
     peerDependencies:
       '@fumadocs/satteri': 0.x.x
@@ -3183,7 +3183,7 @@ packages:
       next: ^15.3.0 || ^16.0.0
       react: ^19.2.0
       rolldown: '*'
-      satteri: ^0.11.7
+      satteri: ^0.12.0
       vite: 7.x.x || 8.x.x
     peerDependenciesMeta:
       '@fumadocs/satteri':
@@ -3209,8 +3209,8 @@ packages:
       vite:
         optional: true
 
-  fumadocs-openapi@13.0.2:
-    resolution: {integrity: sha512-eetVQqiYK/ox/PWZDybUsNxcHGwYbpOCQfdFAwPCo85fqs3lk2R2s1gQrUxo3KjYBI0VAR1Iu6fjmwXm4TEiRQ==}
+  fumadocs-openapi@13.0.5:
+    resolution: {integrity: sha512-/WHsMBDKpQQ5MY6+S385fqJVXwVSrCC7wMqrIEGW/0ibWwMHX67KAwueiNHMbvN7mbjF5BhUKC3h5K6RsFKung==}
     peerDependencies:
       '@scalar/api-client-react': ^2.0.20
       '@types/react': '*'
@@ -3255,8 +3255,8 @@ packages:
       '@types/react':
         optional: true
 
-  fumadocs-typescript@6.0.2:
-    resolution: {integrity: sha512-0uoyBR0dJtcLOppybKrCZf/mad7Hpw9efgguKVXtkNOWA7XpX5liMCwju7GvQfdUivk/MRKRwqA4YlZyXSRyjg==}
+  fumadocs-typescript@6.0.3:
+    resolution: {integrity: sha512-iFeQAEvnnpj8siMnqsqIdbatCIH3GmP+4PkWG9jWIxLEs2WV/1SAPJ/YZaFIVTC2fz6rjJyJkunlxI6gMrpnyQ==}
     peerDependencies:
       '@types/estree': '*'
       '@types/hast': '*'
@@ -3278,12 +3278,12 @@ packages:
       fumadocs-ui:
         optional: true
 
-  fumadocs-ui@17.0.6:
-    resolution: {integrity: sha512-V2IiaEPw6nchgvxcDzlthd9mRtJAabVao1LtvabjrQ6RrQ8B2L1dhCGjv+Wb/6aZRoc/4BmvI1wyY7uKx7eXQw==}
+  fumadocs-ui@17.0.10:
+    resolution: {integrity: sha512-C+PqkDXXdAdfSLHq59+ZWmPyB2xmTlENDfQYbArNDiYXRXIBBvF55QjZ5NctjG4jCdyFwZSsng6fkGdnksgpaQ==}
     peerDependencies:
       '@types/mdx': '*'
       '@types/react': '*'
-      fumadocs-core: 17.0.6
+      fumadocs-core: 17.0.10
       next: 16.x.x
       react: ^19.2.0
       react-dom: ^19.2.0
@@ -3382,8 +3382,8 @@ packages:
   hast-util-whitespace@3.0.0:
     resolution: {integrity: sha512-88JUN06ipLwsnv+dVn+OIYOvAuvBMy/Qoi6O7mQHxdPXpjy+Cd6xRkWwux7DKO+4sYILtLBRIKgsdpS2gQc7qw==}
 
-  hastscript@9.0.3:
-    resolution: {integrity: sha512-1ALZXSmCGmW3h8AMz4R4+QKSKFi7sNgXLVwmwB8FYVtl1CwQ3WDkSAEY/d5tp1g/vbQgq2s1WlHgfO3jbw1TsA==}
+  hastscript@9.1.0:
+    resolution: {integrity: sha512-Ph1bH0+XGm23X7gGiUmMuXMu+koM87yPRJFs9o0PGgspDq3+8DZIfxP3I8dCkI9/oclX0VoWpQMS03l4sad+/w==}
 
   hookable@6.1.1:
     resolution: {integrity: sha512-U9LYDy1CwhMCnprUfeAZWZGByVbhd54hwepegYTK7Pi5NvqEj63ifz5z+xukznehT7i6NIZRu89Ay1AZmRsLEQ==}
@@ -3426,8 +3426,8 @@ packages:
   ini@1.3.8:
     resolution: {integrity: sha512-JV/yugV2uzW5iMRSiZAyDtQd+nxtUnjeLt0acNdw98kKLrvuRVyB80tsREOE7yvGVgalhZ6RNXCmEHkUKBKxew==}
 
-  inline-style-parser@0.2.10:
-    resolution: {integrity: sha512-gotpeNUsfSJRZghUyeKSzzPDb4h4dbJlwyq5Obno2TkojUzJ0V83U8n9XJrApd1EBRmeE/2vVTfeT1sBJvJ2Pg==}
+  inline-style-parser@0.2.11:
+    resolution: {integrity: sha512-3/nbHFzf1mNvNFGNHTRcBzNfoWCn6m388jFVDIn3clSp09NRhvN51skXZ7En4CFL2VuJQOseuBHiWdm8JHuaww==}
 
   input-otp@1.5.0:
     resolution: {integrity: sha512-3AcfdW1sNG0FmSA5hHMBXG7jNW5CdcdKs8ln8JOmn6S2SRkoXoJx+2UwC+ZvjflfnOdHJx0SfQ9/YjlxVYLtGQ==}
@@ -3491,8 +3491,8 @@ packages:
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
 
-  json-schema-traverse@1.0.0:
-    resolution: {integrity: sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug==}
+  json-schema-traverse@1.1.0:
+    resolution: {integrity: sha512-//F+WGC8uFp9ueYWUKQhHohF6O7Gud7No1BI/o8OsZ/i/m3AshiQbfgyz3tsTrdpATdM9o8/ngzoK2OmGRGeWw==}
 
   json5@2.2.3:
     resolution: {integrity: sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==}
@@ -3689,8 +3689,8 @@ packages:
     peerDependencies:
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  lucide-react@1.96.0:
-    resolution: {integrity: sha512-ctA7nWIg+xWPGZZDZbvoQuwelmaE0jFLu4NDujKRCLvIH49gV7K/IC0ed+B45YeKo3Gxkd7cEnbups/9k07hhw==}
+  lucide-react@1.98.0:
+    resolution: {integrity: sha512-jqgXiyPvRkzU3rubWiLkUdxKnpbqINIL7CEFJVgky/uXlGtWDwKNkWsDgFF06ZrLmOSSDoQoxDkt/VtMtnk1xQ==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -3704,8 +3704,8 @@ packages:
   magic-string@1.4.2:
     resolution: {integrity: sha512-vG+rjFRj1PqdIBozIxAGMjPlOhaVe+GXpbttY/iSK7rGcJRMlwNJO7dcUwmUqkymsFLJiNGI06t4D7Fr7yRC9g==}
 
-  magic-string@1.5.3:
-    resolution: {integrity: sha512-0sEF9Kk18C0lziFk/Dkn8b3q4pCSNp19gNJeWY1FfjMFAjIgq/PgGCq9qzwoTRSVNRkR+lNG0lM7wnsncgmB1w==}
+  magic-string@1.5.4:
+    resolution: {integrity: sha512-h3hh94s2g376Fvz58EmyQopu6y+lwzlFt16iMSfhm8WY9NMCxbBszS/n6vrFU8HwZZOc+INayL+kqTi6wcOtPw==}
 
   markdown-extensions@2.0.0:
     resolution: {integrity: sha512-o5vL7aDWatOTX8LzaS1WMoaoxIiLRQJuIKKe2wAw6IeULDHaqbiqiggmx+pKvZDb1Sj+pE46Sn1T7lCqfFtg1Q==}
@@ -4130,6 +4130,9 @@ packages:
   property-information@7.2.0:
     resolution: {integrity: sha512-IAtzIB6sUiWaJYrX9smp3V46pBGbBeLFRGdh25kg1334VcBlD8HzhPeNIWQH9zhGmo2itIe25EHt9dQP7G5hmg==}
 
+  property-information@7.3.0:
+    resolution: {integrity: sha512-FgqdWU/LaAnECmjJoPmT9wlQ1llKqFQzVFMh76GguyZogky9bVX3U0Fj3V3YKR7REr06MxAgtKBl9WMVLPu6rQ==}
+
   protobufjs@8.8.0:
     resolution: {integrity: sha512-N3xhQ5yyBx3vQq4gubBfASzYhJGNzeDbjqBpu61g7UVylsN/qyffU96TKWD3GbbLOKF82VGNRNvv1+BFgE31Eg==}
     engines: {node: '>=12.0.0'}
@@ -4304,8 +4307,8 @@ packages:
   remark-gfm@4.0.1:
     resolution: {integrity: sha512-1quofZ2RQ9EWdeN34S79+KExV1764+wCUGop5CPL1WGdD0ocPpu91lzPGbwWMECpEpd42kJGQwzRfyov9j4yNg==}
 
-  remark-mdx@3.1.1:
-    resolution: {integrity: sha512-Pjj2IYlUY3+D8x00UJsIOg5BEvfMyeI+2uLPn9VO9Wg4MEtN/VTIq2NEJQfde9PnX15KgtHyl9S0BcTnWrIuWg==}
+  remark-mdx@3.2.0:
+    resolution: {integrity: sha512-FVeitgO1LXuJEzBS5gTloAaXCV4kXAbQbAa4W5jRrP/m1dMBoe9b2WP6NGqT6XGoreFI48/xsfPAaWtCrBYfwA==}
 
   remark-parse@11.0.0:
     resolution: {integrity: sha512-FCxlKLNGknS5ba/1lmpYijMUzX2esxW5xQqjWxw2eHFfS2MSdaHVINFmhjo+qN1WhZhNimq0dZATN9pH0IDrpA==}
@@ -4485,6 +4488,10 @@ packages:
     resolution: {integrity: sha512-i5uvt8C3ikiWeNZSVZNWcfZPItFQOsYTUAOkcUPGd8DqDy1uOUikjt5dG+uRlwyvR108Fb9DOd4GvXfT0N2/uQ==}
     engines: {node: '>= 12'}
 
+  source-map@0.8.0:
+    resolution: {integrity: sha512-d8EqvL+k/SOXCreS/SUzg2ciyHqBBLcN/yuRjFsbvVhHTE2pgei7oAhmPM7kWFbkX6OSMQfUq4KbkF3au9lhYQ==}
+    engines: {node: '>= 12'}
+
   space-separated-tokens@2.0.2:
     resolution: {integrity: sha512-PEGlAwrG8yXGXRjW32fGbg66JAlOAwbObuqVoJpv/mRgoWDQfgH1wDPvtzWyUSNAXBGSk8h755YDbbcEy3SH2Q==}
 
@@ -4543,8 +4550,8 @@ packages:
     resolution: {integrity: sha512-4gB8na07fecVVkOI6Rs4e7T6NOTki5EmL7TUduTs6bu3EdnSycntVJ4re8kgZA+wx9IueI2Y11bfbgwtzuE0KQ==}
     engines: {node: '>=0.10.0'}
 
-  style-to-object@2.0.3:
-    resolution: {integrity: sha512-ZxUniUoZw9TC4d2lfubRncFpsKpNptMlXUo/Rn4kfuPUyBcQsEzrMcJ2oryqkZ2OIEo4KgZVcjzytK9s0SKjrA==}
+  style-to-object@2.0.4:
+    resolution: {integrity: sha512-ZZWe86ddIgJfBZ6ebn4te2Ahz92lSkuV8UyticLZI0ODtaO6fGI/dY9onoLWT9Ybd6TVfTHUtDo+eS2l1K5vaw==}
 
   styled-jsx@5.1.6:
     resolution: {integrity: sha512-qSVyDTeMotdvQYoHWLNGwRFJHC+i+ZvdBRYosOFgC+Wg1vx4frN2/RG/NA7SYqqvKNLf39P2LSRA2pu6n0XYZA==}
@@ -4754,11 +4761,11 @@ packages:
     resolution: {integrity: sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==}
     engines: {node: '>=22.19.0'}
 
-  unified@11.0.5:
-    resolution: {integrity: sha512-xKvGhPWw3k84Qjh8bI3ZeJjqnyadK+GEFtazSfZv/rKeTkTjOJho6mFqh2SM96iIcZokxiOpg78GazTSg8+KHA==}
+  unified@11.0.6:
+    resolution: {integrity: sha512-lOd0yuWW8+Z9XBZBARv6Oy2ShiE6vno8aGMpDHZpoaTaaWlX1DvtkaE8y3bgxmeZQ4RBPMpN5vLNFvyO60MaaQ==}
 
-  unist-util-is@6.0.1:
-    resolution: {integrity: sha512-LsiILbtBETkDz8I9p1dQ0uyRUWuaQzd/cuEeS1hoRSyW5E5XGmTzlwY1OrNzzakGowI9Dr/I8HVaw4hTtnxy8g==}
+  unist-util-is@6.0.2:
+    resolution: {integrity: sha512-HVCAXUlyOkFxf2ep5B0ynE6lrmMpC0KJnlmc2tbmFnDyVRJF27n9LObAN+7IBI9ku+7vgiYwBOnp0666gH5RnA==}
 
   unist-util-position-from-estree@2.0.0:
     resolution: {integrity: sha512-KaFVRjoqLyF6YXCbVLNad/eS4+OfPQQn2yOd7zF/h5T/CSL2v8NpN6a5TPvtbXthAGw5nG+PuTtq+DdIZr+cRQ==}
@@ -4830,8 +4837,8 @@ packages:
   vfile-message@4.0.4:
     resolution: {integrity: sha512-66ycRswIkNmHH9PHku7ADtv5RVwgIrOcuv3J8Svz6h4qgGRrKVa+9/neuKyJZUXyOpYwLTvS+whZ4R2urHHgQg==}
 
-  vfile@6.0.3:
-    resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
+  vfile@6.0.4:
+    resolution: {integrity: sha512-bNnhcuoou15B37zccgE6qQcJBYx2mD0MRz7znHDXF7OjBMwPN3Gk5O2o3l8qMDK+7ZzjqbUme53dwhNIUklcBw==}
 
   vite@8.3.1:
     resolution: {integrity: sha512-/bvH9E9tmCXRGp2uXY3WbOldqpTwFkbha/8ANaEQ6VkxhH60KyqLwgZq6lG2y+4uT55x9+9eUHMpQ7uGnOCKjA==}
@@ -5088,7 +5095,7 @@ snapshots:
 
   '@code-inspector/core@2.0.9(supports-color@7.2.0)':
     dependencies:
-      '@vue/compiler-dom': 3.5.48
+      '@vue/compiler-dom': 3.5.49
       chalk: 4.1.1
       launch-ide: 1.4.10
       portfinder: 1.0.38(supports-color@7.2.0)
@@ -5276,7 +5283,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@fumadocs/json-schema@0.3.13(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@fumadocs/json-schema@0.3.16(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@fuma-translate/react': 1.0.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@scalar/json-magic': 0.24.7
@@ -5290,7 +5297,7 @@ snapshots:
     optionalDependencies:
       tailwindcss: 4.3.5
 
-  '@fumari/image-size@0.1.2': {}
+  '@fumari/image-size@0.1.4': {}
 
   '@fumari/json-schema-ts@1.0.2': {}
 
@@ -5474,17 +5481,19 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@mdx-js/mdx@3.1.1(supports-color@7.2.0)':
+  '@mdx-js/mdx@3.2.0(supports-color@7.2.0)':
     dependencies:
       '@types/estree': 1.0.11
       '@types/estree-jsx': 1.0.5
       '@types/hast': 3.0.5
+      '@types/mdast': 4.0.4
       '@types/mdx': 2.0.14
+      '@types/unist': 3.0.3
       acorn: 8.19.2
       collapse-white-space: 2.1.0
       devlop: 1.1.0
       estree-util-is-identifier-name: 3.0.0
-      estree-util-scope: 1.0.1
+      estree-util-scope: 1.1.0
       estree-walker: 3.0.3
       hast-util-to-jsx-runtime: 2.3.7(supports-color@7.2.0)
       markdown-extensions: 2.0.0
@@ -5492,15 +5501,15 @@ snapshots:
       recma-jsx: 1.0.1(acorn@8.19.2)
       recma-stringify: 1.0.0
       rehype-recma: 1.0.0(supports-color@7.2.0)
-      remark-mdx: 3.1.1(supports-color@7.2.0)
+      remark-mdx: 3.2.0(supports-color@7.2.0)
       remark-parse: 11.0.0(supports-color@7.2.0)
       remark-rehype: 11.1.2
-      source-map: 0.7.6
-      unified: 11.0.5
+      source-map: 0.8.0
+      unified: 11.0.6
       unist-util-position-from-estree: 2.0.0
       unist-util-stringify-position: 4.0.0
       unist-util-visit: 5.2.0
-      vfile: 6.0.3
+      vfile: 6.0.4
     transitivePeerDependencies:
       - supports-color
 
@@ -5807,7 +5816,7 @@ snapshots:
   '@react-spectrum/provider@3.11.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@adobe/react-spectrum': 3.47.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@swc/helpers': 0.5.23
+      '@swc/helpers': 0.5.24
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
 
@@ -5988,7 +5997,7 @@ snapshots:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
 
-  '@shikijs/types@4.8.2':
+  '@shikijs/types@4.8.3':
     dependencies:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
@@ -6038,10 +6047,10 @@ snapshots:
   '@tailwindcss/node@4.3.5':
     dependencies:
       '@jridgewell/remapping': 2.3.5
-      enhanced-resolve: 5.27.3
+      enhanced-resolve: 5.28.0
       jiti: 2.7.0
       lightningcss: 1.33.0
-      magic-string: 1.5.3
+      magic-string: 1.5.4
       source-map-js: 1.3.0
       tailwindcss: 4.3.5
 
@@ -6406,20 +6415,20 @@ snapshots:
 
   '@vitest/spy@5.0.1': {}
 
-  '@vue/compiler-core@3.5.48':
+  '@vue/compiler-core@3.5.49':
     dependencies:
       '@babel/parser': 7.29.21
-      '@vue/shared': 3.5.48
+      '@vue/shared': 3.5.49
       entities: 7.0.1
       estree-walker: 2.0.2
       source-map-js: 1.3.0
 
-  '@vue/compiler-dom@3.5.48':
+  '@vue/compiler-dom@3.5.49':
     dependencies:
-      '@vue/compiler-core': 3.5.48
-      '@vue/shared': 3.5.48
+      '@vue/compiler-core': 3.5.49
+      '@vue/shared': 3.5.49
 
-  '@vue/shared@3.5.48': {}
+  '@vue/shared@3.5.49': {}
 
   '@yuku-codegen/binding-android-arm64@0.9.5':
     optional: true
@@ -6529,9 +6538,9 @@ snapshots:
 
   ajv@8.18.0:
     dependencies:
-      fast-deep-equal: 3.1.3
+      fast-deep-equal: 3.1.5
       fast-uri: 3.1.9
-      json-schema-traverse: 1.0.0
+      json-schema-traverse: 1.1.0
       require-from-string: 2.0.2
 
   ansi-align@3.0.1:
@@ -6905,7 +6914,7 @@ snapshots:
       graceful-fs: 4.2.11
       tapable: 2.3.3
 
-  enhanced-resolve@5.27.3:
+  enhanced-resolve@5.28.0:
     dependencies:
       graceful-fs: 4.2.12
       tapable: 2.3.6
@@ -6991,7 +7000,7 @@ snapshots:
 
   estree-util-is-identifier-name@3.0.0: {}
 
-  estree-util-scope@1.0.1:
+  estree-util-scope@1.1.0:
     dependencies:
       '@types/estree': 1.0.11
       devlop: 1.1.0
@@ -7056,7 +7065,7 @@ snapshots:
 
   extend@3.0.2: {}
 
-  fast-deep-equal@3.1.3: {}
+  fast-deep-equal@3.1.5: {}
 
   fast-uri@3.1.9: {}
 
@@ -7104,11 +7113,11 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  fumadocs-core@17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7):
+  fumadocs-core@17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7):
     dependencies:
-      '@fumari/image-size': 0.1.2
+      '@fumari/image-size': 0.1.4
       '@pierre/highlights': 0.7.0
-      '@shikijs/types': 4.8.2
+      '@shikijs/types': 4.8.3
       acorn: 8.19.2
       acorn-jsx: 5.3.2(acorn@8.19.2)
       estree-util-value-to-estree: 3.5.0
@@ -7124,19 +7133,19 @@ snapshots:
       remark-rehype: 11.1.2
       scroll-into-view-if-needed: 3.2.1
       tinyglobby: 0.2.17
-      unified: 11.0.5
-      vfile: 6.0.3
+      unified: 11.0.6
+      vfile: 6.0.4
       yaml: 2.9.1
       zbsearch: 4.0.6
     optionalDependencies:
       '@fumari/oxc-wasm': 0.1.0(@oxc-project/types@0.151.0)
-      '@mdx-js/mdx': 3.1.1(supports-color@7.2.0)
+      '@mdx-js/mdx': 3.2.0(supports-color@7.2.0)
       '@modelcontextprotocol/server': 2.4.0
       '@types/estree-jsx': 1.0.5
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
       '@types/react': 19.3.4
-      lucide-react: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      lucide-react: 1.98.0(@types/react@19.3.4)(react@19.3.1)
       next: 16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -7144,21 +7153,21 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  fumadocs-mdx@16.1.6(@oxc-project/types@0.151.0)(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rolldown@1.2.11)(supports-color@7.2.0)(vite@8.3.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)):
+  fumadocs-mdx@16.2.0(@oxc-project/types@0.151.0)(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rolldown@1.2.11)(supports-color@7.2.0)(vite@8.3.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
       '@fumari/oxc-wasm': 0.1.0(@oxc-project/types@0.151.0)
-      '@mdx-js/mdx': 3.1.1(supports-color@7.2.0)
+      '@mdx-js/mdx': 3.2.0(supports-color@7.2.0)
       '@standard-schema/spec': 1.1.0
       estree-util-build-jsx: 3.0.1
       estree-util-to-js: 2.0.0
       estree-util-value-to-estree: 3.5.0
-      fumadocs-core: 17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7)
-      magic-string: 1.5.3
+      fumadocs-core: 17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7)
+      magic-string: 1.5.4
       picomatch: 4.0.7
       tinyexec: 1.6.0
       tinyglobby: 0.2.17
-      unified: 11.0.5
-      vfile: 6.0.3
+      unified: 11.0.6
+      vfile: 6.0.4
       yaml: 2.9.1
       zod: 4.6.7
     optionalDependencies:
@@ -7173,11 +7182,11 @@ snapshots:
       - '@oxc-project/types'
       - supports-color
 
-  fumadocs-openapi@13.0.2(45c368adb344bb0d563991a2f104b6b5):
+  fumadocs-openapi@13.0.5(fd880560142a7ada46823a082a42052e):
     dependencies:
       '@base-ui/react': 1.10.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fuma-translate/react': 1.0.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@fumadocs/json-schema': 0.3.13(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@fumadocs/json-schema': 0.3.16(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fumari/json-schema-ts': 1.0.2
       '@fumari/stf': 1.1.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@scalar/json-magic': 0.24.7
@@ -7185,15 +7194,15 @@ snapshots:
       chokidar: 6.0.1
       class-variance-authority: 0.7.1
       cn: 0.5.2
-      fumadocs-core: 17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7)
-      fumadocs-ui: 17.0.6(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
+      fumadocs-core: 17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7)
+      fumadocs-ui: 17.0.10(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
       github-slugger: 2.0.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       remark-parse: 11.0.0(supports-color@7.2.0)
       remark-rehype: 11.1.2
       undici: 8.14.1
-      unified: 11.0.5
+      unified: 11.0.6
       yaml: 2.9.1
     optionalDependencies:
       '@types/react': 19.3.4
@@ -7202,17 +7211,17 @@ snapshots:
       - date-fns
       - supports-color
 
-  fumadocs-page-history@0.5.4(c2b58160112a6b71ae2be89dcaf5825d):
+  fumadocs-page-history@0.5.4(8ee54351fac260f394807800a976e6d8):
     dependencies:
       '@fuma-translate/react': 1.0.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fumari/oxc-wasm': 0.1.0(@oxc-project/types@0.151.0)
       '@types/mdast': 4.0.4
       diff: 9.0.0
       estree-util-value-to-estree: 3.5.0
-      fumadocs-core: 17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7)
-      fumadocs-ui: 17.0.6(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
+      fumadocs-core: 17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7)
+      fumadocs-ui: 17.0.10(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
       github-slugger: 2.0.0
-      lucide-react: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      lucide-react: 1.98.0(@types/react@19.3.4)(react@19.3.1)
       mdast-util-mdx: 3.0.0(supports-color@7.2.0)
       mdast-util-to-string: 4.0.0
       react: 19.3.1
@@ -7221,20 +7230,20 @@ snapshots:
       remark-gfm: 4.0.1(supports-color@7.2.0)
       remark-parse: 11.0.0(supports-color@7.2.0)
       tinyexec: 1.6.0
-      unified: 11.0.5
+      unified: 11.0.6
       zod: 4.6.7
     transitivePeerDependencies:
       - '@oxc-project/types'
       - '@types/react'
       - supports-color
 
-  fumadocs-twoslash@4.0.8(7645745e0cee162df07a59cfccc29ede):
+  fumadocs-twoslash@4.0.8(31c902139afdcad6da78d90c551c2a6b):
     dependencies:
       '@base-ui/react': 1.10.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@shikijs/types': 4.8.2
+      '@shikijs/types': 4.8.3
       cn: 0.5.2
-      fumadocs-core: 17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7)
-      fumadocs-ui: 17.0.6(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
+      fumadocs-core: 17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7)
+      fumadocs-ui: 17.0.10(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
       mdast-util-from-markdown: 2.1.0(supports-color@7.2.0)
       mdast-util-to-hast: 13.2.2
       react: 19.3.1
@@ -7248,34 +7257,34 @@ snapshots:
       - date-fns
       - supports-color
 
-  fumadocs-typescript@6.0.2(fefe5412e9d6f02f1da88c01593ee86f):
+  fumadocs-typescript@6.0.3(83dcf3db453150d4e7ddbe53d30035a4):
     dependencies:
       estree-util-value-to-estree: 3.5.0
-      fumadocs-core: 17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7)
+      fumadocs-core: 17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7)
       hast-util-to-estree: 3.1.4(supports-color@7.2.0)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       remark: 15.0.1(supports-color@7.2.0)
       remark-rehype: 11.1.2
       typescript: 7.1.2
-      unified: 11.0.5
+      unified: 11.0.6
     optionalDependencies:
       '@types/estree': 1.0.11
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
       '@types/react': 19.3.4
-      fumadocs-ui: 17.0.6(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
+      fumadocs-ui: 17.0.10(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
     transitivePeerDependencies:
       - supports-color
 
-  fumadocs-ui@17.0.6(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5):
+  fumadocs-ui@17.0.10(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5):
     dependencies:
       '@base-ui/react': 1.10.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fuma-translate/react': 1.0.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fumadocs/tailwind': 0.1.5(tailwindcss@4.3.5)
       class-variance-authority: 0.7.1
       cn: 0.5.2
-      fumadocs-core: 17.0.6(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7)
+      fumadocs-core: 17.0.10(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.151.0))(@mdx-js/mdx@3.2.0(supports-color@7.2.0))(@modelcontextprotocol/server@2.4.0)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1))(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(zod@4.6.7)
       next-themes: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -7353,7 +7362,7 @@ snapshots:
   hast-util-from-dom@5.0.1:
     dependencies:
       '@types/hast': 3.0.5
-      hastscript: 9.0.3
+      hastscript: 9.1.0
       web-namespaces: 2.0.1
 
   hast-util-parse-selector@4.0.0:
@@ -7373,9 +7382,9 @@ snapshots:
       mdast-util-mdx-expression: 2.0.1(supports-color@7.2.0)
       mdast-util-mdx-jsx: 3.2.2(supports-color@7.2.0)
       mdast-util-mdxjs-esm: 2.0.1(supports-color@7.2.0)
-      property-information: 7.2.0
+      property-information: 7.3.0
       space-separated-tokens: 2.0.2
-      style-to-object: 2.0.3
+      style-to-object: 2.0.4
       unist-util-position: 5.0.0
       zwitch: 2.0.4
     transitivePeerDependencies:
@@ -7407,9 +7416,9 @@ snapshots:
       mdast-util-mdx-expression: 2.0.1(supports-color@7.2.0)
       mdast-util-mdx-jsx: 3.2.2(supports-color@7.2.0)
       mdast-util-mdxjs-esm: 2.0.1(supports-color@7.2.0)
-      property-information: 7.2.0
+      property-information: 7.3.0
       space-separated-tokens: 2.0.2
-      style-to-object: 2.0.3
+      style-to-object: 2.0.4
       unist-util-position: 5.0.0
       vfile-message: 4.0.4
     transitivePeerDependencies:
@@ -7419,12 +7428,12 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.5
 
-  hastscript@9.0.3:
+  hastscript@9.1.0:
     dependencies:
       '@types/hast': 3.0.5
       comma-separated-tokens: 2.0.3
       hast-util-parse-selector: 4.0.0
-      property-information: 7.2.0
+      property-information: 7.3.0
       space-separated-tokens: 2.0.2
 
   hookable@6.1.1: {}
@@ -7470,7 +7479,7 @@ snapshots:
 
   ini@1.3.8: {}
 
-  inline-style-parser@0.2.10: {}
+  inline-style-parser@0.2.11: {}
 
   input-otp@1.5.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
     dependencies:
@@ -7512,7 +7521,7 @@ snapshots:
 
   js-tokens@4.0.0: {}
 
-  json-schema-traverse@1.0.0: {}
+  json-schema-traverse@1.1.0: {}
 
   json5@2.2.3: {}
 
@@ -7659,7 +7668,7 @@ snapshots:
     dependencies:
       react: 19.3.0
 
-  lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1):
+  lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
@@ -7673,7 +7682,7 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  magic-string@1.5.3:
+  magic-string@1.5.4:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
@@ -7689,7 +7698,7 @@ snapshots:
     dependencies:
       '@types/mdast': 4.0.4
       escape-string-regexp: 5.0.0
-      unist-util-is: 6.0.1
+      unist-util-is: 6.0.2
       unist-util-visit-parents: 6.1.0
 
   mdast-util-from-markdown@2.1.0(supports-color@7.2.0):
@@ -7820,7 +7829,7 @@ snapshots:
   mdast-util-phrasing@4.1.0:
     dependencies:
       '@types/mdast': 4.0.4
-      unist-util-is: 6.0.1
+      unist-util-is: 6.0.2
 
   mdast-util-to-hast@13.2.2:
     dependencies:
@@ -7832,7 +7841,7 @@ snapshots:
       trim-lines: 3.0.1
       unist-util-position: 5.0.0
       unist-util-visit: 5.2.0
-      vfile: 6.0.3
+      vfile: 6.0.4
 
   mdast-util-to-markdown@2.2.6:
     dependencies:
@@ -8392,6 +8401,8 @@ snapshots:
 
   property-information@7.2.0: {}
 
+  property-information@7.3.0: {}
+
   protobufjs@8.8.0:
     dependencies:
       long: 5.3.2
@@ -8482,9 +8493,9 @@ snapshots:
       react: 19.3.1
       remark-parse: 11.0.0(supports-color@7.2.0)
       remark-rehype: 11.1.2
-      unified: 11.0.5
+      unified: 11.0.6
       unist-util-visit: 5.2.0
-      vfile: 6.0.3
+      vfile: 6.0.4
     transitivePeerDependencies:
       - supports-color
 
@@ -8557,7 +8568,7 @@ snapshots:
     dependencies:
       '@types/estree': 1.0.11
       estree-util-build-jsx: 3.0.1
-      vfile: 6.0.3
+      vfile: 6.0.4
 
   recma-jsx@1.0.1(acorn@8.19.2):
     dependencies:
@@ -8566,21 +8577,21 @@ snapshots:
       estree-util-to-js: 2.0.0
       recma-parse: 1.0.0
       recma-stringify: 1.0.0
-      unified: 11.0.5
+      unified: 11.0.6
 
   recma-parse@1.0.0:
     dependencies:
       '@types/estree': 1.0.11
       esast-util-from-js: 2.0.1
-      unified: 11.0.5
-      vfile: 6.0.3
+      unified: 11.0.6
+      vfile: 6.0.4
 
   recma-stringify@1.0.0:
     dependencies:
       '@types/estree': 1.0.11
       estree-util-to-js: 2.0.0
-      unified: 11.0.5
-      vfile: 6.0.3
+      unified: 11.0.6
+      vfile: 6.0.4
 
   regex-recursion@6.0.2:
     dependencies:
@@ -8616,11 +8627,11 @@ snapshots:
       micromark-extension-gfm: 3.0.0
       remark-parse: 11.0.0(supports-color@7.2.0)
       remark-stringify: 11.0.0
-      unified: 11.0.5
+      unified: 11.0.6
     transitivePeerDependencies:
       - supports-color
 
-  remark-mdx@3.1.1(supports-color@7.2.0):
+  remark-mdx@3.2.0(supports-color@7.2.0):
     dependencies:
       mdast-util-mdx: 3.0.0(supports-color@7.2.0)
       micromark-extension-mdxjs: 3.0.0
@@ -8632,7 +8643,7 @@ snapshots:
       '@types/mdast': 4.0.4
       mdast-util-from-markdown: 2.1.0(supports-color@7.2.0)
       micromark-util-types: 2.0.3
-      unified: 11.0.5
+      unified: 11.0.6
     transitivePeerDependencies:
       - supports-color
 
@@ -8641,21 +8652,21 @@ snapshots:
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
       mdast-util-to-hast: 13.2.2
-      unified: 11.0.5
-      vfile: 6.0.3
+      unified: 11.0.6
+      vfile: 6.0.4
 
   remark-stringify@11.0.0:
     dependencies:
       '@types/mdast': 4.0.4
       mdast-util-to-markdown: 2.2.6
-      unified: 11.0.5
+      unified: 11.0.6
 
   remark@15.0.1(supports-color@7.2.0):
     dependencies:
       '@types/mdast': 4.0.4
       remark-parse: 11.0.0(supports-color@7.2.0)
       remark-stringify: 11.0.0
-      unified: 11.0.5
+      unified: 11.0.6
     transitivePeerDependencies:
       - supports-color
 
@@ -8915,6 +8926,8 @@ snapshots:
 
   source-map@0.7.6: {}
 
+  source-map@0.8.0: {}
+
   space-separated-tokens@2.0.2: {}
 
   split2@4.2.0: {}
@@ -8971,9 +8984,9 @@ snapshots:
 
   strip-json-comments@2.0.1: {}
 
-  style-to-object@2.0.3:
+  style-to-object@2.0.4:
     dependencies:
-      inline-style-parser: 0.2.10
+      inline-style-parser: 0.2.11
 
   styled-jsx@5.1.6(react@19.3.1):
     dependencies:
@@ -9170,7 +9183,7 @@ snapshots:
 
   undici@8.14.1: {}
 
-  unified@11.0.5:
+  unified@11.0.6:
     dependencies:
       '@types/unist': 3.0.3
       bail: 2.0.2
@@ -9178,9 +9191,9 @@ snapshots:
       extend: 3.0.2
       is-plain-obj: 4.1.0
       trough: 2.2.0
-      vfile: 6.0.3
+      vfile: 6.0.4
 
-  unist-util-is@6.0.1:
+  unist-util-is@6.0.2:
     dependencies:
       '@types/unist': 3.0.3
 
@@ -9199,12 +9212,12 @@ snapshots:
   unist-util-visit-parents@6.1.0:
     dependencies:
       '@types/unist': 3.0.3
-      unist-util-is: 6.0.1
+      unist-util-is: 6.0.2
 
   unist-util-visit@5.2.0:
     dependencies:
       '@types/unist': 3.0.3
-      unist-util-is: 6.0.1
+      unist-util-is: 6.0.2
       unist-util-visit-parents: 6.1.0
 
   universalify@2.0.1: {}
@@ -9250,7 +9263,7 @@ snapshots:
       '@types/unist': 3.0.3
       unist-util-stringify-position: 4.0.0
 
-  vfile@6.0.3:
+  vfile@6.0.4:
     dependencies:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
