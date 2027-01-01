@@ -39,7 +39,7 @@ type Photo = {
   headUrl: string
   headUrls: CoverUrl[]
   height: number
-  kwaiId: string
+  kwaiId?: string
   likeCount: number
   mainMvUrls: CoverUrl[]
   manifest: Manifest

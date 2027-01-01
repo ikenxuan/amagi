@@ -161365,7 +161365,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
         "headUrl",
         "headUrls",
         "height",
-        "kwaiId",
         "likeCount",
         "mainMvUrls",
         "manifest",

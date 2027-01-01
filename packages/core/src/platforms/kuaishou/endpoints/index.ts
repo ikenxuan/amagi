@@ -1,4 +1,5 @@
 import type { Registry } from '../../../contracts/endpoint'
+import { authorProfile } from './authorProfile'
 import { commentReplies } from './commentReplies'
 import { comments } from './comments'
 import { danmakuList } from './danmakuList'
@@ -17,7 +18,7 @@ import { videoWorkFull } from './videoWorkFull'
 /**
  * 快手端点注册表。
  *
- * 注册表含 14 条路由，前 6 条为：
+ * 注册表含 15 条路由，前 6 条为：
  * `/fetch_one_work` / `/fetch_work_comments` / `/fetch_user_profile` /
  * `/fetch_user_work_list` / `/fetch_live_room_info` / `/fetch_emoji_list`。
  *
@@ -40,6 +41,8 @@ import { videoWorkFull } from './videoWorkFull'
  * 第 12~14 条是 PC REST 用户搜索、作品搜索和当前账号资料。
  * 两条搜索支持官网注册后的游客 cookie；当前账号资料需要登录。
  * 请求均使用 `__NS_hxfalcon`，凭据来源与实测边界见 `api.ts`、`guestCookie.ts`。
+ *
+ * 第 15 条 `/fetch_author_profile` 单次查询指定作者的 PC 主页，不走直播站聚合。
  */
 export const kuaishouRegistry = {
   videoWork,
@@ -55,10 +58,12 @@ export const kuaishouRegistry = {
   slideFeed,
   searchUser,
   searchWorkList,
-  loginUserProfile
+  loginUserProfile,
+  authorProfile
 } as const satisfies Registry
 
 export {
+  authorProfile,
   commentReplies,
   comments,
   danmakuList,

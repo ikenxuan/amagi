@@ -154,6 +154,8 @@ export interface RequestSpec {
   complete?: boolean
   /** 只发送一次，不使用传输层网络/429/5xx退避；端点身份保持策略使用。缺省仍用默认重试。 */
   noRetry?: boolean
+  /** 不把此请求的异常原文、cause 或响应原文放入失败诊断；不改变成功 data。 */
+  redactErrors?: boolean
   /** HTTP 方法 */
   method: HttpMethod
   /** 完整 URL（含 query） */
@@ -174,8 +176,10 @@ export interface RequestSpec {
   dropHeaders?: readonly string[]
   /** 请求体，`method === 'POST'` 时使用 */
   body?: unknown
-  /** 期望的响应形态。protobuf 端点用 `'arraybuffer'`，反爬页用 `'text'` */
-  responseType?: 'json' | 'text' | 'arraybuffer'
+  /** 仅取响应头；fetch adapter 在包装前取消原始 body，Node/custom 流由端点立即销毁。 */
+  headersOnly?: boolean
+  /** 期望的响应形态。stream 用于只读取响应头并立即销毁响应体的请求。 */
+  responseType?: 'json' | 'text' | 'arraybuffer' | 'stream'
   /** 签名器需要的接口路径（小红书 `x-s`、快手 hxfalcon 都要它，与 `url` 不同） */
   signPath?: string
   /** 多请求聚合 / 分段并发时标识这一条是哪个部分，会进 trace */
@@ -205,6 +209,8 @@ export interface RawResponse {
    * join 后无法还原成数组。所以这里单独保留原始数组。
    */
   setCookie?: string[]
+  /** 响应来自禁止敏感诊断的请求，仅影响失败信封，不改变成功载荷。 */
+  redactErrors?: boolean
   /** 未经端点 `decode` 的响应体：已解析的 JSON / 字符串 / `ArrayBuffer` */
   body: unknown
   /** 这一次请求本身的耗时 */

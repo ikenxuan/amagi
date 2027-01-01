@@ -7,7 +7,12 @@ type ExtAtlas = NonNullable<Work['photo']['ext_params']['atlas']>
 
 const fetcher = createClient().kuaishou
 
-describe('快手 Web 作品公开媒体类型', () => {
+describe('快手 Web 作品公开类型', () => {
+  it('作者快手号可缺省，与 userEid 不同', () => {
+    expectTypeOf<Work['photo']['kwaiId']>().toEqualTypeOf<string | undefined>()
+    expectTypeOf<Work['photo']['userEid']>().toEqualTypeOf<string>()
+  })
+
   it('顶层与 ext_params 的图集不是 any', () => {
     expectTypeOf<Atlas>().not.toBeAny()
     expectTypeOf<ExtAtlas>().not.toBeAny()

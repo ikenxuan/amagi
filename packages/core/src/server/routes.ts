@@ -55,7 +55,19 @@ export const createRoutes = (
       }
 
       const result: AmagiResult<unknown> = await callEndpoint(def, { ...(contextOf?.(def) ?? ctx), platform }, params)
-      res.json({ ...result, requestPath: req.originalUrl })
+      let requestPath = req.originalUrl
+      if (def.redactQuery?.length) {
+        const url = new URL(requestPath, 'http://local.invalid')
+        let changed = false
+        for (const key of new Set(url.searchParams.keys())) {
+          const baseKey = key.split('[', 1)[0]!
+          if (!def.redactQuery.includes(baseKey)) continue
+          url.searchParams.set(key, '[redacted]')
+          changed = true
+        }
+        if (changed) requestPath = `${url.pathname}${url.search}`
+      }
+      res.json({ ...result, requestPath })
     })
   }
 

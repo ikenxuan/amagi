@@ -81,6 +81,7 @@ export const API_NAMES = {
   'kuaishou.videoWork': 'work',
   'kuaishou.videoWorkFull': 'workFull',
   'kuaishou.userProfile': 'userProfile',
+  'kuaishou.authorProfile': 'authorProfile',
   'kuaishou.userWorkList': 'userWorks',
   'kuaishou.liveRoomInfo': 'liveRoom',
   'kuaishou.emojiList': 'emojis',

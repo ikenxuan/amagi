@@ -7,7 +7,14 @@ const resolve = (schema: ResponseSchema): ResponseSchema =>
 const property = (schema: ResponseSchema, key: string): ResponseSchema =>
   resolve((resolve(schema).properties as Record<string, ResponseSchema>)[key])
 
-describe('快手 Web 图集 OpenAPI 响应', () => {
+describe('快手 Web 作品 OpenAPI 响应', () => {
+  it('作者快手号可缺省，userEid 仍必填', () => {
+    const photo = property(schemas.byEndpoint.kuaishou_videoWork, 'photo')
+    expect(property(photo, 'kwaiId').type).toBe('string')
+    expect(photo.required).not.toContain('kwaiId')
+    expect(photo.required).toContain('userEid')
+  })
+
   it('两处可选 atlas 的数组及 CDN 元素不是任意 JSON', () => {
     const work = resolve(schemas.byEndpoint.kuaishou_videoWork)
     const ext = property(property(work, 'photo'), 'ext_params')

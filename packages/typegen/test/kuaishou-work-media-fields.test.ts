@@ -27,7 +27,15 @@ const plan = (raw: JsonValue, direction: 'success' | 'error' = 'success') => {
   })
 }
 
-describe('快手 Web 图集生成类型', () => {
+describe('快手 Web 作品生成类型', () => {
+  it.each([VIDEO.photo, { ...VIDEO.photo, kwaiId: 'fixture-author' }])('作者快手号可缺省，不改变配乐用户的同名字段', (photo) => {
+    const { files } = plan({ ...VIDEO, photo, soundTrack: { user: { kwaiId: 'fixture-musician' } } })
+    const source = files.get(PATH) ?? ''
+    expect(source).toMatch(/type Photo = \{[^}]*kwaiId\?: string/)
+    expect(source).toMatch(/type User = \{[^}]*kwaiId: string/)
+    expect(supplementKuaishouWorkMediaFields(PATH, source)).toBe(source)
+  })
+
   it('视频样本也给两处图集留下可选具体类型，不增加样本计数', () => {
     const { files } = plan(VIDEO)
     const source = files.get(PATH) ?? ''

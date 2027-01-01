@@ -34,15 +34,15 @@ const LIVE = {
 /** 「规则」映射：fetch + 端点短名首字母大写 */
 const regularNameOf = (endpoint: string): string => `fetch${endpoint[0].toUpperCase()}${endpoint.slice(1)}`
 
-describe('client/method-names - 101 个端点一一对应、无遗漏', () => {
-  it('映射表共 101 条', () => {
-    expect(Object.keys(METHOD_NAMES)).toHaveLength(101)
+describe('client/method-names - 102 个端点一一对应、无遗漏', () => {
+  it('映射表共 102 条', () => {
+    expect(Object.keys(METHOD_NAMES)).toHaveLength(102)
   })
 
   it.each([
     ['douyin', 47],
     ['bilibili', 27],
-    ['kuaishou', 14],
+    ['kuaishou', 15],
     ['xiaohongshu', 13]
   ] as const)('%s 有 %i 个端点', (platform, count) => {
     expect(Object.keys(methodNamesOf(platform))).toHaveLength(count)
@@ -122,9 +122,9 @@ describe('client/method-names - 16 个不规则映射', () => {
     expect(detected).toEqual(Object.keys(IRREGULAR).sort())
   })
 
-  it('其余 65 条都是规则映射', () => {
+  it('其余 66 条都是规则映射', () => {
     const regular = Object.entries(METHOD_NAMES).filter(([full, method]) => method === regularNameOf(full.slice(full.indexOf('.') + 1)))
-    expect(regular).toHaveLength(65)
+    expect(regular).toHaveLength(66)
   })
 
   it('20 个 App 前缀方法中，WebCookieWork 独立使用 Web 凭据', () => {

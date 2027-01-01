@@ -268,7 +268,7 @@ export interface JudgeHeaders {
  */
 export type Judge = (
   raw: unknown,
-  http: { status: number; headers?: JudgeHeaders; responseType?: 'json' | 'text' | 'arraybuffer' }
+  http: { status: number; headers?: JudgeHeaders; responseType?: 'json' | 'text' | 'arraybuffer' | 'stream'; redactErrors?: boolean }
 ) => JudgeVerdict
 
 /**
@@ -410,7 +410,10 @@ export type ChallengeSolver = (
  * @param responseType - 调用方声明的期望响应形态（`RequestSpec.responseType`），不传等于 `'json'`
  * @returns 判定结论；`undefined` 表示这一条没有意见
  */
-export const verdictFromNonJsonBody = (raw: unknown, responseType?: 'json' | 'text' | 'arraybuffer'): JudgeVerdict | undefined => {
+export const verdictFromNonJsonBody = (
+  raw: unknown,
+  responseType?: 'json' | 'text' | 'arraybuffer' | 'stream'
+): JudgeVerdict | undefined => {
   if (responseType === 'text') return undefined
   if (typeof raw === 'string' && raw.trim() !== '') {
     return { ok: false, kind: 'risk', code: 'ANTIBOT_PAGE', retryable: true }

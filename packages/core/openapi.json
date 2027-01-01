@@ -8188,7 +8188,26 @@
             "description": "作品 ID",
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "shareUrl",
+            "in": "query",
+            "required": false,
+            "description": "官方作品分享 URL，仅在主请求空缺时使用",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "guestFallback",
+            "in": "query",
+            "required": false,
+            "description": "有分享上下文时按需补一次游客请求；false 关闭",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -9596,6 +9615,107 @@
         "summary": "当前登录账号资料",
         "description": "取当前 cookie 所属账号的资料，不接参数。需要登录态 cookie。",
         "parameters": [],
+        "responses": {
+          "200": {
+            "description": "恒为 200：成功与失败都以 JSON 信封返回，靠 `success` 判别",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "成功时 `data` 有值且没有 `error`；失败时 `error` 有值且没有 `data`。顶层没有 `code` —— v7 起错误码在 `error.code` 里。",
+                  "required": [
+                    "success",
+                    "message",
+                    "meta",
+                    "requestPath"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "判别键：`true` = 成功（看 `data`），`false` = 失败（看 `error`）"
+                    },
+                    "data": {
+                      "description": "端点声明的返回类型。逐端点的具体形状见 SDK 的 TypeScript 类型"
+                    },
+                    "error": {
+                      "$ref": "#/components/schemas/AmagiError"
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "面向人的简短说明"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/AmagiMeta"
+                    },
+                    "requestPath": {
+                      "type": "string",
+                      "description": "本次请求的原始路径（含 query），仅 HTTP 侧有",
+                      "examples": [
+                        "/api/bilibili/fetch_one_video?bvid=BV1xx"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "仅当 `startServer({ token })` 传了 token 时出现：缺少或错误的 `Authorization: Bearer <token>`。不传 token 时无鉴权（v6 行为不变）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "error"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "const": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kuaishou/fetch_author_profile": {
+      "get": {
+        "operationId": "kuaishou_authorProfile",
+        "tags": [
+          "kuaishou"
+        ],
+        "summary": "快手 PC 作者主页",
+        "description": "按作者公开 ID 单次查询主页，不调用直播站聚合。官网展示的累计获赞取自 userProfile.ownerCount.like，快手号取自 userProfile.userDefineId。匿名访问可能被拒绝。",
+        "parameters": [
+          {
+            "name": "principalId",
+            "in": "query",
+            "required": true,
+            "description": "作者公开 ID，取作品的 photo.userEid",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "恒为 200：成功与失败都以 JSON 信封返回，靠 `success` 判别",
@@ -169444,7 +169564,6 @@
           "headUrl",
           "headUrls",
           "height",
-          "kwaiId",
           "likeCount",
           "mainMvUrls",
           "manifest",

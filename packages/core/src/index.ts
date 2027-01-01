@@ -210,6 +210,8 @@ export type {
 } from './client/api-types'
 export type { SignDecl, SignFn, SignPhase, SignStep } from './contracts/endpoint'
 export type { DouyinAppOptions } from './platforms/douyin/app/options'
+export type { KuaishouAuthorProfileFields } from './platforms/kuaishou/endpoints/authorProfile'
+export type { KuaishouWebWorkOptions } from './platforms/kuaishou/webGuest'
 export { tools } from './tools'
 export { default as axios } from 'axios'
 export { default as express } from 'express'

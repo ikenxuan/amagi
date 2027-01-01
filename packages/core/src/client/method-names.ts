@@ -113,11 +113,12 @@ export const METHOD_NAMES = {
   /** ⚠️ 不规则：`validate` 前缀 + `Result` 后缀 */
   'bilibili.validateCaptcha': 'validateCaptchaResult',
 
-  // ─────────────── kuaishou：14 个 ───────────────
+  // ─────────────── kuaishou：15 个 ───────────────
   'kuaishou.videoWork': 'fetchVideoWork',
   /** 完整版 `photo/info`：当前稳定撞 `2001` 风控，主通道是 `fetchVideoWork` */
   'kuaishou.videoWorkFull': 'fetchVideoWorkFull',
   'kuaishou.userProfile': 'fetchUserProfile',
+  'kuaishou.authorProfile': 'fetchAuthorProfile',
   'kuaishou.userWorkList': 'fetchUserWorkList',
   'kuaishou.liveRoomInfo': 'fetchLiveRoomInfo',
   'kuaishou.emojiList': 'fetchEmojiList',

@@ -59,7 +59,10 @@ describe('contracts/error', () => {
 
   it('Judge 接受 (raw, http) 并返回 JudgeVerdict', () => {
     expectTypeOf<Judge>().parameters.toEqualTypeOf<
-      [unknown, { status: number; headers?: JudgeHeaders; responseType?: 'json' | 'text' | 'arraybuffer' }]
+      [
+        unknown,
+        { status: number; headers?: JudgeHeaders; responseType?: 'json' | 'text' | 'arraybuffer' | 'stream'; redactErrors?: boolean }
+      ]
     >()
     expectTypeOf<Judge>().returns.toEqualTypeOf<JudgeVerdict>()
   })
@@ -161,7 +164,7 @@ describe('contracts/request', () => {
   it('RequestSpec 只有 method / url 必填', () => {
     expectTypeOf<Required<Pick<RequestSpec, 'method' | 'url'>>>().toEqualTypeOf<Pick<RequestSpec, 'method' | 'url'>>()
     expectTypeOf<RequestSpec['method']>().toEqualTypeOf<HttpMethod>()
-    expectTypeOf<RequestSpec['responseType']>().toEqualTypeOf<'json' | 'text' | 'arraybuffer' | undefined>()
+    expectTypeOf<RequestSpec['responseType']>().toEqualTypeOf<'json' | 'text' | 'arraybuffer' | 'stream' | undefined>()
   })
 
   it('RawResponse 的 headers 是大小写不敏感容器，status 必填', () => {

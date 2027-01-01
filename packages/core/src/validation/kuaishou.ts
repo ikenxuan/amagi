@@ -1,5 +1,6 @@
 import zod from 'zod'
 
+import { kuaishouGuestFallbackSchema, kuaishouPhotoIdSchema, kuaishouShareUrlSchema } from '../platforms/kuaishou/webGuest'
 import { KuaishouMethodOptionsMap } from '../types/KuaishouAPIParams'
 
 /**
@@ -7,7 +8,9 @@ import { KuaishouMethodOptionsMap } from '../types/KuaishouAPIParams'
  */
 export const KuaishouVideoParamsSchema: zod.ZodType<KuaishouMethodOptionsMap['VideoInfoParams']> = zod.object({
   methodType: zod.literal('videoWork', { error: 'methodType must be "videoWork"' }),
-  photoId: zod.string({ error: 'photoId must be a string' }).min(1, { error: 'photoId cannot be empty' })
+  photoId: kuaishouPhotoIdSchema,
+  shareUrl: kuaishouShareUrlSchema.optional(),
+  guestFallback: kuaishouGuestFallbackSchema.optional()
 })
 
 /**

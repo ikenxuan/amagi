@@ -133,6 +133,7 @@ describe('生成类型进入实际生成的响应 schema', () => {
       'kuaishou_commentReplies',
       'kuaishou_emotionPackageList',
       'kuaishou_loginUserProfile',
+      'kuaishou_authorProfile',
       'kuaishou_searchWorkList',
       'xiaohongshu_userProfile',
       'bilibili_validateCaptcha',

@@ -318,6 +318,8 @@ export interface EndpointDef<TParams extends zod.ZodType, TData, TSign extends s
   name: EndpointName
   /** HTTP 路由路径，同平台内必须唯一（声明信息） */
   route: string
+  /** 仅在 HTTP 响应 requestPath 中遮蔽这些 query 值；不改发送参数，缺省保留旧路径。 */
+  redactQuery?: readonly string[]
   /** ① 参数 schema（zod）：校验、类型推导、文档参数表都从它派生 */
   params: TParams
   /** 文档元数据：`summary` 必填（API 参考的标题来源），`description` 可选 */
