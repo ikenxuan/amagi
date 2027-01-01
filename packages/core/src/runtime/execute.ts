@@ -262,6 +262,14 @@ const fromVerdict = (
   debug: boolean,
   challenge?: ChallengeExtractor
 ): AmagiError => {
+  if (res.redactErrors) {
+    return makeError({
+      kind: verdict.kind ?? 'unknown',
+      code: verdict.code ?? 'PLATFORM_ERROR',
+      retryable: verdict.retryable,
+      http: { status: res.status }
+    })
+  }
   const platformCode = extractPlatformCode(decoded)
   const platformMessage = extractPlatformMessage(decoded)
   const risk = verdict.kind === 'risk' ? challenge?.(decoded, { status: res.status, headers: res.headers }) : undefined
@@ -285,7 +293,15 @@ const fromVerdict = (
  * @param stage - 异常发生在哪一阶段
  * @returns 错误载体
  */
-export const classifyThrown = (cause: unknown, stage: ExecuteStage): AmagiError => {
+export const classifyThrown = (cause: unknown, stage: ExecuteStage, redactErrors = false): AmagiError => {
+  if (redactErrors) {
+    return makeError({
+      kind: stage === 'decode' ? 'parse' : 'internal',
+      code: stage === 'decode' ? 'DECODE_FAILED' : 'INTERNAL_ERROR',
+      retryable: false
+    })
+  }
+
   if (cause instanceof EndpointError) {
     return makeError({ kind: cause.kind, code: cause.code, message: cause.message, cause })
   }
@@ -337,7 +353,7 @@ const resolveSigner = (decl: AnyEndpointDef['sign'], signers: Record<string, Sig
 type PartOutcome = { ok: true; value: unknown } | { ok: false; error: AmagiError }
 
 /** 分片独立记录阶段，避免其它分片覆盖异常归因。 */
-type StageState = { stage: ExecuteStage }
+type StageState = { stage: ExecuteStage; redactErrors?: boolean }
 
 /**
  * 多分片 send / decode / judge（含重试）的在途上限；build 与首次签名不在池内。
@@ -527,6 +543,7 @@ export const execute = async <TParams extends zod.ZodType, TData>(
 
         progress.stage = stage = 'send'
         const res = await ctx.send(attachCookie(preserveIdentity ? { ...current, noRetry: true } : current, ctx.cookie), sendReason)
+        progress.redactErrors = res.redactErrors === true
 
         // 平台旁观者：只读、不影响判定（抖音在这里回收响应头里的 webid）。
         // 它自己吞异常，这里不再包一层 —— 抛出来就该被单一 catch 归因为 internal
@@ -543,6 +560,7 @@ export const execute = async <TParams extends zod.ZodType, TData>(
         const judged = judge?.(decoded, {
           status: res.status,
           headers: res.headers,
+          ...(res.redactErrors ? { redactErrors: true } : {}),
           ...(current.responseType === undefined ? {} : { responseType: current.responseType })
         })
         const verdict = judged && !judged.ok ? judged : (verdictFromHttpStatus(res.status) ?? judged ?? { ok: true })
@@ -707,11 +725,13 @@ export const execute = async <TParams extends zod.ZodType, TData>(
       const rejectedIndex = settled.findIndex((part) => part.status === 'rejected')
       const rejected = settled[rejectedIndex]
       if (rejected?.status === 'rejected') {
-        return failWith(classifyThrown(rejected.reason, progress[rejectedIndex].stage))
+        return failWith(classifyThrown(rejected.reason, progress[rejectedIndex].stage, progress[rejectedIndex].redactErrors))
       }
     }
     const outcomes: PartOutcome[] = settled.map((part, index) =>
-      part.status === 'fulfilled' ? part.value : { ok: false, error: classifyThrown(part.reason, progress[index].stage) }
+      part.status === 'fulfilled'
+        ? part.value
+        : { ok: false, error: classifyThrown(part.reason, progress[index].stage, progress[index].redactErrors) }
     )
     if (tolerate) {
       if (outcomes.every((o) => !o.ok)) return failWith((outcomes[0] as { ok: false; error: AmagiError }).error)

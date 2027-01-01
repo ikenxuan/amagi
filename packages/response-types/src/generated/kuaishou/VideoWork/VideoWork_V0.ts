@@ -13,6 +13,8 @@ export type VideoWork_V0 = {
   result: number
   serialInfo: SerialInfo
   [property: string]: any
+  /** 图集 jpg 资源；视频和单图作品可缺省。 */
+  atlas?: WorkAtlas
 }
 
 type Counts = {
@@ -37,7 +39,7 @@ type Photo = {
   headUrl: string
   headUrls: CoverUrl[]
   height: number
-  kwaiId: string
+  kwaiId?: string
   likeCount: number
   mainMvUrls: CoverUrl[]
   manifest: Manifest
@@ -79,6 +81,8 @@ type ExtParams = {
   video: number
   w: number
   [property: string]: any
+  /** 图集 webp 资源；精简版 Web 作品接口也从这里取图。 */
+  atlas?: WorkAtlas
 }
 
 type Manifest = {
@@ -263,5 +267,18 @@ type SerialInfo = {
   show: boolean
   title: null
   valid: boolean
+  [property: string]: any
+}
+
+// 图集资源保留原始 CDN 域名与相对路径，不下载或转换媒体。
+type WorkAtlas = {
+  cdn?: string[]
+  cdnList?: Array<{ cdn?: string; [property: string]: any }>
+  list?: string[]
+  size?: Array<{ w?: number; h?: number; [property: string]: any }>
+  music?: string
+  musicCdnList?: Array<{ cdn?: string; [property: string]: any }>
+  volume?: number
+  type?: number
   [property: string]: any
 }

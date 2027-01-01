@@ -1019,8 +1019,8 @@ describe('kuaishou danmaku：窗口切分、合并去重与 result=11', () => {
 })
 
 describe('kuaishou registry 结构', () => {
-  it('registry 恰好 14 个端点', () => {
-    expect(Object.keys(kuaishouRegistry)).toHaveLength(14)
+  it('registry 恰好 15 个端点', () => {
+    expect(Object.keys(kuaishouRegistry)).toHaveLength(15)
   })
 
   it('路由：保留 v6 的 6 条，并注册完整版、弹幕、子评论和表情包', () => {
@@ -1028,6 +1028,7 @@ describe('kuaishou registry 结构', () => {
       .map((d) => d.route)
       .sort()
     expect(routes).toEqual([
+      '/fetch_author_profile',
       // 新增：一条根评论下的全部回复（PC GraphQL visionSubCommentList）
       '/fetch_comment_replies',
       // 新增：完全免鉴权的 PC GraphQL 弹幕

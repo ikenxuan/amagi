@@ -1,11 +1,11 @@
+import type { KuaishouWebWorkOptions } from '../platforms/kuaishou/webGuest'
+
 /**
  * 快手 API 方法参数映射
  */
 export interface KuaishouMethodOptionsMap {
-  VideoInfoParams: {
+  VideoInfoParams: KuaishouWebWorkOptions & {
     methodType: 'videoWork'
-    /** 作品ID */
-    photoId: string
   }
   CommentParams: {
     methodType: 'comments'

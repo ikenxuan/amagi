@@ -37,7 +37,9 @@ export type {
   DouyinMusicResolverClient
 } from './resolve-music'
 export { createDouyinGuestWeb, DOUYIN_GUEST_BOOTSTRAP_UA, DOUYIN_GUEST_WEB_UA } from './web-guest'
-export type { DouyinGuestWebApi, DouyinGuestWebStatus } from './web-guest'
+export type { DouyinGuestWebApi, DouyinGuestWebStatus, DouyinGuestWebResult, DouyinGuestSource, GuestParams } from './web-guest'
+export type { DouyinWebAppWorkData } from './app/endpoints/cookieWork'
+export type { WebAppDetailSource } from './app/webCookieWork'
 export type {
   DouyinWorkSource,
   DouyinResolvedWork,

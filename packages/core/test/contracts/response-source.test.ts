@@ -102,7 +102,7 @@ const allEndpoints = Object.entries(REGISTRIES).flatMap(([platform, registry]) =
 
 describe('端点声明的响应类型与生成树一致', () => {
   it('端点列表与白名单都不空（防这条测试自己被改瞎）', () => {
-    expect(allEndpoints).toHaveLength(101)
+    expect(allEndpoints).toHaveLength(102)
     expect(COMPUTE_ENDPOINTS).toHaveLength(2)
   })
 
@@ -130,6 +130,17 @@ describe('端点声明的响应类型与生成树一致', () => {
       }
     }
     expect(stale).toEqual([])
+  })
+
+  it('Web-App两种来源的联合只引用当前真实生成类型，不扩成any', () => {
+    const source = readFileSync(sourcePathOf('douyin', 'appWebCookieWork'), 'utf8')
+    expect(declaredResponse('douyin', 'appWebCookieWork')).toBe('DouyinWebAppWorkData')
+    const members = /^export type DouyinWebAppWorkData = (.+)$/m
+      .exec(source)?.[1]
+      .split('|')
+      .map((name) => name.trim())
+    expect(members).toEqual(['DouyinParseWorkResponse', 'DouyinAppParseWorkResponse'])
+    for (const name of members ?? []) expect(availableNames('douyin').has(name)).toBe(true)
   })
 
   it('白名单里的两个 compute 端点确实还在（它们不该有生成类型）', () => {

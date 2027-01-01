@@ -42,13 +42,23 @@ describe('作品本身发布属地与图片级贴字为具体公开字段', () =
   })
 })
 
-import { resolveDouyinWork, tools, type DouyinSlidesInfoData, type DouyinWorkResolution } from 'amagi/index'
+import { resolveDouyinWork, tools, type DouyinSlidesInfoData, type DouyinWebAppWorkData, type DouyinWorkResolution } from 'amagi/index'
 it('新增公开接口与游客工具不是any，也不接受数字ID', () => {
   const client = createClient()
   const slides = client.douyin.web.slidesInfo({ aweme_id: '1' })
   expectTypeOf<Awaited<typeof slides>['data']>().toEqualTypeOf<DouyinSlidesInfoData | undefined>()
+  type WebAppParams = Parameters<typeof client.douyin.app.webCookieWork>[0]
+  expectTypeOf<WebAppParams['detail_source']>().toEqualTypeOf<'web' | 'app' | undefined>()
   const app = client.douyin.app.webCookieWork({ aweme_id: '1' })
-  expectTypeOf<Awaited<typeof app>['data']>().toEqualTypeOf<Response.DouyinAppParseWorkResponse | undefined>()
+  const webSource = client.douyin.app.webCookieWork({ aweme_id: '1', detail_source: 'web' })
+  const appSource = client.douyin.app.webCookieWork({ aweme_id: '1', detail_source: 'app' })
+  expectTypeOf<Awaited<typeof app>['data']>().toEqualTypeOf<DouyinWebAppWorkData | undefined>()
+  expectTypeOf<Awaited<typeof webSource>['data']>().toEqualTypeOf<DouyinWebAppWorkData | undefined>()
+  expectTypeOf<Awaited<typeof appSource>['data']>().toEqualTypeOf<DouyinWebAppWorkData | undefined>()
+  // @ts-expect-error 详情来源不是任意字符串，也不是request_mode
+  client.douyin.app.webCookieWork({ aweme_id: '1', detail_source: 'web-mobile' })
+  // @ts-expect-error 详情来源只接受web或app，不接受布尔值
+  client.douyin.app.webCookieWork({ aweme_id: '1', detail_source: false })
   expectTypeOf<Awaited<ReturnType<typeof resolveDouyinWork>>>().toEqualTypeOf<DouyinWorkResolution>()
   expectTypeOf(tools.douyin.resolveWork).toEqualTypeOf<typeof resolveDouyinWork>()
   // @ts-expect-error 作品数字不可保持19位ID精度，API规定字符串

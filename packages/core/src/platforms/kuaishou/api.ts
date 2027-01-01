@@ -937,6 +937,11 @@ class API {
     return createKuaishouPcRestRequest('searchWorkList', '/rest/v/search/feed', body)
   }
 
+  /** PC 作品作者主页，principalId 对应作品的 photo.userEid。 */
+  authorProfile({ principalId }: UserProfileParams): KuaishouPcRestRequest {
+    return createKuaishouPcRestRequest('authorProfile', '/rest/v/profile/user', { user_id: principalId })
+  }
+
   /**
    * 取当前 cookie 所属账号的资料，不接用户 ID。
    * GET 无请求体，响应的 eid 与 userDefineId（快手号）是不同标识。

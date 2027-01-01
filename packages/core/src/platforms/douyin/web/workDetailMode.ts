@@ -35,9 +35,34 @@ export const WEB_MOBILE_WORK_UA =
  */
 export const WEB_MOBILE_WORK_QUERY = WEB_HEAD
 
+/** 显式移动浏览器预设，不冒充本机测得的硬件或真实 App 设备身份。尺寸为 CSS 像素。 */
+export const WEB_MOBILE_WORK_ENV = {
+  ...WEB_WORKDETAIL_VERSION_OVERRIDE,
+  browser_platform: 'Linux armv8l',
+  os_name: 'Android',
+  os_version: '13',
+  platform: 'Android',
+  screen_width: '360',
+  screen_height: '800',
+  cpu_core_num: '8',
+  device_memory: '8'
+} as const
+
+/** 仅移动详情覆盖环境；不改变其他端点或默认桌面 Web query 的字节。 */
+const mobileWorkQuery = (awemeId: string): Record<string, unknown> => {
+  const params = webQuery(
+    browserOf(WEB_MOBILE_WORK_UA),
+    { aweme_id: awemeId, request_source: '600', origin_type: 'video_page' },
+    { env: WEB_MOBILE_WORK_ENV }
+  )
+  delete params.pc_client_type
+  delete params.pc_libra_divert
+  return params
+}
+
 export const webMobileWorkDetailRequest = (awemeId: string, cookie?: string): RequestSpec => ({
   method: 'GET',
-  url: `https://www.douyin.com/aweme/v1/web/aweme/detail/?${new URLSearchParams(Object.fromEntries(Object.entries(webQuery(browserOf(WEB_MOBILE_WORK_UA), { aweme_id: awemeId, request_source: '600', origin_type: 'video_page' }, { env: WEB_WORKDETAIL_VERSION_OVERRIDE })).map(([key, value]) => [key, String(value)])))}`,
+  url: `https://www.douyin.com/aweme/v1/web/aweme/detail/?${new URLSearchParams(Object.fromEntries(Object.entries(mobileWorkQuery(awemeId)).map(([key, value]) => [key, String(value)])))}`,
   headers: {
     'User-Agent': WEB_MOBILE_WORK_UA,
     Referer: 'https://www.douyin.com/',

@@ -1,6 +1,6 @@
 import crypto from 'node:crypto'
 
-import a_bogus from './a_bogus'
+import a_bogus, { type ABogusOptions } from './a_bogus'
 import { genVerifyFp } from './tokens'
 import XBogus from './x_bogus'
 
@@ -23,8 +23,8 @@ export class douyinSign {
    * @param url 需要签名的地址
    * @returns 对此地址签名后的URL查询参数
    */
-  static AB(url: string, userAgent?: string): string {
-    return a_bogus(url, userAgent ?? defaultUserAgent)
+  static AB(url: string, userAgent?: string, options?: Pick<ABogusOptions, 'browserInfo'>): string {
+    return a_bogus(url, userAgent ?? defaultUserAgent, options)
   }
 
   /**

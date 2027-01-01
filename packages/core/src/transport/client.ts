@@ -137,6 +137,12 @@ export class TransportError extends Error implements TransportFailure {
   }
 }
 
+const redactedTransportErrors = new WeakSet<object>()
+
+/** Only transport-created, already projected errors qualify; checking never reads throwable properties. */
+export const isRedactedTransportError = (value: unknown): value is TransportError =>
+  typeof value === 'object' && value !== null && redactedTransportErrors.has(value)
+
 /** `HttpClient` 的构造选项 */
 export interface HttpClientOptions {
   /** 调用方传入的请求配置，原样透传给 axios */
@@ -234,8 +240,10 @@ export class HttpClient {
     for (;;) {
       attempt += 1
       const config = this.buildAxiosConfig(spec, requestConfig)
+      // 分享短码也可能在路径中，私密请求的诊断只保留来源。
+      const diagnosticUrl = spec.redactErrors ? new URL(spec.url).origin : (config.url ?? spec.url)
       const end = this.tracer.begin({
-        url: config.url ?? spec.url,
+        url: diagnosticUrl,
         method: spec.method,
         reason: attempt === 1 ? reason : 'retry',
         retryOf
@@ -249,6 +257,17 @@ export class HttpClient {
       } catch (cause) {
         if (!(cause instanceof AxiosError)) {
           this.publishResponse(end())
+          if (spec.redactErrors) {
+            const failure = new TransportError({
+              kind: 'network',
+              code: 'NETWORK_ERROR',
+              message: '匿名请求发送失败',
+              attempts: attempt,
+              url: diagnosticUrl
+            })
+            redactedTransportErrors.add(Object.freeze(failure))
+            throw failure
+          }
           throw cause
         }
 
@@ -263,7 +282,16 @@ export class HttpClient {
           if (cause.response) return this.finish(end({ status: cause.response.status }), cause.response, spec)
           const trace = end()
           this.publishResponse(trace)
-          const failure = this.toTransportError(cause, attempt, spec.url)
+          const failure = spec.redactErrors
+            ? new TransportError({
+                kind: cause.code === 'ETIMEDOUT' || cause.code === 'ECONNABORTED' ? 'timeout' : 'network',
+                code: cause.code === 'ETIMEDOUT' || cause.code === 'ECONNABORTED' ? 'TIMEOUT' : 'NETWORK_ERROR',
+                message: '匿名请求发送失败',
+                attempts: attempt,
+                url: diagnosticUrl
+              })
+            : this.toTransportError(cause, attempt, spec.url)
+          if (spec.redactErrors) redactedTransportErrors.add(Object.freeze(failure))
           // 请求始终没拿到响应、且退避已用尽 —— 发 network:error + log:error
           this.publishNetworkError(trace, {
             code: failure.code,
@@ -301,7 +329,8 @@ export class HttpClient {
     this.publishResponse(trace)
     return {
       status: res.status,
-      statusText: res.statusText,
+      statusText: spec.redactErrors ? undefined : res.statusText,
+      ...(spec.redactErrors ? { redactErrors: true } : {}),
       headers: toAmagiHeaders(res.headers),
       setCookie: extractSetCookie(res.headers),
       body: res.data,
@@ -395,7 +424,31 @@ export class HttpClient {
       config.transformRequest = [(body) => body]
       config.transformResponse = [transformResponseBigintSafe]
       config.maxRedirects = 0
+      if (spec.redactErrors) {
+        config.withCredentials = false
+        delete config.fetchOptions
+      }
       if (spec.body === undefined) delete config.data
+    }
+    if (spec.headersOnly) {
+      // Axios may pre-pull a wrapped fetch stream. Cancel the original before that wrapper exists.
+      const env = config.env ?? {}
+      const fetcher = env.fetch ?? globalThis.fetch
+      const ResponseType = env.Response ?? globalThis.Response
+      if (typeof fetcher === 'function' && typeof ResponseType === 'function') {
+        config.env = {
+          ...env,
+          fetch: async (input, init) => {
+            const response = await fetcher(input, init)
+            if (response.body) await response.body.cancel()
+            return new ResponseType(null, {
+              status: response.status,
+              statusText: response.statusText,
+              headers: response.headers
+            })
+          }
+        }
+      }
     }
     return config
   }

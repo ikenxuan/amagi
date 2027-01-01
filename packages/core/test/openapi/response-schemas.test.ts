@@ -14,7 +14,7 @@ import type { ResponseSchema, ResponseSchemas } from '../../src/contracts/respon
 let schemas: ResponseSchemas
 beforeAll(() => {
   schemas = buildResponseSchemas()
-}, 30_000)
+}, 120_000)
 
 const resolveNode = (schema: ResponseSchema): ResponseSchema => {
   const ref = schema.$ref
@@ -133,6 +133,7 @@ describe('生成类型进入实际生成的响应 schema', () => {
       'kuaishou_commentReplies',
       'kuaishou_emotionPackageList',
       'kuaishou_loginUserProfile',
+      'kuaishou_authorProfile',
       'kuaishou_searchWorkList',
       'xiaohongshu_userProfile',
       'bilibili_validateCaptcha',

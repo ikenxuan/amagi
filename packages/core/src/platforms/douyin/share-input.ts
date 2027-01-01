@@ -12,6 +12,8 @@ export interface DouyinShareInputResult {
 
 /** Exactly the params accepted by the existing anonymous app.shareCarrierParse endpoint. */
 export interface DouyinShareCarrierParams {
+  /** 预先选择分享应用，省略时保持旧1128默认。 */
+  aid?: '1128' | '2329'
   code_info: string
   carrier_type: 3 | 4 | 5 | 6
   source_from: string
@@ -26,6 +28,8 @@ export interface DouyinShareInputOptions {
   commandPatterns?: readonly string[]
   /** One selected carrier type; defaults to 3. The helper never probes other values. */
   carrierType?: DouyinShareCarrierParams['carrier_type']
+  /** 调用前明确选择普通抖音1128或极速版2329，不在失败后切换。 */
+  aid?: DouyinShareCarrierParams['aid']
   /** Existing app.shareCarrierParse callback; called once for the first matched code. */
   shareCarrierParse?: (params: DouyinShareCarrierParams) => Promise<unknown>
 }
@@ -58,14 +62,17 @@ const officialHttps = (url: URL): boolean =>
   !url.port &&
   (workHosts.has(url.hostname) || url.hostname === 'v.douyin.com')
 
-/** Decimal ID, official HTTPS work page, or aweme schema with item_id/aweme_id. */
+/** Decimal ID, official HTTPS work page, or aweme detail path / item_id / aweme_id schema. */
 export const extractDouyinWorkId = (input: string): string | null => {
   const text = input.trim()
   const id = decimalId(text)
   if (id) return id
   const url = urlOf(text)
   if (!url || url.username || url.password || url.port) return null
-  if (url.protocol === 'aweme:') return decimalId(url.searchParams.get('item_id')) ?? decimalId(url.searchParams.get('aweme_id'))
+  if (url.protocol === 'aweme:') {
+    const pathId = url.hostname === 'aweme' ? url.pathname.match(/^\/detail\/(\d+)\/?$/)?.[1] : undefined
+    return pathId ?? decimalId(url.searchParams.get('item_id')) ?? decimalId(url.searchParams.get('aweme_id'))
+  }
   if (!officialHttps(url) || !workHosts.has(url.hostname)) return null
   const pathId = url.pathname.match(/^\/(?:share\/)?(?:video|note|article|slides)\/(\d+)\/?$/)?.[1]
   if (pathId) return pathId
@@ -210,7 +217,8 @@ export const resolveDouyinShareInput = async (
   const result = await options.shareCarrierParse({
     code_info,
     carrier_type: options.carrierType ?? 3,
-    source_from: ''
+    source_from: '',
+    ...(options.aid === undefined ? {} : { aid: options.aid })
   })
   const raw = appData(result)
   if (!raw) return null

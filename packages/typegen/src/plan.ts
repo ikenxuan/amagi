@@ -19,6 +19,7 @@ import { supplementDouyinWorkMobileFields } from './douyin-work-mobile-fields'
 import { supplementDouyinWorkPublicationFields } from './douyin-work-publication-fields'
 import { emitDiscriminatedUnion } from './emit'
 import { generateTypes } from './generate'
+import { supplementKuaishouWorkMediaFields } from './kuaishou-work-media-fields'
 import { GENERATED_BANNER } from './options'
 import type { RequestCollection } from './requests'
 import type { JsonValue } from './types'
@@ -382,13 +383,16 @@ export const planCorpusTypes = (input: { endpoints: readonly CorpusEndpointInput
       .sort(([left], [right]) => (left < right ? -1 : 1))
       .map(([path, source]) => [
         path,
-        supplementDouyinAiFields(
+        supplementKuaishouWorkMediaFields(
           path,
-          supplementDouyinWorkPublicationFields(
+          supplementDouyinAiFields(
             path,
-            supplementDouyinMusicFields(
+            supplementDouyinWorkPublicationFields(
               path,
-              supplementDouyinWorkMobileFields(path, supplementDouyinWorkFields(path, supplementDouyinReplyImages(path, source)))
+              supplementDouyinMusicFields(
+                path,
+                supplementDouyinWorkMobileFields(path, supplementDouyinWorkFields(path, supplementDouyinReplyImages(path, source)))
+              )
             )
           )
         )

@@ -8,7 +8,7 @@ import type { DouyinGuestWebApi } from './web-guest'
 import type { parseWork } from './web/endpoints/parseWork'
 import type { DouyinSlidesInfoData, DouyinSlidesInfoWork, slidesInfo } from './web/endpoints/slidesInfo'
 
-export type DouyinWorkSource = 'guest-web' | 'guest-slidesinfo' | 'web-cookie-app'
+export type DouyinWorkSource = 'guest-web' | 'guest-slidesinfo' | 'web-cookie-app' | 'guest-web-app'
 export type DouyinResolvedWork =
   | NonNullable<DouyinParseWorkResponse['aweme_detail']>
   | NonNullable<DouyinAppParseWorkResponse['aweme_detail']>
@@ -27,6 +27,10 @@ export interface DouyinWorkResolution {
   steps: DouyinWorkResolutionStep[]
 }
 export interface DouyinWorkResolverOptions {
+  /** 显式从起点获取 Web-App 作品扩展字段；失败不切换身份，默认旧游客策略不变。 */
+  webAppSource?: 'web-cookie' | 'web-guest'
+  /** 仅显式 Web-App 来源有效；默认真实 App 详情，web 仅显式网页媒体来源。 */
+  webAppDetailSource?: 'web' | 'app'
   /** 默认 guest-web：从起点 PC 公开匿名初始化后移动 UA 重签；web-mobile 仅为显式旧策略兼容。 */
   guestStrategy?: 'guest-web' | 'web-mobile'
   /** 默认 true：非风控缺详情时尝试独立 slidesinfo。视频场景可显式关闭。 */
@@ -37,14 +41,18 @@ export interface DouyinWorkResolverOptions {
 }
 /** 只依赖实际调用的方法，避免公开工具类型反向引用整个客户端。 */
 export type DouyinWorkResolverClient = {
-  web: { work: FetcherMethod<typeof parseWork>; slidesInfo: FetcherMethod<typeof slidesInfo>; guest?: Pick<DouyinGuestWebApi, 'work'> }
+  web: {
+    work: FetcherMethod<typeof parseWork>
+    slidesInfo: FetcherMethod<typeof slidesInfo>
+    guest?: Pick<DouyinGuestWebApi, 'work'> & Partial<Pick<DouyinGuestWebApi, 'webCookieWork'>>
+  }
   app: { webCookieWork: FetcherMethod<typeof webCookieWork> }
 }
-const FALLBACK_CODES = new Set<AmagiErrorCode>(['NOT_FOUND', 'EMPTY_RESPONSE', 'LOGIN_REQUIRED', 'COOKIE_EXPIRED'])
 const canFallback = (result: AmagiResult<unknown>): boolean => {
   if (result.success) return false
-  const status = result.error.http?.status
-  return result.error.kind !== 'risk' && (status === undefined || status === 200) && FALLBACK_CODES.has(result.error.code)
+  const { kind, code, http } = result.error
+  if (http && http.status !== 200) return false
+  return (kind === 'not_found' && code === 'NOT_FOUND') || (kind === 'parse' && code === 'EMPTY_RESPONSE')
 }
 const matchedDetail = (data: unknown, id: string): DouyinResolvedWork | null => {
   if (!data || typeof data !== 'object') return null
@@ -73,6 +81,33 @@ export const resolveDouyinWork = async (
   awemeId: string,
   options: DouyinWorkResolverOptions = {}
 ): Promise<DouyinWorkResolution> => {
+  if (options.webAppSource) {
+    const source = options.webAppSource === 'web-cookie' ? 'web-cookie-app' : 'guest-web-app'
+    const guestMethod = client.web.guest?.webCookieWork
+    if (options.webAppSource === 'web-guest' && !guestMethod) {
+      throw new TypeError('当前客户端没有网页游客 Web-App 作品方法')
+    }
+    const params = { aweme_id: awemeId, ...(options.webAppDetailSource ? { detail_source: options.webAppDetailSource } : {}) }
+    let result: AmagiResult<DouyinWorkRawResponse> =
+      options.webAppSource === 'web-cookie'
+        ? await client.app.webCookieWork(params, options.requestConfig)
+        : await guestMethod!(params, options.requestConfig)
+    const detail = result.success ? matchedDetail(result.data, awemeId) : null
+    if (result.success && !detail) {
+      result = {
+        success: false,
+        message: '作品响应未返回匹配详情',
+        error: { kind: 'not_found', code: 'NOT_FOUND', message: '作品响应未返回匹配详情', retryable: false },
+        meta: result.meta
+      }
+    }
+    return {
+      result,
+      detail,
+      source: result.success ? source : null,
+      steps: [{ source, success: result.success, ...(result.success ? {} : { code: result.error.code }) }]
+    }
+  }
   const steps: DouyinWorkResolutionStep[] = []
   const config = options.requestConfig
   const guestConfig: RequestConfig = {
@@ -94,7 +129,7 @@ export const resolveDouyinWork = async (
     record(result, source)
   }
   if (!result.success && canFallback(result) && options.webCookieFallback !== false) {
-    const fallback = await client.app.webCookieWork({ aweme_id: awemeId }, config)
+    const fallback = await client.app.webCookieWork({ aweme_id: awemeId, detail_source: 'app' }, config)
     // 缺失凭据在 prepare 本地拒绝，保留先前真实游客失败，而非宣称已经登录请求。
     if (!(fallback.success === false && fallback.error.code === 'PARAM_INVALID' && fallback.meta.attempts === 0)) {
       source = 'web-cookie-app'

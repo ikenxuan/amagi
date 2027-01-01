@@ -310,11 +310,21 @@ export const buildResponseSchemas = (): ResponseSchemas => {
       // 摊平进同一个命名空间会撞名。
       const alias = aliases.get(typeName)
       const fromIndex = expandToLeaves(alias ? alias.orig : typeName, index)
+      // 端点可组合现有的公开生成类型；仍逐叶生成，不能把两个来源的同名辅助类型合并。
+      const fromLocalUnion =
+        !alias && !fromIndex.length
+          ? (unionMembersOf(endpointFile, typeName) ?? []).flatMap((member) => {
+              const imported = aliases.get(member)
+              return expandToLeaves(imported ? imported.orig : member, index)
+            })
+          : []
       const leaves = fromIndex.length
         ? fromIndex
-        : alias
-          ? expandToLeaves(alias.orig, new Map([[alias.orig, alias.file]]))
-          : [{ name: typeName, file: endpointFile }]
+        : fromLocalUnion.length
+          ? fromLocalUnion
+          : alias
+            ? expandToLeaves(alias.orig, new Map([[alias.orig, alias.file]]))
+            : [{ name: typeName, file: endpointFile }]
 
       const operationId = `${platform}_${short}`
       const parts: ResponseSchema[] = []
